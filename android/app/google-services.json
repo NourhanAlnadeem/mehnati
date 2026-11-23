@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "772412127678",
+    "project_id": "mehnati-ps",
+    "storage_bucket": "mehnati-ps.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:772412127678:android:9ac7589d58fd09038ce1ef",
+        "android_client_info": {
+          "package_name": "com.mehnati.app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAHF18uaHWX5jN0qTNgivedGN_tZnUSwRw"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
