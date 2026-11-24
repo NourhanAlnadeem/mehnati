@@ -225,4 +225,9 @@ abstract final class AppStrings {
   static const String addressLabelHint = "مثال: المنزل، بيت أهلي";
   static const String delete = "حذف";
   static const String useSavedAddress = "اختر من العناوين المحفوظة";
+
+  // Location picker buttons (Figma Location 73–74)
+  static const String nextArea = "التالي: المنطقة";
+  static const String nextNeighborhood = "التالي: الحي";
+  static const String areaNotFound = "لم تجد منطقتك؟ اختر الأقرب، وصِف المكان في الخطوة التالية.";
 }

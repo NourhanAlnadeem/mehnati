@@ -138,10 +138,27 @@ class _LocationPickerScreenState extends State<LocationPickerScreen> {
       ? _ChipState.done
       : _ChipState.next;
 
-  Widget _governorateStep() {
-    return ListView(
-      padding: const EdgeInsets.all(AppSpacing.screenPadding),
+  /// A step page: scrolling content and a bottom "Next" button (Figma).
+  Widget _withNext(List<Widget> children, String nextLabel, VoidCallback? onNext) {
+    return Column(
       children: [
+        Expanded(
+          child: ListView(
+            padding: const EdgeInsets.all(AppSpacing.screenPadding),
+            children: children,
+          ),
+        ),
+        Padding(
+          padding: const EdgeInsets.all(AppSpacing.screenPadding),
+          child: AppButton(label: nextLabel, onPressed: onNext),
+        ),
+      ],
+    );
+  }
+
+  Widget _governorateStep() {
+    return _withNext(
+      [
         Text(AppStrings.governorateQuestion, style: AppTextStyles.headline),
         Text(AppStrings.governorateHelp, style: AppTextStyles.secondary),
         const SizedBox(height: AppSpacing.lg),
@@ -149,17 +166,18 @@ class _LocationPickerScreenState extends State<LocationPickerScreen> {
           SelectionTile(
             title: g.name,
             selected: _governorateId == g.id,
-            // Choosing moves to the next step right away.
+            // Figma: choosing selects; the user confirms with "Next".
             onTap: () => setState(() {
               if (_governorateId != g.id) _areaId = null;
               _governorateId = g.id;
               _search.clear();
-              _step = 1;
             }),
           ),
           const SizedBox(height: AppSpacing.sm),
         ],
       ],
+      AppStrings.nextArea,
+      _governorateId == null ? null : () => setState(() => _step = 1),
     );
   }
 
@@ -167,9 +185,8 @@ class _LocationPickerScreenState extends State<LocationPickerScreen> {
     final governorate = GazaLocations.governorateById(_governorateId)!;
     final areas = governorate.areas.where((a) => arabicContains(a.name, _search.text)).toList();
 
-    return ListView(
-      padding: const EdgeInsets.all(AppSpacing.screenPadding),
-      children: [
+    return _withNext(
+      [
         TextField(
           controller: _search,
           onChanged: (_) => setState(() {}),
@@ -193,14 +210,14 @@ class _LocationPickerScreenState extends State<LocationPickerScreen> {
           SelectionTile(
             title: a.name,
             selected: _areaId == a.id,
-            onTap: () => setState(() {
-              _areaId = a.id;
-              _step = 2;
-            }),
+            onTap: () => setState(() => _areaId = a.id),
           ),
           const SizedBox(height: AppSpacing.sm),
         ],
+        Text(AppStrings.areaNotFound, style: AppTextStyles.caption),
       ],
+      AppStrings.nextNeighborhood,
+      _areaId == null ? null : () => setState(() => _step = 2),
     );
   }
 

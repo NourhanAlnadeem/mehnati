@@ -45,16 +45,16 @@ abstract final class GazaLocations {
       Area('shati_camp', 'مخيم الشاطئ'),
       Area('sheikh_ijlin', 'الشيخ عجلين'),
     ]),
-    Governorate('deir_al_balah', 'دير البلح (الوسطى)', [
+    Governorate('deir_al_balah', 'دير البلح', [
       Area('deir_al_balah_city', 'دير البلح'),
       Area('nuseirat', 'النصيرات'),
       Area('bureij', 'البريج'),
       Area('maghazi', 'المغازي'),
       Area('zawaida', 'الزوايدة'),
     ]),
-    Governorate('khan_younis', 'خانيونس', [
-      Area('khan_younis_city', 'خانيونس البلد'),
-      Area('khan_younis_camp', 'مخيم خانيونس'),
+    Governorate('khan_younis', 'خان يونس', [
+      Area('khan_younis_city', 'خان يونس البلد'),
+      Area('khan_younis_camp', 'مخيم خان يونس'),
       Area('bani_suhaila', 'بني سهيلا'),
       Area('abasan_kabira', 'عبسان الكبيرة'),
       Area('abasan_saghira', 'عبسان الصغيرة'),
