@@ -11,8 +11,8 @@ import '../../../core/widgets/consent_checkbox.dart';
 import '../../legal/data/legal_texts.dart';
 import '../../legal/presentation/legal_page_screen.dart';
 import '../data/auth_service.dart';
+import '../../../core/widgets/app_logo.dart';
 import 'otp_screen.dart';
-import 'splash_screen.dart';
 
 /// "Enter your phone number" (Figma Common 3).
 ///

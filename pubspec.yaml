@@ -61,6 +61,10 @@ flutter:
   # the material Icons class.
   uses-material-design: true
 
+  # Images bundled inside the app (work offline).
+  assets:
+    - assets/images/
+
   # Cairo font from the Mehnati design system, bundled so it works offline.
   # It is a variable font: weights are applied in lib/core/theme/app_text_styles.dart.
   fonts:
