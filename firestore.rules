@@ -48,6 +48,17 @@ service cloud.firestore {
 
       // "Delete account" (promised in the privacy policy).
       allow delete: if isOwner(uid);
+
+      // Private lists of the user: favorites and saved addresses.
+      match /favorites/{providerId} {
+        allow read, write: if isOwner(uid);
+      }
+      match /addresses/{addressId} {
+        allow read, delete: if isOwner(uid);
+        allow create, update: if isOwner(uid)
+          && request.resource.data.keys().hasOnly(['label', 'governorateId', 'areaId', 'neighborhood', 'landmark'])
+          && request.resource.data.label is string && request.resource.data.label.size() <= 40;
+      }
     }
 
     // Checks the shape of a provider work profile.

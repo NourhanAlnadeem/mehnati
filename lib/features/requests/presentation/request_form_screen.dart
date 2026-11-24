@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../../app/services.dart';
+
 import '../../../core/constants/app_strings.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
@@ -9,6 +11,7 @@ import '../../../core/widgets/app_text_field.dart';
 import '../../../core/widgets/picker_field.dart';
 import '../../location/presentation/location_picker_screen.dart';
 import '../../notifications/data/notification_repository.dart';
+import '../../profile/domain/saved_address.dart';
 import '../../profile/domain/user_profile.dart';
 import '../../providers/data/specializations.dart';
 import '../../providers/domain/provider_profile.dart';
@@ -146,6 +149,37 @@ class _RequestFormScreenState extends State<RequestFormScreen> {
                   const SizedBox(height: AppSpacing.lg),
                   const _Label(AppStrings.requestLocationLabel),
                   PickerField(text: _location.label, hint: '', onTap: _pickLocation),
+                  // Saved addresses (from Account): one tap to reuse one.
+                  StreamBuilder<List<SavedAddress>>(
+                    stream: AppServices.profiles.watchAddresses(widget.customer.uid),
+                    builder: (context, snap) {
+                      final addresses = snap.data ?? const <SavedAddress>[];
+                      if (addresses.isEmpty) return const SizedBox.shrink();
+                      return Padding(
+                        padding: const EdgeInsets.only(top: AppSpacing.sm),
+                        child: Wrap(
+                          spacing: AppSpacing.sm,
+                          runSpacing: AppSpacing.sm,
+                          children: [
+                            for (final a in addresses)
+                              ActionChip(
+                                avatar: const Icon(Icons.bookmark_border, size: 18),
+                                label: Text(a.label),
+                                shape: const StadiumBorder(),
+                                onPressed: () => setState(
+                                  () => _location = PickedLocation(
+                                    governorateId: a.governorateId,
+                                    areaId: a.areaId,
+                                    neighborhood: a.neighborhood,
+                                    landmark: a.landmark,
+                                  ),
+                                ),
+                              ),
+                          ],
+                        ),
+                      );
+                    },
+                  ),
                   const SizedBox(height: AppSpacing.lg),
                   const _Label(AppStrings.preferredTimeLabel),
                   Wrap(

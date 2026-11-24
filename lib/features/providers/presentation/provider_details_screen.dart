@@ -48,7 +48,28 @@ class ProviderDetailsScreen extends StatelessWidget {
         : '${provider.ratingAverage.toStringAsFixed(1)} · ${provider.ratingCount} ${AppStrings.ratingsWord}';
 
     return Scaffold(
-      appBar: AppBar(title: const Text(AppStrings.providerProfileTitle)),
+      appBar: AppBar(
+        title: const Text(AppStrings.providerProfileTitle),
+        actions: [
+          // Favorite heart (Figma): only for customers, not on your own card.
+          if (customer != null && customer!.uid != provider.uid)
+            StreamBuilder<Set<String>>(
+              stream: AppServices.profiles.watchFavoriteIds(customer!.uid),
+              builder: (context, snap) {
+                final isFavorite = snap.data?.contains(provider.uid) ?? false;
+                return IconButton(
+                  tooltip: AppStrings.favorites,
+                  icon: Icon(
+                    isFavorite ? Icons.favorite : Icons.favorite_border,
+                    color: isFavorite ? AppColors.error : AppColors.textPrimary,
+                  ),
+                  onPressed: () =>
+                      AppServices.profiles.setFavorite(customer!.uid, provider.uid, !isFavorite),
+                );
+              },
+            ),
+        ],
+      ),
       body: ListView(
         padding: const EdgeInsets.all(AppSpacing.screenPadding),
         children: [

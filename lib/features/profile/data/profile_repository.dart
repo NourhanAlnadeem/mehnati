@@ -1,5 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 
+import '../domain/saved_address.dart';
 import '../domain/user_profile.dart';
 
 /// Reads and writes user profiles in Firestore (`users/{uid}`).
@@ -21,6 +22,54 @@ class ProfileRepository {
       final data = snapshot.data();
       return data == null ? null : UserProfile.fromFirestore(uid, data);
     });
+  }
+
+  /// Saves new name/location. For providers the public card is updated
+  /// too, so customers see the same name.
+  void updateProfile(UserProfile profile, {required bool isProvider}) {
+    final changes = {
+      'name': profile.name,
+      'governorateId': profile.governorateId,
+      'areaId': profile.areaId,
+      'neighborhood': profile.neighborhood ?? '',
+      'landmark': profile.landmark ?? '',
+      'updatedAt': FieldValue.serverTimestamp(),
+    };
+    _doc(profile.uid).update(changes);
+    if (isProvider) {
+      _db.collection('providers').doc(profile.uid).update({
+        'name': profile.name,
+        'governorateId': profile.governorateId,
+        'areaId': profile.areaId,
+        'updatedAt': FieldValue.serverTimestamp(),
+      });
+    }
+  }
+
+  // ----- Favorites: users/{uid}/favorites/{providerId} -----
+
+  Stream<Set<String>> watchFavoriteIds(String uid) =>
+      _doc(uid).collection('favorites').snapshots().map((q) => {for (final d in q.docs) d.id});
+
+  void setFavorite(String uid, String providerId, bool favorite) {
+    final ref = _doc(uid).collection('favorites').doc(providerId);
+    favorite ? ref.set({'createdAt': FieldValue.serverTimestamp()}) : ref.delete();
+  }
+
+  // ----- Saved addresses: users/{uid}/addresses/{id} -----
+
+  Stream<List<SavedAddress>> watchAddresses(String uid) =>
+      _doc(uid)
+          .collection('addresses')
+          .snapshots()
+          .map((q) => [for (final d in q.docs) SavedAddress.fromFirestore(d.id, d.data())]);
+
+  void addAddress(String uid, SavedAddress address) {
+    _doc(uid).collection('addresses').add(address.toDocument());
+  }
+
+  void deleteAddress(String uid, String id) {
+    _doc(uid).collection('addresses').doc(id).delete();
   }
 
   /// Switches between customer and provider mode

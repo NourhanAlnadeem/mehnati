@@ -212,4 +212,17 @@ abstract final class AppStrings {
   static const String filterAvailable = "متاح الآن";
   static const String notAvailableNow = "غير متاح حاليًا";
   static const String providerUnavailableNote = "هذا الحرفي غير متاح حاليًا لاستقبال طلبات جديدة.";
+
+  // Account rows (Figma Common 11)
+  static const String accountSection = "الحساب";
+  static const String editProfile = "تعديل الملف الشخصي";
+  static const String savedAddresses = "العناوين المحفوظة";
+  static const String favorites = "المفضلة";
+  static const String noFavorites = "لم تضف أي حرفي إلى المفضلة بعد";
+  static const String noAddresses = "لا توجد عناوين محفوظة بعد";
+  static const String addAddress = "إضافة عنوان";
+  static const String addressLabel = "اسم العنوان";
+  static const String addressLabelHint = "مثال: المنزل، بيت أهلي";
+  static const String delete = "حذف";
+  static const String useSavedAddress = "اختر من العناوين المحفوظة";
 }

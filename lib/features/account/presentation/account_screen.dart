@@ -13,6 +13,9 @@ import '../../location/data/gaza_locations.dart';
 import '../../profile/data/profile_repository.dart';
 import '../../profile/domain/user_profile.dart';
 import '../../providers/presentation/provider_card.dart';
+import 'addresses_screen.dart';
+import 'edit_profile_screen.dart';
+import 'favorites_screen.dart';
 
 /// "حسابي" (Figma Common 11).
 ///
@@ -88,6 +91,10 @@ class _AccountScreenState extends State<AccountScreen> {
     }
   }
 
+  void _push(Widget screen) {
+    Navigator.of(context).push(MaterialPageRoute(builder: (_) => screen));
+  }
+
   void _openLegal() {
     Navigator.of(context).push(MaterialPageRoute(builder: (_) => const _HelpAndLegalScreen()));
   }
@@ -123,6 +130,30 @@ class _AccountScreenState extends State<AccountScreen> {
                     ],
                   ),
                 ),
+              ],
+            ),
+          ),
+          const SizedBox(height: AppSpacing.xl),
+          Text(
+            AppStrings.accountSection,
+            style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w700),
+          ),
+          const SizedBox(height: AppSpacing.sm),
+          _Card(
+            padding: EdgeInsets.zero,
+            child: Column(
+              children: [
+                _Row(
+                  AppStrings.editProfile,
+                  () => _push(EditProfileScreen(profile: widget.profile)),
+                ),
+                const Divider(height: 1),
+                _Row(
+                  AppStrings.savedAddresses,
+                  () => _push(AddressesScreen(profile: widget.profile)),
+                ),
+                const Divider(height: 1),
+                _Row(AppStrings.favorites, () => _push(FavoritesScreen(profile: widget.profile))),
               ],
             ),
           ),
@@ -174,6 +205,21 @@ class _AccountScreenState extends State<AccountScreen> {
       ),
     );
   }
+}
+
+/// One tappable row in a list card (Figma: text and a small arrow).
+class _Row extends StatelessWidget {
+  const _Row(this.label, this.onTap);
+
+  final String label;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => ListTile(
+    title: Text(label, style: AppTextStyles.body),
+    trailing: const Icon(Icons.chevron_left, color: AppColors.textMuted),
+    onTap: onTap,
+  );
 }
 
 class _Card extends StatelessWidget {
