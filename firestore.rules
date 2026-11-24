@@ -1,0 +1,51 @@
+rules_version = '2';
+
+// Mehnati Firestore security rules.
+//
+// Rules run on Google's servers, so a modified app cannot skip them.
+// Default: everything is closed. We open only what the app needs.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(uid) {
+      return signedIn() && request.auth.uid == uid;
+    }
+
+    // Checks the shape of a user profile before it is saved.
+    function validProfile(data) {
+      return data.keys().hasOnly(['phone', 'name', 'role', 'governorateId', 'areaId',
+                                  'neighborhood', 'landmark', 'termsVersion',
+                                  'termsAcceptedAt', 'createdAt', 'updatedAt'])
+        && data.keys().hasAll(['phone', 'name', 'role', 'governorateId', 'areaId',
+                               'neighborhood', 'termsVersion'])
+        && data.name is string && data.name.size() >= 2 && data.name.size() <= 60
+        && data.role in ['customer', 'provider']
+        && data.governorateId is string && data.governorateId.size() <= 40
+        && data.areaId is string && data.areaId.size() <= 40
+        && data.neighborhood is string && data.neighborhood.size() >= 1 && data.neighborhood.size() <= 100
+        && (!('landmark' in data) || (data.landmark is string && data.landmark.size() <= 100));
+    }
+
+    // users/{uid}: each user reads and edits only their own profile.
+    match /users/{uid} {
+      allow read: if isOwner(uid);
+
+      // The saved phone must be the phone that Firebase verified by SMS.
+      allow create: if isOwner(uid)
+        && validProfile(request.resource.data)
+        && request.resource.data.phone == request.auth.token.phone_number;
+
+      // The phone number and creation date cannot be changed later.
+      allow update: if isOwner(uid)
+        && validProfile(request.resource.data)
+        && request.resource.data.phone == resource.data.phone
+        && request.resource.data.createdAt == resource.data.createdAt;
+
+      allow delete: if false;
+    }
+  }
+}

@@ -5,14 +5,12 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/app_text_styles.dart';
 import '../../../core/widgets/app_button.dart';
-
-/// The two roles in Mehnati.
-enum UserRole { customer, provider }
+import '../../profile/domain/user_profile.dart';
 
 /// "Choose your starting point" (Figma Common 5).
 ///
-/// Day 2: the choice is passed back with [onContinue].
-/// Day 3: it will be saved in Firestore with the user's profile.
+/// The choice is passed back with [onContinue]; the onboarding flow saves
+/// it in Firestore with the rest of the profile.
 class ChooseRoleScreen extends StatefulWidget {
   const ChooseRoleScreen({super.key, required this.onContinue});
 

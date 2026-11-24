@@ -1,0 +1,39 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
+
+import '../domain/user_profile.dart';
+
+/// Reads and writes user profiles in Firestore (`users/{uid}`).
+///
+/// Offline note: Firestore keeps a copy of data on the phone. Reading
+/// works from that copy when there is no internet, and writes are saved
+/// on the phone first and sent to the server when the connection returns.
+class ProfileRepository {
+  ProfileRepository({FirebaseFirestore? firestore}) : _firestoreOverride = firestore;
+
+  final FirebaseFirestore? _firestoreOverride;
+  FirebaseFirestore get _db => _firestoreOverride ?? FirebaseFirestore.instance;
+
+  DocumentReference<Map<String, dynamic>> _doc(String uid) => _db.collection('users').doc(uid);
+
+  /// Emits the profile now and after every change; `null` = no profile yet.
+  Stream<UserProfile?> watchProfile(String uid) {
+    return _doc(uid).snapshots().map((snapshot) {
+      final data = snapshot.data();
+      return data == null ? null : UserProfile.fromFirestore(uid, data);
+    });
+  }
+
+  /// Creates the profile.
+  ///
+  /// We do NOT wait for the server here. With a weak connection that could
+  /// take a long time, but the local copy updates instantly, so
+  /// [watchProfile] emits the new profile right away and the app moves on.
+  /// Firestore sends the data to the server when it can.
+  void createProfile(UserProfile profile) {
+    _doc(profile.uid).set(profile.toNewDocument()).catchError((Object error) {
+      // Rejected by the server (e.g. security rules). Logged for debugging.
+      // ignore: avoid_print
+      print('Profile save failed: $error');
+    });
+  }
+}

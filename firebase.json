@@ -1,1 +1,25 @@
-{"flutter":{"platforms":{"android":{"default":{"projectId":"mehnati-ps","appId":"1:772412127678:android:9ac7589d58fd09038ce1ef","fileOutput":"android/app/google-services.json"}},"dart":{"lib/firebase_options.dart":{"projectId":"mehnati-ps","configurations":{"android":"1:772412127678:android:9ac7589d58fd09038ce1ef","ios":"1:772412127678:ios:48f125e05711b8ef8ce1ef"}}}}}}
+{
+  "firestore": {
+    "rules": "firestore.rules"
+  },
+  "flutter": {
+    "platforms": {
+      "android": {
+        "default": {
+          "projectId": "mehnati-ps",
+          "appId": "1:772412127678:android:9ac7589d58fd09038ce1ef",
+          "fileOutput": "android/app/google-services.json"
+        }
+      },
+      "dart": {
+        "lib/firebase_options.dart": {
+          "projectId": "mehnati-ps",
+          "configurations": {
+            "android": "1:772412127678:android:9ac7589d58fd09038ce1ef",
+            "ios": "1:772412127678:ios:48f125e05711b8ef8ce1ef"
+          }
+        }
+      }
+    }
+  }
+}
