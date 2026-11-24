@@ -50,16 +50,11 @@ class ThemePreviewScreen extends StatelessWidget {
           Wrap(
             spacing: AppSpacing.sm,
             runSpacing: AppSpacing.sm,
-            children: [
-              for (final (name, color) in _swatches)
-                _ColorChip(name: name, color: color),
-            ],
+            children: [for (final (name, color) in _swatches) _ColorChip(name: name, color: color)],
           ),
           const SizedBox(height: AppSpacing.xl),
 
-          const TextField(
-            decoration: InputDecoration(hintText: 'مثال على حقل إدخال'),
-          ),
+          const TextField(decoration: InputDecoration(hintText: 'مثال على حقل إدخال')),
           const SizedBox(height: AppSpacing.lg),
           ElevatedButton(onPressed: () {}, child: const Text('زر رئيسي')),
           const SizedBox(height: AppSpacing.md),

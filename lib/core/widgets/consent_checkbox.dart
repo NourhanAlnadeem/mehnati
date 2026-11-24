@@ -62,17 +62,9 @@ class _ConsentCheckboxState extends State<ConsentCheckbox> {
                 style: AppTextStyles.secondary,
                 children: [
                   const TextSpan(text: 'أوافق على '),
-                  TextSpan(
-                    text: 'شروط الاستخدام',
-                    style: link,
-                    recognizer: _termsTap,
-                  ),
+                  TextSpan(text: 'شروط الاستخدام', style: link, recognizer: _termsTap),
                   const TextSpan(text: ' و'),
-                  TextSpan(
-                    text: 'سياسة الخصوصية',
-                    style: link,
-                    recognizer: _privacyTap,
-                  ),
+                  TextSpan(text: 'سياسة الخصوصية', style: link, recognizer: _privacyTap),
                 ],
               ),
             ),

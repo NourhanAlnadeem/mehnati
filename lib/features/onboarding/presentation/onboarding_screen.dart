@@ -28,28 +28,21 @@ class OnboardingScreen extends StatefulWidget {
 
 class _OnboardingScreenState extends State<OnboardingScreen> {
   static const _pages = [
-    _Page(
-      Icons.location_on_outlined,
-      AppStrings.onboarding1Title,
-      AppStrings.onboarding1Body,
-      [
-        Icons.home_repair_service_outlined,
-        Icons.map_outlined,
-        Icons.star_outline,
-      ],
-    ),
-    _Page(
-      Icons.search,
-      AppStrings.onboarding2Title,
-      AppStrings.onboarding2Body,
-      [Icons.handyman_outlined, Icons.water_drop_outlined, Icons.bolt_outlined],
-    ),
-    _Page(
-      Icons.wifi_off_rounded,
-      AppStrings.onboarding3Title,
-      AppStrings.onboarding3Body,
-      [Icons.save_outlined, Icons.sync, Icons.check_circle_outline],
-    ),
+    _Page(Icons.location_on_outlined, AppStrings.onboarding1Title, AppStrings.onboarding1Body, [
+      Icons.home_repair_service_outlined,
+      Icons.map_outlined,
+      Icons.star_outline,
+    ]),
+    _Page(Icons.search, AppStrings.onboarding2Title, AppStrings.onboarding2Body, [
+      Icons.handyman_outlined,
+      Icons.water_drop_outlined,
+      Icons.bolt_outlined,
+    ]),
+    _Page(Icons.wifi_off_rounded, AppStrings.onboarding3Title, AppStrings.onboarding3Body, [
+      Icons.save_outlined,
+      Icons.sync,
+      Icons.check_circle_outline,
+    ]),
   ];
 
   // PageController moves between pages and tells us the current one.
@@ -66,10 +59,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     if (_index == _pages.length - 1) {
       widget.onDone();
     } else {
-      _controller.nextPage(
-        duration: const Duration(milliseconds: 250),
-        curve: Curves.easeOut,
-      );
+      _controller.nextPage(duration: const Duration(milliseconds: 250), curve: Curves.easeOut);
     }
   }
 
@@ -107,9 +97,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                     width: i == _index ? 28 : 12,
                     height: 8,
                     decoration: BoxDecoration(
-                      color: i == _index
-                          ? AppColors.primary
-                          : AppColors.divider,
+                      color: i == _index ? AppColors.primary : AppColors.divider,
                       borderRadius: BorderRadius.circular(AppRadius.pill),
                     ),
                   ),
@@ -164,27 +152,12 @@ class _PageView extends StatelessWidget {
                 Container(
                   width: 110,
                   height: 110,
-                  decoration: const BoxDecoration(
-                    color: AppColors.primary,
-                    shape: BoxShape.circle,
-                  ),
+                  decoration: const BoxDecoration(color: AppColors.primary, shape: BoxShape.circle),
                   child: Icon(page.icon, color: AppColors.onPrimary, size: 48),
                 ),
-                Positioned(
-                  top: 30,
-                  right: 40,
-                  child: _Bubble(page.sideIcons[0]),
-                ),
-                Positioned(
-                  top: 40,
-                  left: 36,
-                  child: _Bubble(page.sideIcons[1]),
-                ),
-                Positioned(
-                  bottom: 30,
-                  right: 80,
-                  child: _Bubble(page.sideIcons[2]),
-                ),
+                Positioned(top: 30, right: 40, child: _Bubble(page.sideIcons[0])),
+                Positioned(top: 40, left: 36, child: _Bubble(page.sideIcons[1])),
+                Positioned(bottom: 30, right: 80, child: _Bubble(page.sideIcons[2])),
               ],
             ),
           ),
@@ -208,10 +181,7 @@ class _Bubble extends StatelessWidget {
     return Container(
       width: 52,
       height: 52,
-      decoration: const BoxDecoration(
-        color: AppColors.surface,
-        shape: BoxShape.circle,
-      ),
+      decoration: const BoxDecoration(color: AppColors.surface, shape: BoxShape.circle),
       child: Icon(icon, color: AppColors.primary, size: 24),
     );
   }

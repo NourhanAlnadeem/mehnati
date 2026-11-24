@@ -34,10 +34,7 @@ class SelectionTile extends StatelessWidget {
       onTap: onTap,
       borderRadius: BorderRadius.circular(AppRadius.md),
       child: Container(
-        padding: const EdgeInsets.symmetric(
-          horizontal: AppSpacing.lg,
-          vertical: AppSpacing.md,
-        ),
+        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg, vertical: AppSpacing.md),
         decoration: BoxDecoration(
           color: selected ? AppColors.surfaceMuted : AppColors.surface,
           borderRadius: BorderRadius.circular(AppRadius.md),
@@ -52,21 +49,12 @@ class SelectionTile extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
-                    title,
-                    style: AppTextStyles.body.copyWith(
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                  if (subtitle != null)
-                    Text(subtitle!, style: AppTextStyles.caption),
+                  Text(title, style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w700)),
+                  if (subtitle != null) Text(subtitle!, style: AppTextStyles.caption),
                 ],
               ),
             ),
-            Icon(
-              icon,
-              color: selected ? AppColors.primary : AppColors.inputBorder,
-            ),
+            Icon(icon, color: selected ? AppColors.primary : AppColors.inputBorder),
           ],
         ),
       ),

@@ -101,16 +101,12 @@ class _AuthGateState extends State<AuthGate> {
               key: ValueKey('provider-${user.uid}'),
               stream: _providers.watchProvider(user.uid),
               builder: (context, providerSnapshot) {
-                if (providerSnapshot.connectionState ==
-                    ConnectionState.waiting) {
+                if (providerSnapshot.connectionState == ConnectionState.waiting) {
                   return const SplashScreen();
                 }
                 final provider = providerSnapshot.data;
                 if (provider == null) {
-                  return ProviderSetupFlow(
-                    profile: profile,
-                    repository: _providers,
-                  );
+                  return ProviderSetupFlow(profile: profile, repository: _providers);
                 }
                 return HomeShell(
                   profile: profile,

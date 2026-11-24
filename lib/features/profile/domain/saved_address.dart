@@ -25,15 +25,14 @@ class SavedAddress {
     return '$n$a، $g';
   }
 
-  factory SavedAddress.fromFirestore(String id, Map<String, dynamic> d) =>
-      SavedAddress(
-        id: id,
-        label: d['label'] as String? ?? '',
-        governorateId: d['governorateId'] as String? ?? '',
-        areaId: d['areaId'] as String? ?? '',
-        neighborhood: d['neighborhood'] as String?,
-        landmark: d['landmark'] as String?,
-      );
+  factory SavedAddress.fromFirestore(String id, Map<String, dynamic> d) => SavedAddress(
+    id: id,
+    label: d['label'] as String? ?? '',
+    governorateId: d['governorateId'] as String? ?? '',
+    areaId: d['areaId'] as String? ?? '',
+    neighborhood: d['neighborhood'] as String?,
+    landmark: d['landmark'] as String?,
+  );
 
   Map<String, dynamic> toDocument() => {
     'label': label,

@@ -4,14 +4,12 @@ import '../domain/provider_profile.dart';
 
 /// Reads and writes provider work profiles (`providers/{uid}`).
 class ProviderRepository {
-  ProviderRepository({FirebaseFirestore? firestore})
-    : _firestoreOverride = firestore;
+  ProviderRepository({FirebaseFirestore? firestore}) : _firestoreOverride = firestore;
 
   final FirebaseFirestore? _firestoreOverride;
   FirebaseFirestore get _db => _firestoreOverride ?? FirebaseFirestore.instance;
 
-  CollectionReference<Map<String, dynamic>> get _providers =>
-      _db.collection('providers');
+  CollectionReference<Map<String, dynamic>> get _providers => _db.collection('providers');
 
   /// The current provider's own work profile (null = not set up yet).
   Stream<ProviderProfile?> watchProvider(String uid) {
@@ -24,9 +22,7 @@ class ProviderRepository {
   /// Saves the work profile. Not awaited for the same offline reason as
   /// ProfileRepository.createProfile: the local copy updates at once.
   void saveProvider(ProviderProfile provider) {
-    _providers.doc(provider.uid).set(provider.toDocument()).catchError((
-      Object error,
-    ) {
+    _providers.doc(provider.uid).set(provider.toDocument()).catchError((Object error) {
       // ignore: avoid_print
       print('Provider save failed: $error');
     });
@@ -51,14 +47,8 @@ class ProviderRepository {
     required String governorateId,
   }) async {
     final results = await Future.wait([
-      _providers
-          .where('coverageAreaIds', arrayContains: areaId)
-          .limit(100)
-          .get(),
-      _providers
-          .where('governorateId', isEqualTo: governorateId)
-          .limit(100)
-          .get(),
+      _providers.where('coverageAreaIds', arrayContains: areaId).limit(100).get(),
+      _providers.where('governorateId', isEqualTo: governorateId).limit(100).get(),
     ]);
     final byId = <String, ProviderProfile>{};
     for (final query in results) {
@@ -85,8 +75,7 @@ class ProviderRepository {
         .snapshots()
         .map(
           (query) => [
-            for (final doc in query.docs)
-              ProviderProfile.fromFirestore(doc.id, doc.data()),
+            for (final doc in query.docs) ProviderProfile.fromFirestore(doc.id, doc.data()),
           ],
         );
   }

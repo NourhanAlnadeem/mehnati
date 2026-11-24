@@ -65,13 +65,9 @@ class DraftStore {
     final raw = prefs.getString(_prefsKey);
     if (raw == null) return [];
     final list = jsonDecode(raw) as List;
-    final drafts = [
-      for (final j in list) RequestDraft.fromJson(j as Map<String, dynamic>),
-    ];
+    final drafts = [for (final j in list) RequestDraft.fromJson(j as Map<String, dynamic>)];
     // Drafts older than 7 days expire (Figma: "مسودة تنتهي خلال 7 أيام").
-    return drafts
-        .where((d) => DateTime.now().difference(d.savedAt).inDays < 7)
-        .toList();
+    return drafts.where((d) => DateTime.now().difference(d.savedAt).inDays < 7).toList();
   }
 
   Future<RequestDraft?> find(String key) async {
@@ -82,8 +78,7 @@ class DraftStore {
   }
 
   Future<void> save(RequestDraft draft) async {
-    final drafts = (await all()).where((d) => d.key != draft.key).toList()
-      ..add(draft);
+    final drafts = (await all()).where((d) => d.key != draft.key).toList()..add(draft);
     await _write(drafts);
   }
 
@@ -93,9 +88,6 @@ class DraftStore {
 
   Future<void> _write(List<RequestDraft> drafts) async {
     final prefs = await SharedPreferences.getInstance();
-    await prefs.setString(
-      _prefsKey,
-      jsonEncode([for (final d in drafts) d.toJson()]),
-    );
+    await prefs.setString(_prefsKey, jsonEncode([for (final d in drafts) d.toJson()]));
   }
 }

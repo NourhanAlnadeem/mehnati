@@ -38,9 +38,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
 
   Future<void> _pickLocation() async {
     final picked = await Navigator.of(context).push<PickedLocation>(
-      MaterialPageRoute(
-        builder: (_) => LocationPickerScreen(initial: _location),
-      ),
+      MaterialPageRoute(builder: (_) => LocationPickerScreen(initial: _location)),
     );
     if (picked != null) setState(() => _location = picked);
   }
@@ -88,16 +86,10 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                   const SizedBox(height: AppSpacing.lg),
                   Text(
                     AppStrings.locationLabel,
-                    style: AppTextStyles.body.copyWith(
-                      fontWeight: FontWeight.w700,
-                    ),
+                    style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w700),
                   ),
                   const SizedBox(height: AppSpacing.sm),
-                  PickerField(
-                    text: _location.label,
-                    hint: '',
-                    onTap: _pickLocation,
-                  ),
+                  PickerField(text: _location.label, hint: '', onTap: _pickLocation),
                 ],
               ),
             ),

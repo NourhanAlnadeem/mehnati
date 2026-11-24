@@ -47,12 +47,7 @@ class RequestDetailsScreen extends StatelessWidget {
             // An error here usually means: a broadcast request that another
             // provider got, so it is no longer visible to this provider.
             if (snapshot.hasError) {
-              return Center(
-                child: Text(
-                  AppStrings.loadError,
-                  style: AppTextStyles.secondary,
-                ),
-              );
+              return Center(child: Text(AppStrings.loadError, style: AppTextStyles.secondary));
             }
             return const Center(child: CircularProgressIndicator());
           }
@@ -116,21 +111,16 @@ class _Body extends StatelessWidget {
   Widget build(BuildContext context) {
     final r = request;
     final specialization = Specializations.byId(r.specializationId)?.name ?? '';
-    final governorate =
-        GazaLocations.governorateById(r.governorateId)?.name ?? '';
+    final governorate = GazaLocations.governorateById(r.governorateId)?.name ?? '';
     final area = GazaLocations.areaById(r.governorateId, r.areaId)?.name ?? '';
-    final finished =
-        r.status == RequestStatus.declined ||
-        r.status == RequestStatus.cancelled;
+    final finished = r.status == RequestStatus.declined || r.status == RequestStatus.cancelled;
 
     return ListView(
       padding: const EdgeInsets.all(AppSpacing.screenPadding),
       children: [
         Row(
           children: [
-            Expanded(
-              child: Text(specialization, style: AppTextStyles.headline),
-            ),
+            Expanded(child: Text(specialization, style: AppTextStyles.headline)),
             StatusPill(r.status),
           ],
         ),
@@ -138,9 +128,7 @@ class _Body extends StatelessWidget {
         if (_isCustomer)
           _Info(
             AppStrings.providerLabel,
-            r.providerName.isEmpty
-                ? AppStrings.sentToSeveralShort
-                : r.providerName,
+            r.providerName.isEmpty ? AppStrings.sentToSeveralShort : r.providerName,
           )
         else
           _Info(AppStrings.customerLabel, r.customerName),
@@ -149,11 +137,7 @@ class _Body extends StatelessWidget {
         _Info(AppStrings.preferredTimeLabel, preferredTimeLabel(r)),
         if (r.price != null) _Info(AppStrings.agreedPrice, '${r.price} ₪'),
 
-        _ContactSection(
-          request: r,
-          isCustomer: _isCustomer,
-          requests: requests,
-        ),
+        _ContactSection(request: r, isCustomer: _isCustomer, requests: requests),
 
         if (!finished) ...[
           const SizedBox(height: AppSpacing.xl),
@@ -183,19 +167,13 @@ class _Body extends StatelessWidget {
     if (!_isCustomer) {
       if (r.isWaitingForOffers) {
         return [
-          _OfferForm(
-            request: r,
-            viewer: viewer,
-            requests: requests,
-            notifications: notifications,
-          ),
+          _OfferForm(request: r, viewer: viewer, requests: requests, notifications: notifications),
           if (r.status == RequestStatus.pending && _isChosenProvider) ...[
             const SizedBox(height: AppSpacing.sm),
             AppButton(
               label: AppStrings.decline,
               variant: AppButtonVariant.danger,
-              onPressed: () =>
-                  _move(RequestStatus.declined, AppStrings.notifDeclined),
+              onPressed: () => _move(RequestStatus.declined, AppStrings.notifDeclined),
             ),
           ],
         ];
@@ -205,22 +183,19 @@ class _Body extends StatelessWidget {
         RequestStatus.confirmed => [
           AppButton(
             label: AppStrings.imOnTheWay,
-            onPressed: () =>
-                _move(RequestStatus.onTheWay, AppStrings.notifOnTheWay),
+            onPressed: () => _move(RequestStatus.onTheWay, AppStrings.notifOnTheWay),
           ),
           const SizedBox(height: AppSpacing.sm),
           AppButton(
             label: AppStrings.startWork,
             variant: AppButtonVariant.secondary,
-            onPressed: () =>
-                _move(RequestStatus.inProgress, AppStrings.notifInProgress),
+            onPressed: () => _move(RequestStatus.inProgress, AppStrings.notifInProgress),
           ),
         ],
         RequestStatus.onTheWay => [
           AppButton(
             label: AppStrings.startWork,
-            onPressed: () =>
-                _move(RequestStatus.inProgress, AppStrings.notifInProgress),
+            onPressed: () => _move(RequestStatus.inProgress, AppStrings.notifInProgress),
           ),
         ],
         RequestStatus.inProgress => [
@@ -241,9 +216,7 @@ class _Body extends StatelessWidget {
           builder: (context, snap) {
             final count = snap.data?.length ?? 0;
             return AppButton(
-              label: count == 0
-                  ? AppStrings.viewOffers
-                  : '${AppStrings.viewOffers} ($count)',
+              label: count == 0 ? AppStrings.viewOffers : '${AppStrings.viewOffers} ($count)',
               onPressed: () => Navigator.of(context).push(
                 MaterialPageRoute(
                   builder: (_) => OffersScreen(
@@ -261,25 +234,17 @@ class _Body extends StatelessWidget {
         AppButton(
           label: AppStrings.cancelRequest,
           variant: AppButtonVariant.danger,
-          onPressed: () =>
-              _move(RequestStatus.cancelled, AppStrings.notifCancelled),
+          onPressed: () => _move(RequestStatus.cancelled, AppStrings.notifCancelled),
         ),
       ];
     }
     if (r.status == RequestStatus.done) {
       return [
-        Text(
-          AppStrings.payCashNote,
-          style: AppTextStyles.secondary,
-          textAlign: TextAlign.center,
-        ),
+        Text(AppStrings.payCashNote, style: AppTextStyles.secondary, textAlign: TextAlign.center),
         const SizedBox(height: AppSpacing.sm),
         AppButton(
           label: AppStrings.confirmCompletion,
-          onPressed: () => _move(
-            RequestStatus.completed,
-            AppStrings.notifCompletedByCustomer,
-          ),
+          onPressed: () => _move(RequestStatus.completed, AppStrings.notifCompletedByCustomer),
         ),
       ];
     }
@@ -313,11 +278,7 @@ class _Body extends StatelessWidget {
 /// matters when two accounts use the same phone: Firestore's local cache
 /// may still hold data written by the other account.
 class _ContactSection extends StatelessWidget {
-  const _ContactSection({
-    required this.request,
-    required this.isCustomer,
-    required this.requests,
-  });
+  const _ContactSection({required this.request, required this.isCustomer, required this.requests});
 
   final ServiceRequest request;
   final bool isCustomer;
@@ -335,41 +296,30 @@ class _ContactSection extends StatelessWidget {
         final c = snap.data;
         final address = c == null
             ? ''
-            : [
-                c.neighborhood,
-                c.landmark,
-              ].where((s) => (s ?? '').isNotEmpty).join(' · ');
+            : [c.neighborhood, c.landmark].where((s) => (s ?? '').isNotEmpty).join(' · ');
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             if (!isCustomer)
               _Info(
                 AppStrings.exactAddress,
-                c == null
-                    ? AppStrings.addressAfterBooking
-                    : (address.isEmpty ? '—' : address),
+                c == null ? AppStrings.addressAfterBooking : (address.isEmpty ? '—' : address),
               ),
             Text(AppStrings.contactPhone, style: AppTextStyles.caption),
             if (c == null)
-              Text(
-                AppStrings.addressAfterBooking,
-                style: AppTextStyles.secondary,
-              )
+              Text(AppStrings.addressAfterBooking, style: AppTextStyles.secondary)
             else
               InkWell(
                 onTap: () {
                   Clipboard.setData(ClipboardData(text: c.phone));
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(content: Text(AppStrings.copied)),
-                  );
+                  ScaffoldMessenger.of(context)
+                      .showSnackBar(const SnackBar(content: Text(AppStrings.copied)));
                 },
                 child: Row(
                   children: [
                     Text(
                       PhoneNumber.format(c.phone),
-                      style: AppTextStyles.title.copyWith(
-                        color: AppColors.primary,
-                      ),
+                      style: AppTextStyles.title.copyWith(color: AppColors.primary),
                       textDirection: TextDirection.ltr,
                     ),
                     const SizedBox(width: AppSpacing.sm),
@@ -428,21 +378,15 @@ class _OfferFormState extends State<_OfferForm> {
     final price = int.tryParse(_price.text.trim());
     final arrival = _arrival.text.trim();
     setState(() {
-      _priceError = (price == null || price < 1 || price > 100000)
-          ? AppStrings.priceHint
-          : null;
+      _priceError = (price == null || price < 1 || price > 100000) ? AppStrings.priceHint : null;
       // The rules accept up to 60 characters (keep the screen in step).
-      _arrivalError = (arrival.isEmpty || arrival.length > 60)
-          ? AppStrings.arrivalHint
-          : null;
+      _arrivalError = (arrival.isEmpty || arrival.length > 60) ? AppStrings.arrivalHint : null;
     });
     if (_priceError != null || _arrivalError != null) return;
 
     setState(() => _sending = true);
     // The offer shows the provider's current rating to the customer.
-    final me = await AppServices.providers
-        .watchProvider(widget.viewer.uid)
-        .first;
+    final me = await AppServices.providers.watchProvider(widget.viewer.uid).first;
     final r = widget.request;
     widget.requests.sendOffer(
       r.id,
@@ -540,16 +484,10 @@ class _OfferFormState extends State<_OfferForm> {
               errorText: _arrivalError,
             ),
             const SizedBox(height: AppSpacing.md),
-            AppTextField(
-              label: AppStrings.offerNoteLabel,
-              controller: _note,
-              maxLines: 2,
-            ),
+            AppTextField(label: AppStrings.offerNoteLabel, controller: _note, maxLines: 2),
             const SizedBox(height: AppSpacing.md),
             AppButton(
-              label: offer == null
-                  ? AppStrings.sendOffer
-                  : AppStrings.updateOffer,
+              label: offer == null ? AppStrings.sendOffer : AppStrings.updateOffer,
               isLoading: _sending,
               onPressed: () => _send(offer != null),
             ),

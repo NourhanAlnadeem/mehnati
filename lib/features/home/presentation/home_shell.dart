@@ -44,9 +44,7 @@ class HomeShell extends StatefulWidget {
 
 class _HomeShellState extends State<HomeShell> {
   int _tab = 0;
-  late final _unread = AppServices.notifications.watchUnreadCount(
-    widget.profile.uid,
-  );
+  late final _unread = AppServices.notifications.watchUnreadCount(widget.profile.uid);
   late final _myRequests = AppServices.requests.watchMine(
     widget.profile.uid,
     asProvider: widget.profile.role == UserRole.provider,
@@ -75,10 +73,7 @@ class _HomeShellState extends State<HomeShell> {
         requestsTab
       else
         ExploreScreen(profile: widget.profile, providers: widget.providers),
-      if (isProvider)
-        _WorkProfileTab(provider: widget.provider!)
-      else
-        requestsTab,
+      if (isProvider) _WorkProfileTab(provider: widget.provider!) else requestsTab,
       NotificationsScreen(
         viewer: widget.profile,
         notifications: AppServices.notifications,
@@ -127,17 +122,9 @@ class _HomeShellState extends State<HomeShell> {
                       badge: newRequests,
                     )
                   else
-                    _destination(
-                      Icons.explore_outlined,
-                      Icons.explore,
-                      AppStrings.tabExplore,
-                    ),
+                    _destination(Icons.explore_outlined, Icons.explore, AppStrings.tabExplore),
                   if (isProvider)
-                    _destination(
-                      Icons.work_outline,
-                      Icons.work,
-                      AppStrings.myWorkProfile,
-                    )
+                    _destination(Icons.work_outline, Icons.work, AppStrings.myWorkProfile)
                   else
                     _destination(
                       Icons.list_alt_outlined,
@@ -151,11 +138,7 @@ class _HomeShellState extends State<HomeShell> {
                     AppStrings.tabNotifications,
                     badge: unread,
                   ),
-                  _destination(
-                    Icons.person_outline,
-                    Icons.person,
-                    AppStrings.tabAccount,
-                  ),
+                  _destination(Icons.person_outline, Icons.person, AppStrings.tabAccount),
                 ],
               );
             },
@@ -174,11 +157,7 @@ class _HomeShellState extends State<HomeShell> {
   }) {
     Widget wrap(Widget child) => badge == 0
         ? child
-        : Badge(
-            label: Text('$badge'),
-            backgroundColor: AppColors.error,
-            child: child,
-          );
+        : Badge(label: Text('$badge'), backgroundColor: AppColors.error, child: child);
     return NavigationDestination(
       icon: wrap(Icon(icon)),
       selectedIcon: wrap(Icon(selected, color: AppColors.primary)),

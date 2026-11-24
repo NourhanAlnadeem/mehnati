@@ -42,22 +42,15 @@ class NotificationsScreen extends StatelessWidget {
       body: StreamBuilder<List<AppNotification>>(
         stream: notifications.watch(viewer.uid),
         builder: (context, snapshot) {
-          if (!snapshot.hasData)
-            return const Center(child: CircularProgressIndicator());
+          if (!snapshot.hasData) return const Center(child: CircularProgressIndicator());
           final list = snapshot.data!;
           if (list.isEmpty) {
-            return Center(
-              child: Text(
-                AppStrings.noNotifications,
-                style: AppTextStyles.secondary,
-              ),
-            );
+            return Center(child: Text(AppStrings.noNotifications, style: AppTextStyles.secondary));
           }
           return ListView.separated(
             padding: const EdgeInsets.all(AppSpacing.screenPadding),
             itemCount: list.length,
-            separatorBuilder: (_, _) =>
-                const SizedBox(height: AppSpacing.betweenCards),
+            separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.betweenCards),
             itemBuilder: (context, i) {
               final n = list[i];
               return Material(
@@ -98,10 +91,7 @@ class NotificationsScreen extends StatelessWidget {
                                   maxLines: 2,
                                   overflow: TextOverflow.ellipsis,
                                 ),
-                              Text(
-                                timeAgo(n.createdAt),
-                                style: AppTextStyles.caption,
-                              ),
+                              Text(timeAgo(n.createdAt), style: AppTextStyles.caption),
                             ],
                           ),
                         ),

@@ -8,9 +8,7 @@ abstract final class AppColors {
   // Brand
   static const Color primary = Color(0xFF0E7C7B);
   static const Color primaryDark = Color(0xFF0B5F5E); // pressed / darker teal
-  static const Color primaryDeep = Color(
-    0xFF0B3C49,
-  ); // "ink": titles and dark text
+  static const Color primaryDeep = Color(0xFF0B3C49); // "ink": titles and dark text
   static const Color accent = Color(0xFFF2A33A); // stars and the logo dot only
 
   // Backgrounds and surfaces

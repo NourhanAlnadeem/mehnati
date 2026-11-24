@@ -5,16 +5,11 @@ import 'package:mehnati/core/theme/app_theme.dart';
 import 'package:mehnati/features/theme_preview/theme_preview_screen.dart';
 
 void main() {
-  testWidgets('Theme preview shows Arabic title and main button', (
-    tester,
-  ) async {
+  testWidgets('Theme preview shows Arabic title and main button', (tester) async {
     await tester.pumpWidget(
       MaterialApp(
         theme: AppTheme.light,
-        home: const Directionality(
-          textDirection: TextDirection.rtl,
-          child: ThemePreviewScreen(),
-        ),
+        home: const Directionality(textDirection: TextDirection.rtl, child: ThemePreviewScreen()),
       ),
     );
 

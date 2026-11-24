@@ -52,9 +52,7 @@ class _OnboardingFlowState extends State<OnboardingFlow> {
   Future<void> _pickLocation() async {
     // push returns a Future that completes with the value given to pop().
     final picked = await Navigator.of(context).push<PickedLocation>(
-      MaterialPageRoute(
-        builder: (_) => LocationPickerScreen(initial: _location),
-      ),
+      MaterialPageRoute(builder: (_) => LocationPickerScreen(initial: _location)),
     );
     if (picked != null) {
       setState(() {
@@ -108,9 +106,7 @@ class _OnboardingFlowState extends State<OnboardingFlow> {
       child: Scaffold(
         appBar: AppBar(
           title: const Text(AppStrings.completeProfileTitle),
-          leading: BackButton(
-            onPressed: () => setState(() => _roleChosen = false),
-          ),
+          leading: BackButton(onPressed: () => setState(() => _roleChosen = false)),
         ),
         body: SafeArea(
           child: Column(
@@ -129,9 +125,7 @@ class _OnboardingFlowState extends State<OnboardingFlow> {
                     const SizedBox(height: AppSpacing.lg),
                     Text(
                       AppStrings.locationLabel,
-                      style: AppTextStyles.body.copyWith(
-                        fontWeight: FontWeight.w700,
-                      ),
+                      style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w700),
                     ),
                     const SizedBox(height: AppSpacing.sm),
                     PickerField(
@@ -147,10 +141,7 @@ class _OnboardingFlowState extends State<OnboardingFlow> {
               ),
               Padding(
                 padding: const EdgeInsets.all(AppSpacing.screenPadding),
-                child: AppButton(
-                  label: AppStrings.saveAndContinue,
-                  onPressed: _save,
-                ),
+                child: AppButton(label: AppStrings.saveAndContinue, onPressed: _save),
               ),
             ],
           ),

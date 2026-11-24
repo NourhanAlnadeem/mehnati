@@ -75,10 +75,7 @@ class _OtpScreenState extends State<OtpScreen> {
       _isVerifying = true;
     });
     try {
-      await widget.authService.verifyCode(
-        verificationId: _verificationId,
-        code: _code,
-      );
+      await widget.authService.verifyCode(verificationId: _verificationId, code: _code);
       if (!mounted) return;
       // Signed in: go back to the first screen; AuthGate shows the next step.
       Navigator.of(context).popUntil((route) => route.isFirst);
@@ -95,10 +92,7 @@ class _OtpScreenState extends State<OtpScreen> {
       _isResending = true;
     });
     try {
-      final result = await widget.authService.sendCode(
-        widget.phoneE164,
-        resendToken: _resendToken,
-      );
+      final result = await widget.authService.sendCode(widget.phoneE164, resendToken: _resendToken);
       if (result case CodeSent(:final verificationId, :final resendToken)) {
         _verificationId = verificationId;
         _resendToken = resendToken;
@@ -140,16 +134,12 @@ class _OtpScreenState extends State<OtpScreen> {
               hasError: _error != null,
               onChanged: (value) {
                 setState(() => _code = value);
-                if (value.length == 6)
-                  _verify(); // check as soon as 6 digits are typed
+                if (value.length == 6) _verify(); // check as soon as 6 digits are typed
               },
             ),
             if (_error != null) ...[
               const SizedBox(height: AppSpacing.sm),
-              Text(
-                _error!,
-                style: AppTextStyles.caption.copyWith(color: AppColors.error),
-              ),
+              Text(_error!, style: AppTextStyles.caption.copyWith(color: AppColors.error)),
             ],
             const SizedBox(height: AppSpacing.lg),
             // Figma: "إعادة الإرسال بعد 00:30 · تعديل الرقم" on one line.
@@ -160,10 +150,7 @@ class _OtpScreenState extends State<OtpScreen> {
                 if (_secondsLeft > 0)
                   Text(_timerText, style: AppTextStyles.secondary)
                 else
-                  _InlineLink(
-                    label: AppStrings.resend,
-                    onTap: _isResending ? null : _resend,
-                  ),
+                  _InlineLink(label: AppStrings.resend, onTap: _isResending ? null : _resend),
                 Text(' · ', style: AppTextStyles.secondary),
                 _InlineLink(
                   label: AppStrings.changeNumber,

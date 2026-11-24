@@ -37,9 +37,8 @@ class OffersScreen extends StatelessWidget {
       body: Specializations.byId(request.specializationId)?.name ?? '',
       requestId: request.id,
     );
-    Navigator.of(context).pushReplacement(
-      MaterialPageRoute(builder: (_) => BookingConfirmedScreen(offer: offer)),
-    );
+    Navigator.of(context)
+        .pushReplacement(MaterialPageRoute(builder: (_) => BookingConfirmedScreen(offer: offer)));
   }
 
   @override
@@ -96,11 +95,7 @@ class OffersScreen extends StatelessWidget {
 }
 
 class _OfferCard extends StatelessWidget {
-  const _OfferCard({
-    required this.offer,
-    required this.cheapest,
-    required this.onChoose,
-  });
+  const _OfferCard({required this.offer, required this.cheapest, required this.onChoose});
 
   final Offer offer;
   final bool cheapest;
@@ -123,14 +118,10 @@ class _OfferCard extends StatelessWidget {
         children: [
           Row(
             children: [
-              Expanded(
-                child: Text(offer.providerName, style: AppTextStyles.title),
-              ),
+              Expanded(child: Text(offer.providerName, style: AppTextStyles.title)),
               Text(
                 '${offer.price} ₪',
-                style: AppTextStyles.headline.copyWith(
-                  color: AppColors.primary,
-                ),
+                style: AppTextStyles.headline.copyWith(color: AppColors.primary),
               ),
             ],
           ),
@@ -147,9 +138,7 @@ class _OfferCard extends StatelessWidget {
               const SizedBox(width: AppSpacing.md),
               const Icon(Icons.schedule, size: 16, color: AppColors.textMuted),
               const SizedBox(width: 2),
-              Expanded(
-                child: Text(offer.arrival, style: AppTextStyles.caption),
-              ),
+              Expanded(child: Text(offer.arrival, style: AppTextStyles.caption)),
             ],
           ),
           if ((offer.note ?? '').isNotEmpty) ...[
@@ -190,11 +179,7 @@ class BookingConfirmedScreen extends StatelessWidget {
                         color: AppColors.successLight,
                         shape: BoxShape.circle,
                       ),
-                      child: const Icon(
-                        Icons.check,
-                        size: 48,
-                        color: AppColors.success,
-                      ),
+                      child: const Icon(Icons.check, size: 48, color: AppColors.success),
                     ),
                   ),
                   const SizedBox(height: AppSpacing.lg),
@@ -221,10 +206,7 @@ class BookingConfirmedScreen extends StatelessWidget {
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Text(
-                                offer.providerName,
-                                style: AppTextStyles.title,
-                              ),
+                              Text(offer.providerName, style: AppTextStyles.title),
                               Text(offer.arrival, style: AppTextStyles.caption),
                             ],
                           ),
@@ -232,15 +214,10 @@ class BookingConfirmedScreen extends StatelessWidget {
                         Column(
                           crossAxisAlignment: CrossAxisAlignment.end,
                           children: [
-                            Text(
-                              AppStrings.agreedPrice,
-                              style: AppTextStyles.caption,
-                            ),
+                            Text(AppStrings.agreedPrice, style: AppTextStyles.caption),
                             Text(
                               '${offer.price} ₪',
-                              style: AppTextStyles.headline.copyWith(
-                                color: AppColors.primary,
-                              ),
+                              style: AppTextStyles.headline.copyWith(color: AppColors.primary),
                             ),
                           ],
                         ),
@@ -254,10 +231,7 @@ class BookingConfirmedScreen extends StatelessWidget {
                     current: 0,
                     steps: [
                       (AppStrings.stageOnTheWay, AppStrings.stageOnTheWaySub),
-                      (
-                        AppStrings.stageInProgress,
-                        AppStrings.stageInProgressSub,
-                      ),
+                      (AppStrings.stageInProgress, AppStrings.stageInProgressSub),
                       (AppStrings.stageDone, AppStrings.stageDoneSub),
                     ],
                   ),

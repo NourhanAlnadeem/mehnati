@@ -21,11 +21,7 @@ import 'provider_card.dart';
 /// Postponed: works gallery (needs photo storage), favorite, chat,
 /// "verified" tag (no verification process yet).
 class ProviderDetailsScreen extends StatelessWidget {
-  const ProviderDetailsScreen({
-    super.key,
-    required this.provider,
-    this.customer,
-  });
+  const ProviderDetailsScreen({super.key, required this.provider, this.customer});
 
   final ProviderProfile provider;
 
@@ -46,8 +42,7 @@ class ProviderDetailsScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final specialization =
-        Specializations.byId(provider.specializationId)?.name ?? '';
+    final specialization = Specializations.byId(provider.specializationId)?.name ?? '';
     final rating = provider.ratingCount == 0
         ? AppStrings.newProvider
         : '${provider.ratingAverage.toStringAsFixed(1)} · ${provider.ratingCount} ${AppStrings.ratingsWord}';
@@ -68,11 +63,8 @@ class ProviderDetailsScreen extends StatelessWidget {
                     isFavorite ? Icons.favorite : Icons.favorite_border,
                     color: isFavorite ? AppColors.error : AppColors.textPrimary,
                   ),
-                  onPressed: () => AppServices.profiles.setFavorite(
-                    customer!.uid,
-                    provider.uid,
-                    !isFavorite,
-                  ),
+                  onPressed: () =>
+                      AppServices.profiles.setFavorite(customer!.uid, provider.uid, !isFavorite),
                 );
               },
             ),
@@ -114,10 +106,7 @@ class ProviderDetailsScreen extends StatelessWidget {
             builder: (context, snap) {
               final reviews = snap.data ?? const <Review>[];
               if (reviews.isEmpty) {
-                return Text(
-                  AppStrings.noReviewsYet,
-                  style: AppTextStyles.secondary,
-                );
+                return Text(AppStrings.noReviewsYet, style: AppTextStyles.secondary);
               }
               return Column(
                 children: [
@@ -136,12 +125,9 @@ class ProviderDetailsScreen extends StatelessWidget {
                         children: [
                           Text(
                             '${r.customerName} · ${'★' * r.stars}',
-                            style: AppTextStyles.body.copyWith(
-                              fontWeight: FontWeight.w700,
-                            ),
+                            style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w700),
                           ),
-                          if (r.comment.isNotEmpty)
-                            Text(r.comment, style: AppTextStyles.secondary),
+                          if (r.comment.isNotEmpty) Text(r.comment, style: AppTextStyles.secondary),
                         ],
                       ),
                     ),

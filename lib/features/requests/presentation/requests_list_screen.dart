@@ -50,8 +50,7 @@ class _RequestsListScreenState extends State<RequestsListScreen> {
 
   /// Providers also see open "several providers" requests of their
   /// specialization in their coverage areas.
-  late final Stream<List<ServiceRequest>> _open =
-      widget.asProvider && widget.provider != null
+  late final Stream<List<ServiceRequest>> _open = widget.asProvider && widget.provider != null
       ? widget.requests.watchOpenFor(
           specializationId: widget.provider!.specializationId,
           areaIds: widget.provider!.coverageAreaIds,
@@ -93,17 +92,11 @@ class _RequestsListScreenState extends State<RequestsListScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Text(
-          widget.asProvider
-              ? AppStrings.providerRequestsTitle
-              : AppStrings.tabRequests,
-        ),
+        title: Text(widget.asProvider ? AppStrings.providerRequestsTitle : AppStrings.tabRequests),
         actions: [
           if (widget.asProvider)
             const Padding(
-              padding: EdgeInsetsDirectional.only(
-                end: AppSpacing.screenPadding,
-              ),
+              padding: EdgeInsetsDirectional.only(end: AppSpacing.screenPadding),
               child: PillTag(AppStrings.providerMode),
             ),
         ],
@@ -138,9 +131,7 @@ class _RequestsListScreenState extends State<RequestsListScreen> {
                     child: SwitchListTile(
                       title: Text(
                         AppStrings.availableForRequests,
-                        style: AppTextStyles.body.copyWith(
-                          fontWeight: FontWeight.w700,
-                        ),
+                        style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w700),
                       ),
                       subtitle: Text(
                         widget.provider!.isAvailable
@@ -151,20 +142,14 @@ class _RequestsListScreenState extends State<RequestsListScreen> {
                       value: widget.provider!.isAvailable,
                       activeThumbColor: AppColors.onPrimary,
                       activeTrackColor: AppColors.primary,
-                      onChanged: (v) => AppServices.providers.setAvailability(
-                        widget.viewer.uid,
-                        v,
-                      ),
+                      onChanged: (v) => AppServices.providers.setAvailability(widget.viewer.uid, v),
                     ),
                   ),
                   const SizedBox(height: AppSpacing.lg),
                 ],
                 _Segmented(
                   labels: widget.asProvider
-                      ? [
-                          '${AppStrings.tabNewRequests} ($newCount)',
-                          AppStrings.tabOngoing,
-                        ]
+                      ? ['${AppStrings.tabNewRequests} ($newCount)', AppStrings.tabOngoing]
                       : const [AppStrings.tabActive, AppStrings.tabHistory],
                   index: _tab,
                   onChanged: (i) => setState(() => _tab = i),
@@ -184,9 +169,7 @@ class _RequestsListScreenState extends State<RequestsListScreen> {
                   const Center(child: CircularProgressIndicator())
                 else if (list.isEmpty)
                   Padding(
-                    padding: const EdgeInsets.symmetric(
-                      vertical: AppSpacing.xxl,
-                    ),
+                    padding: const EdgeInsets.symmetric(vertical: AppSpacing.xxl),
                     child: Text(
                       AppStrings.noRequests,
                       style: AppTextStyles.secondary,
@@ -251,18 +234,14 @@ class _DraftsBox extends StatelessWidget {
                 Expanded(
                   child: Text(
                     [
-                      Specializations.byId(d.specializationId)?.name ??
-                          AppStrings.saveDraft,
+                      Specializations.byId(d.specializationId)?.name ?? AppStrings.saveDraft,
                       if (d.providerName != null) d.providerName!,
                     ].join(' · '),
                     style: AppTextStyles.secondary,
                     overflow: TextOverflow.ellipsis,
                   ),
                 ),
-                TextButton(
-                  onPressed: () => onOpen(d),
-                  child: const Text(AppStrings.view),
-                ),
+                TextButton(onPressed: () => onOpen(d), child: const Text(AppStrings.view)),
               ],
             ),
         ],
@@ -273,11 +252,7 @@ class _DraftsBox extends StatelessWidget {
 
 /// Two-option switch (Figma: teal filled pill on a light track).
 class _Segmented extends StatelessWidget {
-  const _Segmented({
-    required this.labels,
-    required this.index,
-    required this.onChanged,
-  });
+  const _Segmented({required this.labels, required this.index, required this.onChanged});
 
   final List<String> labels;
   final int index;
@@ -308,12 +283,8 @@ class _Segmented extends StatelessWidget {
                     labels[i],
                     textAlign: TextAlign.center,
                     style: AppTextStyles.body.copyWith(
-                      color: i == index
-                          ? AppColors.onPrimary
-                          : AppColors.textPrimary,
-                      fontWeight: i == index
-                          ? FontWeight.w700
-                          : FontWeight.w400,
+                      color: i == index ? AppColors.onPrimary : AppColors.textPrimary,
+                      fontWeight: i == index ? FontWeight.w700 : FontWeight.w400,
                     ),
                   ),
                 ),

@@ -20,11 +20,7 @@ import 'search_results_screen.dart';
 /// location pill, search, "describe your problem and get offers" banner,
 /// 4 categories + "show all", providers in the area.
 class ExploreScreen extends StatefulWidget {
-  const ExploreScreen({
-    super.key,
-    required this.profile,
-    required this.providers,
-  });
+  const ExploreScreen({super.key, required this.profile, required this.providers});
 
   final UserProfile profile;
   final ProviderRepository providers;
@@ -62,31 +58,23 @@ class _ExploreScreenState extends State<ExploreScreen> {
   void _openProvider(ProviderProfile provider) {
     Navigator.of(context).push(
       MaterialPageRoute(
-        builder: (_) =>
-            ProviderDetailsScreen(provider: provider, customer: widget.profile),
+        builder: (_) => ProviderDetailsScreen(provider: provider, customer: widget.profile),
       ),
     );
   }
 
   @override
   Widget build(BuildContext context) {
-    final governorate =
-        GazaLocations.governorateById(widget.profile.governorateId)?.name ?? '';
+    final governorate = GazaLocations.governorateById(widget.profile.governorateId)?.name ?? '';
     final area =
-        GazaLocations.areaById(
-          widget.profile.governorateId,
-          widget.profile.areaId,
-        )?.name ??
-        '';
+        GazaLocations.areaById(widget.profile.governorateId, widget.profile.areaId)?.name ?? '';
 
     return Scaffold(
       appBar: AppBar(
         title: const Text(AppStrings.appName),
         actions: [
           Padding(
-            padding: const EdgeInsetsDirectional.only(
-              end: AppSpacing.screenPadding,
-            ),
+            padding: const EdgeInsetsDirectional.only(end: AppSpacing.screenPadding),
             child: PillTag('$area، $governorate'),
           ),
         ],
@@ -134,9 +122,8 @@ class _ExploreScreenState extends State<ExploreScreen> {
               action: AppStrings.showAll,
               onAction: () => Navigator.of(context).push(
                 MaterialPageRoute(
-                  builder: (_) => _AllCategoriesScreen(
-                    onSelect: (s) => _openSearch(specializationId: s.id),
-                  ),
+                  builder: (_) =>
+                      _AllCategoriesScreen(onSelect: (s) => _openSearch(specializationId: s.id)),
                 ),
               ),
             ),
@@ -173,19 +160,12 @@ class _ExploreScreenState extends State<ExploreScreen> {
                 final list = [...snapshot.data!]
                   // Providers covering my area first, then by rating.
                   ..sort((a, b) {
-                    final aCovers =
-                        a.coverageAreaIds.contains(widget.profile.areaId)
-                        ? 0
-                        : 1;
-                    final bCovers =
-                        b.coverageAreaIds.contains(widget.profile.areaId)
-                        ? 0
-                        : 1;
+                    final aCovers = a.coverageAreaIds.contains(widget.profile.areaId) ? 0 : 1;
+                    final bCovers = b.coverageAreaIds.contains(widget.profile.areaId) ? 0 : 1;
                     if (aCovers != bCovers) return aCovers - bCovers;
                     return b.ratingAverage.compareTo(a.ratingAverage);
                   });
-                if (list.isEmpty)
-                  return const _Message(AppStrings.noProvidersYet);
+                if (list.isEmpty) return const _Message(AppStrings.noProvidersYet);
                 return Column(
                   children: [
                     for (final p in list.take(10)) ...[
@@ -228,15 +208,11 @@ class _OffersBanner extends StatelessWidget {
               children: [
                 Text(
                   AppStrings.describeAndGetOffers,
-                  style: AppTextStyles.title.copyWith(
-                    color: AppColors.onPrimary,
-                  ),
+                  style: AppTextStyles.title.copyWith(color: AppColors.onPrimary),
                 ),
                 Text(
                   AppStrings.describeAndGetOffersSub,
-                  style: AppTextStyles.caption.copyWith(
-                    color: AppColors.onPrimary,
-                  ),
+                  style: AppTextStyles.caption.copyWith(color: AppColors.onPrimary),
                 ),
               ],
             ),
@@ -291,13 +267,8 @@ class _Message extends StatelessWidget {
       padding: const EdgeInsets.symmetric(vertical: AppSpacing.xl),
       child: Column(
         children: [
-          Text(
-            text,
-            style: AppTextStyles.secondary,
-            textAlign: TextAlign.center,
-          ),
-          if (onRetry != null)
-            TextButton(onPressed: onRetry, child: const Text(AppStrings.retry)),
+          Text(text, style: AppTextStyles.secondary, textAlign: TextAlign.center),
+          if (onRetry != null) TextButton(onPressed: onRetry, child: const Text(AppStrings.retry)),
         ],
       ),
     );

@@ -78,8 +78,7 @@ class ServiceRequest {
   final DateTime? createdAt;
 
   /// Still waiting for offers / a choice.
-  bool get isWaitingForOffers =>
-      status == RequestStatus.open || status == RequestStatus.pending;
+  bool get isWaitingForOffers => status == RequestStatus.open || status == RequestStatus.pending;
 
   /// Booked and not finished yet.
   bool get isOngoing =>
@@ -106,13 +105,9 @@ class ServiceRequest {
       description: d['description'] as String? ?? '',
       governorateId: d['governorateId'] as String? ?? '',
       areaId: d['areaId'] as String? ?? '',
-      preferredTime:
-          PreferredTime.values.asNameMap()[d['preferredTime']] ??
-          PreferredTime.asap,
+      preferredTime: PreferredTime.values.asNameMap()[d['preferredTime']] ?? PreferredTime.asap,
       scheduleNote: d['scheduleNote'] as String?,
-      status:
-          RequestStatus.values.asNameMap()[d['status']] ??
-          RequestStatus.pending,
+      status: RequestStatus.values.asNameMap()[d['status']] ?? RequestStatus.pending,
       price: (d['price'] as num?)?.toInt(),
       // A just-created request has no server time yet (pending write).
       createdAt: (d['createdAt'] as Timestamp?)?.toDate(),
@@ -130,13 +125,8 @@ class ServiceRequest {
     'governorateId': governorateId,
     'areaId': areaId,
     'preferredTime': preferredTime.name,
-    if (scheduleNote != null && scheduleNote!.isNotEmpty)
-      'scheduleNote': scheduleNote,
-    'status':
-        (mode == RequestMode.broadcast
-                ? RequestStatus.open
-                : RequestStatus.pending)
-            .name,
+    if (scheduleNote != null && scheduleNote!.isNotEmpty) 'scheduleNote': scheduleNote,
+    'status': (mode == RequestMode.broadcast ? RequestStatus.open : RequestStatus.pending).name,
     'createdAt': FieldValue.serverTimestamp(),
     'updatedAt': FieldValue.serverTimestamp(),
   };

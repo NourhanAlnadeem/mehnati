@@ -14,11 +14,7 @@ class LegalSection {
 }
 
 class LegalDocument {
-  const LegalDocument({
-    required this.title,
-    required this.updated,
-    required this.sections,
-  });
+  const LegalDocument({required this.title, required this.updated, required this.sections});
 
   final String title;
   final String updated;
@@ -53,10 +49,7 @@ abstract final class LegalTexts {
         'يُمنع نشر معلومات كاذبة أو مسيئة، أو انتحال شخصية الآخرين، أو استخدام التطبيق لأي غرض مخالف للقانون. '
             'يحق لنا إيقاف أي حساب يخالف هذه الشروط.',
       ),
-      LegalSection(
-        'التعديلات',
-        'قد نحدّث هذه الشروط. سنعلمك داخل التطبيق عند أي تغيير مهم.',
-      ),
+      LegalSection('التعديلات', 'قد نحدّث هذه الشروط. سنعلمك داخل التطبيق عند أي تغيير مهم.'),
     ],
   );
 

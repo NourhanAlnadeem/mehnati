@@ -79,9 +79,7 @@ class _RequestFormScreenState extends State<RequestFormScreen> {
     setState(() {
       _problem.text = d.description;
       _schedule.text = d.scheduleNote;
-      _time =
-          PreferredTime.values.asNameMap()[d.preferredTime] ??
-          PreferredTime.asap;
+      _time = PreferredTime.values.asNameMap()[d.preferredTime] ?? PreferredTime.asap;
       if (widget.provider != null) _toSeveral = d.toSeveral;
       _specializationId ??= d.specializationId;
     });
@@ -96,9 +94,7 @@ class _RequestFormScreenState extends State<RequestFormScreen> {
 
   Future<void> _pickLocation() async {
     final picked = await Navigator.of(context).push<PickedLocation>(
-      MaterialPageRoute(
-        builder: (_) => LocationPickerScreen(initial: _location),
-      ),
+      MaterialPageRoute(builder: (_) => LocationPickerScreen(initial: _location)),
     );
     if (picked != null) setState(() => _location = picked);
   }
@@ -128,9 +124,7 @@ class _RequestFormScreenState extends State<RequestFormScreen> {
     final specializationId = _specializationId;
     setState(() {
       _problemError = problem.length < 5 ? AppStrings.problemTooShort : null;
-      _typeError = specializationId == null
-          ? AppStrings.chooseServiceType
-          : null;
+      _typeError = specializationId == null ? AppStrings.chooseServiceType : null;
     });
     if (_problemError != null || specializationId == null) return;
 
@@ -151,9 +145,7 @@ class _RequestFormScreenState extends State<RequestFormScreen> {
         governorateId: _location.governorateId,
         areaId: _location.areaId,
         preferredTime: _time,
-        scheduleNote: _time == PreferredTime.scheduled
-            ? _schedule.text.trim()
-            : null,
+        scheduleNote: _time == PreferredTime.scheduled ? _schedule.text.trim() : null,
         status: direct ? RequestStatus.pending : RequestStatus.open,
       ),
       customerPhone: customer.phone,
@@ -193,20 +185,11 @@ class _RequestFormScreenState extends State<RequestFormScreen> {
   /// "Several providers": tells every available provider of this service
   /// who covers the area. `.first` takes the current list once (from the
   /// cache when offline; the notifications are sent when back online).
-  Future<void> _notifyMatchingProviders(
-    String specializationId,
-    String id,
-    String body,
-  ) async {
+  Future<void> _notifyMatchingProviders(String specializationId, String id, String body) async {
     final providers = await AppServices.providers
-        .watchProvidersFor(
-          specializationId: specializationId,
-          areaId: _location.areaId,
-        )
+        .watchProvidersFor(specializationId: specializationId, areaId: _location.areaId)
         .first;
-    for (final p in providers.where(
-      (p) => p.isAvailable && p.uid != widget.customer.uid,
-    )) {
+    for (final p in providers.where((p) => p.isAvailable && p.uid != widget.customer.uid)) {
       widget.notifications.send(
         toUid: p.uid,
         fromUid: widget.customer.uid,
@@ -257,10 +240,7 @@ class _RequestFormScreenState extends State<RequestFormScreen> {
                   ],
                   const _Label(AppStrings.serviceTypeLabel),
                   if (provider != null)
-                    _ReadOnlyBox(
-                      Specializations.byId(provider.specializationId)?.name ??
-                          '',
-                    )
+                    _ReadOnlyBox(Specializations.byId(provider.specializationId)?.name ?? '')
                   else ...[
                     Wrap(
                       spacing: AppSpacing.sm,
@@ -282,9 +262,7 @@ class _RequestFormScreenState extends State<RequestFormScreen> {
                         padding: const EdgeInsets.only(top: AppSpacing.xs),
                         child: Text(
                           _typeError!,
-                          style: AppTextStyles.caption.copyWith(
-                            color: AppColors.error,
-                          ),
+                          style: AppTextStyles.caption.copyWith(color: AppColors.error),
                         ),
                       ),
                   ],
@@ -303,16 +281,10 @@ class _RequestFormScreenState extends State<RequestFormScreen> {
                   ),
                   const SizedBox(height: AppSpacing.lg),
                   const _Label(AppStrings.requestLocationLabel),
-                  PickerField(
-                    text: _location.label,
-                    hint: '',
-                    onTap: _pickLocation,
-                  ),
+                  PickerField(text: _location.label, hint: '', onTap: _pickLocation),
                   // Saved addresses (from Account): one tap to reuse one.
                   StreamBuilder<List<SavedAddress>>(
-                    stream: AppServices.profiles.watchAddresses(
-                      widget.customer.uid,
-                    ),
+                    stream: AppServices.profiles.watchAddresses(widget.customer.uid),
                     builder: (context, snap) {
                       final addresses = snap.data ?? const <SavedAddress>[];
                       if (addresses.isEmpty) return const SizedBox.shrink();
@@ -324,10 +296,7 @@ class _RequestFormScreenState extends State<RequestFormScreen> {
                           children: [
                             for (final a in addresses)
                               ActionChip(
-                                avatar: const Icon(
-                                  Icons.bookmark_border,
-                                  size: 18,
-                                ),
+                                avatar: const Icon(Icons.bookmark_border, size: 18),
                                 label: Text(a.label),
                                 shape: const StadiumBorder(),
                                 onPressed: () => setState(
@@ -373,27 +342,19 @@ class _RequestFormScreenState extends State<RequestFormScreen> {
                     const SizedBox(height: AppSpacing.sm),
                     TextField(
                       controller: _schedule,
-                      decoration: const InputDecoration(
-                        hintText: AppStrings.scheduleHint,
-                      ),
+                      decoration: const InputDecoration(hintText: AppStrings.scheduleHint),
                     ),
                   ],
                   const SizedBox(height: AppSpacing.lg),
                   // Figma's offline reassurance ("حُفظ تلقائيًا على جهازك").
                   Row(
                     children: [
-                      const Icon(
-                        Icons.check,
-                        size: 18,
-                        color: AppColors.success,
-                      ),
+                      const Icon(Icons.check, size: 18, color: AppColors.success),
                       const SizedBox(width: AppSpacing.xs),
                       Expanded(
                         child: Text(
                           AppStrings.offlineSaveNote,
-                          style: AppTextStyles.caption.copyWith(
-                            color: AppColors.success,
-                          ),
+                          style: AppTextStyles.caption.copyWith(color: AppColors.success),
                         ),
                       ),
                     ],
@@ -430,10 +391,7 @@ class _Label extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Padding(
     padding: const EdgeInsets.only(bottom: AppSpacing.sm),
-    child: Text(
-      text,
-      style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w700),
-    ),
+    child: Text(text, style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w700)),
   );
 }
 
@@ -445,10 +403,7 @@ class _ReadOnlyBox extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Container(
     width: double.infinity,
-    padding: const EdgeInsets.symmetric(
-      horizontal: AppSpacing.lg,
-      vertical: AppSpacing.md,
-    ),
+    padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg, vertical: AppSpacing.md),
     decoration: BoxDecoration(
       color: AppColors.surfaceMuted,
       borderRadius: BorderRadius.circular(AppRadius.md),
@@ -488,10 +443,7 @@ class _ModeCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            title,
-            style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w700),
-          ),
+          Text(title, style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w700)),
           Text(
             subtitle,
             style: AppTextStyles.caption,
@@ -506,11 +458,7 @@ class _ModeCard extends StatelessWidget {
 
 /// Choice pill (Figma: filled teal when selected).
 class _Pill extends StatelessWidget {
-  const _Pill({
-    required this.label,
-    required this.selected,
-    required this.onTap,
-  });
+  const _Pill({required this.label, required this.selected, required this.onTap});
 
   final String label;
   final bool selected;
@@ -521,16 +469,11 @@ class _Pill extends StatelessWidget {
     onTap: onTap,
     borderRadius: BorderRadius.circular(AppRadius.pill),
     child: Container(
-      padding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.lg,
-        vertical: AppSpacing.sm,
-      ),
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg, vertical: AppSpacing.sm),
       decoration: BoxDecoration(
         color: selected ? AppColors.primary : AppColors.surface,
         borderRadius: BorderRadius.circular(AppRadius.pill),
-        border: Border.all(
-          color: selected ? AppColors.primary : AppColors.inputBorder,
-        ),
+        border: Border.all(color: selected ? AppColors.primary : AppColors.inputBorder),
       ),
       child: Text(
         label,

@@ -67,9 +67,7 @@ class AuthService {
       timeout: const Duration(seconds: 60),
       codeSent: (verificationId, token) {
         if (!completer.isCompleted) {
-          completer.complete(
-            CodeSent(verificationId: verificationId, resendToken: token),
-          );
+          completer.complete(CodeSent(verificationId: verificationId, resendToken: token));
         }
       },
       verificationCompleted: (credential) async {
@@ -93,14 +91,8 @@ class AuthService {
   }
 
   /// Checks the 6-digit [code] the user typed.
-  Future<void> verifyCode({
-    required String verificationId,
-    required String code,
-  }) async {
-    final credential = PhoneAuthProvider.credential(
-      verificationId: verificationId,
-      smsCode: code,
-    );
+  Future<void> verifyCode({required String verificationId, required String code}) async {
+    final credential = PhoneAuthProvider.credential(verificationId: verificationId, smsCode: code);
     try {
       await _auth.signInWithCredential(credential);
     } on FirebaseAuthException catch (e) {
@@ -118,9 +110,7 @@ class AuthService {
     } on FirebaseAuthException catch (e) {
       if (e.code == 'requires-recent-login') {
         await _auth.signOut();
-        throw const AuthFailure(
-          'لأمانك، سجّل الدخول مرة أخرى ثم أعد حذف الحساب.',
-        );
+        throw const AuthFailure('لأمانك، سجّل الدخول مرة أخرى ثم أعد حذف الحساب.');
       }
       throw _toFailure(e);
     }
@@ -132,19 +122,14 @@ class AuthService {
     // the Phone provider is off, OR SMS to this country is not allowed
     // in "SMS region policy". The message text tells them apart.
     if ((e.message ?? '').contains('region')) {
-      return const AuthFailure(
-        'إرسال الرسائل إلى هذا البلد غير مفعّل بعد في إعدادات التطبيق.',
-      );
+      return const AuthFailure('إرسال الرسائل إلى هذا البلد غير مفعّل بعد في إعدادات التطبيق.');
     }
     final message = switch (e.code) {
       'invalid-phone-number' => 'رقم الهاتف غير صحيح.',
-      'invalid-verification-code' =>
-        'الرمز غير صحيح، تحقّق منه وحاول مرة أخرى.',
-      'session-expired' ||
-      'code-expired' => 'انتهت صلاحية الرمز، اطلب رمزًا جديدًا.',
+      'invalid-verification-code' => 'الرمز غير صحيح، تحقّق منه وحاول مرة أخرى.',
+      'session-expired' || 'code-expired' => 'انتهت صلاحية الرمز، اطلب رمزًا جديدًا.',
       'too-many-requests' => 'محاولات كثيرة. انتظر قليلًا ثم حاول مجددًا.',
-      'network-request-failed' =>
-        'لا يوجد اتصال بالإنترنت. تحقّق من الشبكة وحاول مجددًا.',
+      'network-request-failed' => 'لا يوجد اتصال بالإنترنت. تحقّق من الشبكة وحاول مجددًا.',
       'quota-exceeded' => 'تعذّر إرسال الرسائل حاليًا. حاول لاحقًا.',
       'operation-not-allowed' => 'تسجيل الدخول بالهاتف غير مفعّل بعد.',
       _ => 'حدث خطأ غير متوقع. حاول مرة أخرى.',

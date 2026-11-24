@@ -18,8 +18,7 @@ class RequestRepository {
   final FirebaseFirestore? _override;
   FirebaseFirestore get _db => _override ?? FirebaseFirestore.instance;
 
-  CollectionReference<Map<String, dynamic>> get _requests =>
-      _db.collection('requests');
+  CollectionReference<Map<String, dynamic>> get _requests => _db.collection('requests');
 
   /// Creates a request and returns its new id.
   ///
@@ -48,30 +47,20 @@ class RequestRepository {
     return doc.id;
   }
 
-  Stream<ServiceRequest?> watch(String id) =>
-      _requests.doc(id).snapshots().map((s) {
-        final data = s.data();
-        return data == null ? null : ServiceRequest.fromFirestore(s.id, data);
-      });
+  Stream<ServiceRequest?> watch(String id) => _requests.doc(id).snapshots().map((s) {
+    final data = s.data();
+    return data == null ? null : ServiceRequest.fromFirestore(s.id, data);
+  });
 
   List<ServiceRequest> _sorted(QuerySnapshot<Map<String, dynamic>> q) {
-    final list = [
-      for (final d in q.docs) ServiceRequest.fromFirestore(d.id, d.data()),
-    ];
+    final list = [for (final d in q.docs) ServiceRequest.fromFirestore(d.id, d.data())];
     // Sorted on the phone, so Firestore needs no extra index.
-    list.sort(
-      (a, b) => (b.createdAt ?? DateTime.now()).compareTo(
-        a.createdAt ?? DateTime.now(),
-      ),
-    );
+    list.sort((a, b) => (b.createdAt ?? DateTime.now()).compareTo(a.createdAt ?? DateTime.now()));
     return list;
   }
 
   /// Requests where the user is the customer or the (chosen) provider.
-  Stream<List<ServiceRequest>> watchMine(
-    String uid, {
-    required bool asProvider,
-  }) {
+  Stream<List<ServiceRequest>> watchMine(String uid, {required bool asProvider}) {
     return _requests
         .where(asProvider ? 'providerId' : 'customerId', isEqualTo: uid)
         .limit(100)
@@ -98,10 +87,7 @@ class RequestRepository {
 
   /// Moves the request to a new status (the rules allow only valid moves).
   void setStatus(String id, RequestStatus status) {
-    _requests.doc(id).update({
-      'status': status.name,
-      'updatedAt': FieldValue.serverTimestamp(),
-    });
+    _requests.doc(id).update({'status': status.name, 'updatedAt': FieldValue.serverTimestamp()});
   }
 
   // ----- Offers -----
@@ -110,15 +96,11 @@ class RequestRepository {
       _requests.doc(requestId).collection('offers');
 
   /// Offers on a request, cheapest first (Figma "الأقل سعرًا").
-  Stream<List<Offer>> watchOffers(String requestId) => _offers(requestId)
-      .snapshots()
-      .map((q) {
-        final list = [
-          for (final d in q.docs) Offer.fromFirestore(d.id, d.data()),
-        ];
-        list.sort((a, b) => a.price.compareTo(b.price));
-        return list;
-      });
+  Stream<List<Offer>> watchOffers(String requestId) => _offers(requestId).snapshots().map((q) {
+    final list = [for (final d in q.docs) Offer.fromFirestore(d.id, d.data())];
+    list.sort((a, b) => a.price.compareTo(b.price));
+    return list;
+  });
 
   /// The current provider's own offer on a request (null = none yet).
   Stream<Offer?> watchMyOffer(String requestId, String providerId) =>
@@ -129,17 +111,12 @@ class RequestRepository {
 
   /// Sends (or replaces) the provider's offer, and stores their phone
   /// privately so the customer sees it only after choosing this offer.
-  void sendOffer(
-    String requestId,
-    Offer offer, {
-    required String providerPhone,
-  }) {
+  void sendOffer(String requestId, Offer offer, {required String providerPhone}) {
     final batch = _db.batch()
       ..set(_offers(requestId).doc(offer.providerId), offer.toDocument())
-      ..set(
-        _requests.doc(requestId).collection('contact').doc(offer.providerId),
-        {'phone': providerPhone},
-      );
+      ..set(_requests.doc(requestId).collection('contact').doc(offer.providerId), {
+        'phone': providerPhone,
+      });
     batch.commit().catchError((Object e) {
       // ignore: avoid_print
       print('Offer save failed: $e');

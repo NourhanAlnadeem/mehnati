@@ -51,11 +51,7 @@ class RequestSentScreen extends StatelessWidget {
                         color: AppColors.successLight,
                         shape: BoxShape.circle,
                       ),
-                      child: const Icon(
-                        Icons.check,
-                        size: 48,
-                        color: AppColors.success,
-                      ),
+                      child: const Icon(Icons.check, size: 48, color: AppColors.success),
                     ),
                   ),
                   const SizedBox(height: AppSpacing.lg),
@@ -106,8 +102,7 @@ class RequestSentScreen extends StatelessWidget {
                   AppButton(
                     label: AppStrings.backHome,
                     variant: AppButtonVariant.secondary,
-                    onPressed: () =>
-                        Navigator.of(context).popUntil((r) => r.isFirst),
+                    onPressed: () => Navigator.of(context).popUntil((r) => r.isFirst),
                   ),
                 ],
               ),

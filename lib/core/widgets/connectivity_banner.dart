@@ -65,18 +65,12 @@ class _ConnectivityBannerState extends State<ConnectivityBanner> {
                       ),
                       child: Row(
                         children: [
-                          const Icon(
-                            Icons.wifi_off_rounded,
-                            color: AppColors.warning,
-                            size: 20,
-                          ),
+                          const Icon(Icons.wifi_off_rounded, color: AppColors.warning, size: 20),
                           const SizedBox(width: AppSpacing.sm),
                           Expanded(
                             child: Text(
                               'لا يوجد اتصال · نعرض آخر بيانات محفوظة، وما تُرسله يُحفظ ويُرسل لاحقًا',
-                              style: AppTextStyles.caption.copyWith(
-                                color: AppColors.warning,
-                              ),
+                              style: AppTextStyles.caption.copyWith(color: AppColors.warning),
                             ),
                           ),
                         ],

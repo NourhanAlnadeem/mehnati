@@ -21,9 +21,7 @@ void main() {
   ElevatedButton sendButton(WidgetTester tester) =>
       tester.widget<ElevatedButton>(find.byType(ElevatedButton));
 
-  testWidgets('send button stays disabled until the terms are accepted', (
-    tester,
-  ) async {
+  testWidgets('send button stays disabled until the terms are accepted', (tester) async {
     await pumpPhoneScreen(tester);
 
     // At first: not accepted -> disabled (onPressed is null).

@@ -52,9 +52,7 @@ class _LocationPickerScreenState extends State<LocationPickerScreen> {
   late String? _governorateId = widget.initial?.governorateId;
   late String? _areaId = widget.initial?.areaId;
   final _search = TextEditingController();
-  late final _neighborhood = TextEditingController(
-    text: widget.initial?.neighborhood,
-  );
+  late final _neighborhood = TextEditingController(text: widget.initial?.neighborhood);
   late final _landmark = TextEditingController(text: widget.initial?.landmark);
 
   @override
@@ -114,9 +112,7 @@ class _LocationPickerScreenState extends State<LocationPickerScreen> {
                     title: AppStrings.stepArea,
                     value: area?.name,
                     state: _stateOf(1),
-                    onTap: _governorateId == null
-                        ? null
-                        : () => setState(() => _step = 1),
+                    onTap: _governorateId == null ? null : () => setState(() => _step = 1),
                   ),
                   const SizedBox(width: AppSpacing.sm),
                   _StepChip(
@@ -124,16 +120,12 @@ class _LocationPickerScreenState extends State<LocationPickerScreen> {
                     title: AppStrings.stepNeighborhood,
                     value: null,
                     state: _stateOf(2),
-                    onTap: _areaId == null
-                        ? null
-                        : () => setState(() => _step = 2),
+                    onTap: _areaId == null ? null : () => setState(() => _step = 2),
                   ),
                 ],
               ),
             ),
-            Expanded(
-              child: [_governorateStep, _areaStep, _neighborhoodStep][_step](),
-            ),
+            Expanded(child: [_governorateStep, _areaStep, _neighborhoodStep][_step]()),
           ],
         ),
       ),
@@ -147,11 +139,7 @@ class _LocationPickerScreenState extends State<LocationPickerScreen> {
       : _ChipState.next;
 
   /// A step page: scrolling content and a bottom "Next" button (Figma).
-  Widget _withNext(
-    List<Widget> children,
-    String nextLabel,
-    VoidCallback? onNext,
-  ) {
+  Widget _withNext(List<Widget> children, String nextLabel, VoidCallback? onNext) {
     return Column(
       children: [
         Expanded(
@@ -195,9 +183,7 @@ class _LocationPickerScreenState extends State<LocationPickerScreen> {
 
   Widget _areaStep() {
     final governorate = GazaLocations.governorateById(_governorateId)!;
-    final areas = governorate.areas
-        .where((a) => arabicContains(a.name, _search.text))
-        .toList();
+    final areas = governorate.areas.where((a) => arabicContains(a.name, _search.text)).toList();
 
     return _withNext(
       [
@@ -207,9 +193,7 @@ class _LocationPickerScreenState extends State<LocationPickerScreen> {
           decoration: InputDecoration(
             hintText: '${AppStrings.areaSearchHint} ${governorate.name}...',
             prefixIcon: const Icon(Icons.search, color: AppColors.primary),
-            border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(AppRadius.pill),
-            ),
+            border: OutlineInputBorder(borderRadius: BorderRadius.circular(AppRadius.pill)),
             enabledBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(AppRadius.pill),
               borderSide: const BorderSide(color: AppColors.inputBorder),
@@ -244,10 +228,7 @@ class _LocationPickerScreenState extends State<LocationPickerScreen> {
           child: ListView(
             padding: const EdgeInsets.all(AppSpacing.screenPadding),
             children: [
-              Text(
-                AppStrings.neighborhoodQuestion,
-                style: AppTextStyles.headline,
-              ),
+              Text(AppStrings.neighborhoodQuestion, style: AppTextStyles.headline),
               Text(AppStrings.neighborhoodHelp, style: AppTextStyles.secondary),
               const SizedBox(height: AppSpacing.lg),
               AppTextField(
@@ -266,10 +247,7 @@ class _LocationPickerScreenState extends State<LocationPickerScreen> {
         ),
         Padding(
           padding: const EdgeInsets.all(AppSpacing.screenPadding),
-          child: AppButton(
-            label: AppStrings.confirmLocation,
-            onPressed: _confirm,
-          ),
+          child: AppButton(label: AppStrings.confirmLocation, onPressed: _confirm),
         ),
       ],
     );
@@ -305,10 +283,7 @@ class _StepChip extends StatelessWidget {
         onTap: onTap,
         borderRadius: BorderRadius.circular(AppRadius.md),
         child: Container(
-          padding: const EdgeInsets.symmetric(
-            horizontal: AppSpacing.sm,
-            vertical: AppSpacing.xs,
-          ),
+          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm, vertical: AppSpacing.xs),
           decoration: BoxDecoration(
             color: done ? AppColors.surfaceMuted : AppColors.surface,
             borderRadius: BorderRadius.circular(AppRadius.md),
@@ -323,9 +298,7 @@ class _StepChip extends StatelessWidget {
               Text(
                 '$number · $title',
                 style: AppTextStyles.caption.copyWith(
-                  color: state == _ChipState.next
-                      ? AppColors.textMuted
-                      : AppColors.textPrimary,
+                  color: state == _ChipState.next ? AppColors.textMuted : AppColors.textPrimary,
                   fontWeight: FontWeight.w700,
                 ),
               ),

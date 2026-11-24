@@ -43,8 +43,7 @@ void main() {
   });
 
   test('contact details are shared only once booked', () {
-    bool booked(RequestStatus s) =>
-        ServiceRequest.fromFirestore('x', {'status': s.name}).isBooked;
+    bool booked(RequestStatus s) => ServiceRequest.fromFirestore('x', {'status': s.name}).isBooked;
     expect(booked(RequestStatus.open), isFalse);
     expect(booked(RequestStatus.pending), isFalse);
     expect(booked(RequestStatus.confirmed), isTrue);

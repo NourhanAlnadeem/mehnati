@@ -3,8 +3,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import '../domain/app_notification.dart';
 
 class NotificationRepository {
-  NotificationRepository({FirebaseFirestore? firestore})
-    : _override = firestore;
+  NotificationRepository({FirebaseFirestore? firestore}) : _override = firestore;
 
   final FirebaseFirestore? _override;
   FirebaseFirestore get _db => _override ?? FirebaseFirestore.instance;
@@ -18,12 +17,7 @@ class NotificationRepository {
         .orderBy('createdAt', descending: true)
         .limit(50)
         .snapshots()
-        .map(
-          (q) => [
-            for (final d in q.docs)
-              AppNotification.fromFirestore(d.id, d.data()),
-          ],
-        );
+        .map((q) => [for (final d in q.docs) AppNotification.fromFirestore(d.id, d.data())]);
   }
 
   /// Number of unread notifications, for the red badge.
