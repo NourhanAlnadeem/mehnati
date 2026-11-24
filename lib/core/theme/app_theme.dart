@@ -1,0 +1,82 @@
+import 'package:flutter/material.dart';
+
+import 'app_colors.dart';
+import 'app_spacing.dart';
+import 'app_text_styles.dart';
+
+/// Builds the single [ThemeData] used by the whole app.
+///
+/// Widgets like ElevatedButton and TextField read their look from here,
+/// so screens stay short and match the design automatically.
+abstract final class AppTheme {
+  static ThemeData get light {
+    const colorScheme = ColorScheme(
+      brightness: Brightness.light,
+      primary: AppColors.primary,
+      onPrimary: AppColors.onPrimary,
+      secondary: AppColors.accent,
+      onSecondary: AppColors.primaryDeep,
+      error: AppColors.error,
+      onError: AppColors.onPrimary,
+      surface: AppColors.surface,
+      onSurface: AppColors.textPrimary,
+    );
+
+    final inputBorder = OutlineInputBorder(
+      borderRadius: BorderRadius.circular(AppRadius.md),
+      borderSide: const BorderSide(color: AppColors.inputBorder),
+    );
+
+    return ThemeData(
+      useMaterial3: true,
+      colorScheme: colorScheme,
+      fontFamily: AppTextStyles.fontFamily,
+      scaffoldBackgroundColor: AppColors.background,
+      dividerColor: AppColors.divider,
+      textTheme: TextTheme(
+        headlineSmall: AppTextStyles.headline,
+        titleLarge: AppTextStyles.title,
+        titleMedium: AppTextStyles.subtitle,
+        bodyMedium: AppTextStyles.body,
+        bodySmall: AppTextStyles.caption,
+        labelLarge: AppTextStyles.button,
+      ),
+      appBarTheme: AppBarTheme(
+        backgroundColor: AppColors.background,
+        foregroundColor: AppColors.textPrimary,
+        elevation: 0,
+        centerTitle: false,
+        titleTextStyle: AppTextStyles.title,
+      ),
+      elevatedButtonTheme: ElevatedButtonThemeData(
+        style: ElevatedButton.styleFrom(
+          backgroundColor: AppColors.primary,
+          foregroundColor: AppColors.onPrimary,
+          disabledBackgroundColor: AppColors.divider,
+          minimumSize: const Size.fromHeight(52),
+          textStyle: AppTextStyles.button,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(AppRadius.md),
+          ),
+        ),
+      ),
+      inputDecorationTheme: InputDecorationTheme(
+        filled: true,
+        fillColor: AppColors.surface,
+        hintStyle: AppTextStyles.bodyMuted,
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: AppSpacing.lg,
+          vertical: AppSpacing.md,
+        ),
+        border: inputBorder,
+        enabledBorder: inputBorder,
+        focusedBorder: inputBorder.copyWith(
+          borderSide: const BorderSide(color: AppColors.primary, width: 2),
+        ),
+        errorBorder: inputBorder.copyWith(
+          borderSide: const BorderSide(color: AppColors.error),
+        ),
+      ),
+    );
+  }
+}
