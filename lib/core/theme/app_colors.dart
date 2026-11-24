@@ -9,7 +9,7 @@ abstract final class AppColors {
   static const Color primary = Color(0xFF0E7C7B);
   static const Color primaryDark = Color(0xFF0B5F5E); // pressed / darker teal
   static const Color primaryDeep = Color(0xFF0B3C49); // "ink": titles and dark text
-  static const Color accent = Color(0xFFF2A33A); // TODO(design): confirm exact hex in Figma
+  static const Color accent = Color(0xFFF2A33A); // stars and the logo dot only
 
   // Backgrounds and surfaces
   static const Color background = Color(0xFFF4F8F7);
@@ -25,11 +25,11 @@ abstract final class AppColors {
 
   // Status colors: strong color for text/icons, light color for backgrounds.
   static const Color success = Color(0xFF1E6E48);
-  static const Color successLight = Color(0xFFE8F5EE); // TODO(design): confirm
+  static const Color successLight = Color(0xFFE3F4EC);
   static const Color warning = Color(0xFF8A5200);
-  static const Color warningLight = Color(0xFFFFF4E5); // TODO(design): confirm
+  static const Color warningLight = Color(0xFFFFF1D6);
   static const Color error = Color(0xFFB42318);
-  static const Color errorLight = Color(0xFFFEF3F2); // TODO(design): confirm
+  static const Color errorLight = Color(0xFFFDE7E7);
   static const Color info = Color(0xFF0B5F5E);
   static const Color infoLight = Color(0xFFE3F1F0);
 }
