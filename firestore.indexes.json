@@ -4,8 +4,32 @@
       "collectionGroup": "providers",
       "queryScope": "COLLECTION",
       "fields": [
-        { "fieldPath": "specializationId", "order": "ASCENDING" },
-        { "fieldPath": "coverageAreaIds", "arrayConfig": "CONTAINS" }
+        {
+          "fieldPath": "specializationId",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "coverageAreaIds",
+          "arrayConfig": "CONTAINS"
+        }
+      ]
+    },
+    {
+      "collectionGroup": "requests",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "status",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "specializationId",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "areaId",
+          "order": "ASCENDING"
+        }
       ]
     }
   ],

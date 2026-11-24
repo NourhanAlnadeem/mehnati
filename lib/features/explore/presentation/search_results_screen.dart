@@ -63,10 +63,16 @@ class _SearchResultsScreenState extends State<SearchResultsScreen> {
     final myArea = widget.profile.areaId;
 
     final list = all.where((p) {
-      final specialization = Specializations.byId(p.specializationId)?.name ?? '';
-      final matchesText = arabicContains('${p.name} $specialization ${p.bio ?? ''}', query);
+      final specialization =
+          Specializations.byId(p.specializationId)?.name ?? '';
+      final matchesText = arabicContains(
+        '${p.name} $specialization ${p.bio ?? ''}',
+        query,
+      );
       final coversMe = p.coverageAreaIds.contains(myArea);
-      return matchesText && (!_onlyMyArea || coversMe) && (!_onlyAvailable || p.isAvailable);
+      return matchesText &&
+          (!_onlyMyArea || coversMe) &&
+          (!_onlyAvailable || p.isAvailable);
     }).toList();
 
     list.sort((a, b) {
@@ -82,28 +88,42 @@ class _SearchResultsScreenState extends State<SearchResultsScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final governorate = GazaLocations.governorateById(widget.profile.governorateId)?.name ?? '';
+    final governorate =
+        GazaLocations.governorateById(widget.profile.governorateId)?.name ?? '';
     final area =
-        GazaLocations.areaById(widget.profile.governorateId, widget.profile.areaId)?.name ?? '';
+        GazaLocations.areaById(
+          widget.profile.governorateId,
+          widget.profile.areaId,
+        )?.name ??
+        '';
 
     return Scaffold(
       appBar: AppBar(title: const Text(AppStrings.searchResults)),
       body: FutureBuilder<List<ProviderProfile>>(
         future: _all,
         builder: (context, snapshot) {
-          final results = snapshot.hasData ? _filter(snapshot.data!) : const <ProviderProfile>[];
+          final results = snapshot.hasData
+              ? _filter(snapshot.data!)
+              : const <ProviderProfile>[];
 
           return ListView(
             padding: const EdgeInsets.all(AppSpacing.screenPadding),
             children: [
               TextField(
                 controller: _queryController,
-                autofocus: widget.initialQuery.isEmpty && widget.specializationId == null,
+                autofocus:
+                    widget.initialQuery.isEmpty &&
+                    widget.specializationId == null,
                 onChanged: (_) => setState(() {}),
                 decoration: InputDecoration(
                   hintText: AppStrings.searchHint,
-                  prefixIcon: const Icon(Icons.search, color: AppColors.primary),
-                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(AppRadius.pill)),
+                  prefixIcon: const Icon(
+                    Icons.search,
+                    color: AppColors.primary,
+                  ),
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(AppRadius.pill),
+                  ),
                   enabledBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(AppRadius.pill),
                     borderSide: const BorderSide(color: AppColors.inputBorder),
@@ -128,7 +148,8 @@ class _SearchResultsScreenState extends State<SearchResultsScreen> {
                   _FilterPill(
                     label: AppStrings.filterAvailable,
                     selected: _onlyAvailable,
-                    onTap: () => setState(() => _onlyAvailable = !_onlyAvailable),
+                    onTap: () =>
+                        setState(() => _onlyAvailable = !_onlyAvailable),
                   ),
                 ],
               ),
@@ -143,11 +164,15 @@ class _SearchResultsScreenState extends State<SearchResultsScreen> {
                     Expanded(
                       child: Text(
                         '${results.length} ${AppStrings.resultsWord}',
-                        style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w700),
+                        style: AppTextStyles.body.copyWith(
+                          fontWeight: FontWeight.w700,
+                        ),
                       ),
                     ),
                     Text(
-                      _byRating ? AppStrings.sortRating : AppStrings.sortMyAreaFirst,
+                      _byRating
+                          ? AppStrings.sortRating
+                          : AppStrings.sortMyAreaFirst,
                       style: AppTextStyles.caption,
                     ),
                   ],
@@ -155,7 +180,9 @@ class _SearchResultsScreenState extends State<SearchResultsScreen> {
                 const SizedBox(height: AppSpacing.sm),
                 if (results.isEmpty)
                   Padding(
-                    padding: const EdgeInsets.symmetric(vertical: AppSpacing.xl),
+                    padding: const EdgeInsets.symmetric(
+                      vertical: AppSpacing.xl,
+                    ),
                     child: Text(
                       AppStrings.noResults,
                       style: AppTextStyles.secondary,
@@ -168,8 +195,10 @@ class _SearchResultsScreenState extends State<SearchResultsScreen> {
                     customerAreaId: widget.profile.areaId,
                     onTap: () => Navigator.of(context).push(
                       MaterialPageRoute(
-                        builder: (_) =>
-                            ProviderDetailsScreen(provider: p, customer: widget.profile),
+                        builder: (_) => ProviderDetailsScreen(
+                          provider: p,
+                          customer: widget.profile,
+                        ),
                       ),
                     ),
                   ),
@@ -186,7 +215,11 @@ class _SearchResultsScreenState extends State<SearchResultsScreen> {
 
 /// Filter pill: filled teal when selected (Figma Customer 14).
 class _FilterPill extends StatelessWidget {
-  const _FilterPill({required this.label, required this.selected, required this.onTap});
+  const _FilterPill({
+    required this.label,
+    required this.selected,
+    required this.onTap,
+  });
 
   final String label;
   final bool selected;
@@ -198,11 +231,16 @@ class _FilterPill extends StatelessWidget {
       onTap: onTap,
       borderRadius: BorderRadius.circular(AppRadius.pill),
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg, vertical: AppSpacing.sm),
+        padding: const EdgeInsets.symmetric(
+          horizontal: AppSpacing.lg,
+          vertical: AppSpacing.sm,
+        ),
         decoration: BoxDecoration(
           color: selected ? AppColors.primary : AppColors.surface,
           borderRadius: BorderRadius.circular(AppRadius.pill),
-          border: Border.all(color: selected ? AppColors.primary : AppColors.inputBorder),
+          border: Border.all(
+            color: selected ? AppColors.primary : AppColors.inputBorder,
+          ),
         ),
         child: Text(
           label,

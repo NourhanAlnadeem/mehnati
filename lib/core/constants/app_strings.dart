@@ -12,12 +12,14 @@ abstract final class AppStrings {
   static const String next = 'التالي';
   static const String start = 'ابدأ';
   static const String onboarding1Title = 'حرفيّون قريبون منك';
-  static const String onboarding1Body = 'ابحث حسب التخصص والمنطقة في كل محافظات قطاع غزة.';
+  static const String onboarding1Body =
+      'ابحث حسب التخصص والمنطقة في كل محافظات قطاع غزة.';
   static const String onboarding2Title = 'اطلب أي خدمة بسهولة';
   static const String onboarding2Body =
       'صف مشكلتك وأرسل طلبك لحرفي يغطي منطقتك، وتابع حالته خطوة بخطوة.';
   static const String onboarding3Title = 'يعمل مع ضعف الإنترنت';
-  static const String onboarding3Body = 'نحفظ بياناتك على جهازك ونرسلها تلقائيًا عند عودة الاتصال.';
+  static const String onboarding3Body =
+      'نحفظ بياناتك على جهازك ونرسلها تلقائيًا عند عودة الاتصال.';
 
   // Phone screen (Figma Common 3)
   static const String phoneTitle = 'أدخل رقم هاتفك';
@@ -31,7 +33,8 @@ abstract final class AppStrings {
   // OTP screen (Figma Common 4)
   static const String otpTitle = 'رمز التحقق';
   // Figma said "أدخلنا ... 4 أرقام": fixed to "أرسلنا" and 6 digits.
-  static const String otpSubtitle = 'أرسلنا رمزًا مكوّنًا من 6 أرقام إلى الرقم:';
+  static const String otpSubtitle =
+      'أرسلنا رمزًا مكوّنًا من 6 أرقام إلى الرقم:';
   static const String verify = 'تحقق';
   static const String verifying = 'جارٍ التحقق...';
   static const String resendIn = 'إعادة الإرسال بعد';
@@ -42,11 +45,14 @@ abstract final class AppStrings {
 
   // Choose role (Figma Common 5)
   static const String roleTitle = 'اختر نقطة البداية';
-  static const String roleSubtitle = 'حساب واحد بوضعين. يمكنك التبديل بينهما في أي وقت من حسابي.';
+  static const String roleSubtitle =
+      'حساب واحد بوضعين. يمكنك التبديل بينهما في أي وقت من حسابي.';
   static const String roleCustomer = 'أحتاج خدمة';
-  static const String roleCustomerDesc = 'تصفّح الحرفيين، اطلب الخدمة، وتابع طلباتك.';
+  static const String roleCustomerDesc =
+      'تصفّح الحرفيين، اطلب الخدمة، وتابع طلباتك.';
   static const String roleProvider = 'أقدّم خدمة';
-  static const String roleProviderDesc = 'استقبل الطلبات في منطقتك وابنِ سمعتك بالتقييمات.';
+  static const String roleProviderDesc =
+      'استقبل الطلبات في منطقتك وابنِ سمعتك بالتقييمات.';
   static const String continueLabel = 'متابعة';
 
   // Complete profile (Figma Customer 2)
@@ -57,7 +63,8 @@ abstract final class AppStrings {
   static const String locationLabel = 'موقعك';
   static const String locationHint = 'المحافظة ← المنطقة ← الحي';
   static const String locationRequired = 'اختر موقعك';
-  static const String locationHelp = 'اختر موقعك من القائمة؛ لا نحتاج إلى تحديد موقعك تلقائيًا.';
+  static const String locationHelp =
+      'اختر موقعك من القائمة؛ لا نحتاج إلى تحديد موقعك تلقائيًا.';
   static const String saveAndContinue = 'حفظ ومتابعة';
 
   // Location picker (Figma Location 73–75)
@@ -67,11 +74,13 @@ abstract final class AppStrings {
   static const String stepNeighborhood = 'الحي';
   static const String stepNow = 'الآن';
   static const String governorateQuestion = 'في أي محافظة أنت؟';
-  static const String governorateHelp = 'اختر من القائمة؛ لا نحتاج إلى تحديد موقعك تلقائيًا.';
+  static const String governorateHelp =
+      'اختر من القائمة؛ لا نحتاج إلى تحديد موقعك تلقائيًا.';
   static const String areaSearchHint = 'ابحث عن منطقة في';
   static const String areasOf = 'مناطق محافظة';
   static const String neighborhoodQuestion = 'الحي والمَعلم (اختياري)';
-  static const String neighborhoodHelp = 'يساعد الحرفي على الوصول إليك. يمكنك تخطيه الآن.';
+  static const String neighborhoodHelp =
+      'يساعد الحرفي على الوصول إليك. يمكنك تخطيه الآن.';
   static const String neighborhoodLabel = 'الحي أو الشارع';
   static const String neighborhoodHint = 'مثال: شارع عمر المختار';
   static const String landmarkLabel = 'معلم قريب';
@@ -85,7 +94,8 @@ abstract final class AppStrings {
   static const String specializationHint = 'اختر تخصصك';
   static const String experienceLabel = 'سنوات الخبرة';
   static const String experienceHint = 'مثال: 5';
-  static const String coverageLabel = 'مناطق التغطية (يمكن اختيار أكثر من منطقة)';
+  static const String coverageLabel =
+      'مناطق التغطية (يمكن اختيار أكثر من منطقة)';
   static const String coverageHint = 'اختر مناطق عملك';
   static const String coverageTitle = 'مناطق التغطية';
   static const String bioLabel = 'نبذة تعريفية';
@@ -107,7 +117,8 @@ abstract final class AppStrings {
   static const String showAll = 'عرض الكل';
   static const String providersInArea = 'حِرفيون في منطقتك';
   static const String noProvidersYet = 'لا يوجد حِرفيون في منطقتك بعد';
-  static const String loadError = 'تعذّر التحميل. تحقّق من الاتصال وحاول مجددًا.';
+  static const String loadError =
+      'تعذّر التحميل. تحقّق من الاتصال وحاول مجددًا.';
   static const String retry = 'إعادة المحاولة';
   static const String newProvider = 'جديد';
   static const String ratingsWord = 'تقييم';
@@ -139,7 +150,8 @@ abstract final class AppStrings {
   static const String switchToCustomer = 'التبديل إلى وضع العميل';
   static const String deleteAccount = 'حذف الحساب';
   static const String deleteAccountTitle = 'حذف الحساب نهائيًا؟';
-  static const String deleteAccountBody = 'سيتم حذف ملفك وبياناتك ولا يمكن التراجع عن ذلك.';
+  static const String deleteAccountBody =
+      'سيتم حذف ملفك وبياناتك ولا يمكن التراجع عن ذلك.';
   static const String cancel = 'إلغاء';
 
   // Request form (Figma Customer "طلب خدمة")
@@ -156,7 +168,8 @@ abstract final class AppStrings {
   static const String timeScheduled = 'اختيار موعد';
   static const String scheduleHint = 'مثال: السبت بعد العصر';
   static const String sendRequest = 'إرسال الطلب';
-  static const String offlineSaveNote = 'يُحفظ على جهازك ويُرسل تلقائيًا عند عودة الاتصال';
+  static const String offlineSaveNote =
+      'يُحفظ على جهازك ويُرسل تلقائيًا عند عودة الاتصال';
 
   // Request sent (Figma Customer "تم إرسال الطلب")
   static const String requestSentTitle = 'تم إرسال طلبك';
@@ -211,7 +224,8 @@ abstract final class AppStrings {
   static const String availableOff = "لن تصلك طلبات جديدة حتى تفعّله";
   static const String filterAvailable = "متاح الآن";
   static const String notAvailableNow = "غير متاح حاليًا";
-  static const String providerUnavailableNote = "هذا الحرفي غير متاح حاليًا لاستقبال طلبات جديدة.";
+  static const String providerUnavailableNote =
+      "هذا الحرفي غير متاح حاليًا لاستقبال طلبات جديدة.";
 
   // Account rows (Figma Common 11)
   static const String accountSection = "الحساب";
@@ -229,5 +243,77 @@ abstract final class AppStrings {
   // Location picker buttons (Figma Location 73–74)
   static const String nextArea = "التالي: المنطقة";
   static const String nextNeighborhood = "التالي: الحي";
-  static const String areaNotFound = "لم تجد منطقتك؟ اختر الأقرب، وصِف المكان في الخطوة التالية.";
+  static const String areaNotFound =
+      "لم تجد منطقتك؟ اختر الأقرب، وصِف المكان في الخطوة التالية.";
+
+  // Offers and full request stages (Figma Customer/Provider)
+  static const String sendTo = "إرسال الطلب إلى";
+  static const String toThisProvider = "هذا الحرفي فقط";
+  static const String toSeveral = "عدة حرفيين";
+  static const String saveDraft = "حفظ كمسودة";
+  static const String draftSavedAt = "حُفظ تلقائيًا على جهازك";
+  static const String drafts = "ما ينتظر الإرسال";
+  static const String draftsNote = "مسودات محفوظة على جهازك · لم تُرسل بعد";
+  static const String view = "عرض";
+  static const String describeAndGetOffers = "صف مشكلتك واستلم عروضًا";
+  static const String describeAndGetOffersSub =
+      "من حرفيين في منطقتك خلال دقائق";
+  static const String requestNow = "اطلب الآن";
+  static const String chooseServiceType = "اختر نوع الخدمة";
+  static const String sentToSeveral =
+      "أرسلناه إلى الحرفيين الذين يغطون منطقتك. سنخبرك فور وصول أول عرض.";
+  static const String offerStep1 = "يراجع الحرفيون طلبك";
+  static const String offerStep1Sub = "عادةً خلال 30 دقيقة";
+  static const String offerStep2 = "تصلك العروض وتقارن بينها";
+  static const String offerStep2Sub = "السعر · التقييم · موعد الوصول";
+  static const String offerStep3 = "تختار عرضًا ويتأكد الحجز";
+  static const String offerStep3Sub = "الدفع نقدًا للحرفي بعد إنجاز العمل";
+  static const String viewOffers = "عرض العروض";
+  static const String receivedOffers = "العروض المستلمة";
+  static const String offersWord = "عروض";
+  static const String cheapestFirst = "الأقل سعرًا";
+  static const String choose = "اختيار";
+  static const String noOffersYet = "لم تصل عروض بعد. سنخبرك فور وصول أول عرض.";
+  static const String bookingConfirmed = "تم تأكيد الحجز";
+  static const String bookingConfirmedTitle = "تم تأكيد حجزك";
+  static const String bookingConfirmedBody =
+      "أبلغنا الحرفي. الدفع نقدًا للحرفي بعد إنجاز العمل فقط.";
+  static const String agreedPrice = "السعر المتفق";
+  static const String nextSteps = "الخطوات التالية";
+  static const String stageOnTheWay = "الحرفي في الطريق";
+  static const String stageOnTheWaySub = "يظهر آخر تحديث منه في صفحة الطلب";
+  static const String stageInProgress = "ينفّذ العمل";
+  static const String stageInProgressSub = "يمكنك التواصل معه برقم الهاتف";
+  static const String stageDone = "تؤكد الإنجاز وتدفع نقدًا";
+  static const String stageDoneSub = "أو تبلّغ عن مشكلة قبل الدفع";
+  static const String yourOffer = "عرضك";
+  static const String sendOffer = "إرسال عرض";
+  static const String updateOffer = "تحديث العرض";
+  static const String priceLabel = "السعر (₪)";
+  static const String priceHint = "مثال: 120";
+  static const String arrivalLabel = "موعد الوصول";
+  static const String arrivalHint = "مثال: اليوم خلال ساعتين";
+  static const String offerNoteLabel = "ملاحظة (اختياري)";
+  static const String offerSentNote = "أُرسل عرضك. ننتظر اختيار العميل.";
+  static const String imOnTheWay = "أنا في الطريق";
+  static const String startWork = "بدأت العمل";
+  static const String finishWork = "أنهيت العمل";
+  static const String confirmCompletion = "تأكيد الإنجاز";
+  static const String payCashNote =
+      "ادفع للحرفي نقدًا بعد التأكد من إنجاز العمل.";
+  static const String statusOpen = "بانتظار العروض";
+  static const String statusPendingDirect = "بانتظار عرض الحرفي";
+  static const String statusConfirmed = "تم تأكيد الحجز";
+  static const String statusOnTheWay = "في الطريق";
+  static const String statusInProgress = "قيد التنفيذ";
+  static const String statusDone = "بانتظار تأكيدك";
+  static const String newOffer = "وصل عرض جديد لطلبك";
+  static const String offerChosen = "اختار العميل عرضك · تم تأكيد الحجز";
+  static const String notifOnTheWay = "الحرفي في الطريق إليك";
+  static const String notifInProgress = "بدأ الحرفي العمل";
+  static const String notifDone = "أنهى الحرفي العمل · أكّد الإنجاز";
+  static const String notifCompletedByCustomer = "أكّد العميل إنجاز العمل";
+  static const String exactAddress = "العنوان التفصيلي";
+  static const String addressAfterBooking = "يظهر بعد تأكيد الحجز";
+  static const String sentToSeveralShort = "أُرسل لعدة حرفيين";
 }

@@ -9,12 +9,14 @@ import '../domain/user_profile.dart';
 /// works from that copy when there is no internet, and writes are saved
 /// on the phone first and sent to the server when the connection returns.
 class ProfileRepository {
-  ProfileRepository({FirebaseFirestore? firestore}) : _firestoreOverride = firestore;
+  ProfileRepository({FirebaseFirestore? firestore})
+    : _firestoreOverride = firestore;
 
   final FirebaseFirestore? _firestoreOverride;
   FirebaseFirestore get _db => _firestoreOverride ?? FirebaseFirestore.instance;
 
-  DocumentReference<Map<String, dynamic>> _doc(String uid) => _db.collection('users').doc(uid);
+  DocumentReference<Map<String, dynamic>> _doc(String uid) =>
+      _db.collection('users').doc(uid);
 
   /// Emits the profile now and after every change; `null` = no profile yet.
   Stream<UserProfile?> watchProfile(String uid) {
@@ -49,20 +51,28 @@ class ProfileRepository {
   // ----- Favorites: users/{uid}/favorites/{providerId} -----
 
   Stream<Set<String>> watchFavoriteIds(String uid) =>
-      _doc(uid).collection('favorites').snapshots().map((q) => {for (final d in q.docs) d.id});
+      _doc(uid)
+          .collection('favorites')
+          .snapshots()
+          .map((q) => {for (final d in q.docs) d.id});
 
   void setFavorite(String uid, String providerId, bool favorite) {
     final ref = _doc(uid).collection('favorites').doc(providerId);
-    favorite ? ref.set({'createdAt': FieldValue.serverTimestamp()}) : ref.delete();
+    favorite
+        ? ref.set({'createdAt': FieldValue.serverTimestamp()})
+        : ref.delete();
   }
 
   // ----- Saved addresses: users/{uid}/addresses/{id} -----
 
-  Stream<List<SavedAddress>> watchAddresses(String uid) =>
-      _doc(uid)
-          .collection('addresses')
-          .snapshots()
-          .map((q) => [for (final d in q.docs) SavedAddress.fromFirestore(d.id, d.data())]);
+  Stream<List<SavedAddress>> watchAddresses(String uid) => _doc(uid)
+      .collection('addresses')
+      .snapshots()
+      .map(
+        (q) => [
+          for (final d in q.docs) SavedAddress.fromFirestore(d.id, d.data()),
+        ],
+      );
 
   void addAddress(String uid, SavedAddress address) {
     _doc(uid).collection('addresses').add(address.toDocument());
@@ -75,7 +85,8 @@ class ProfileRepository {
   /// Switches between customer and provider mode
   /// ("one account, two modes" in Figma Common 5 and Account).
   Future<void> switchRole(String uid, UserRole role) {
-    return _doc(uid).update({'role': role.name, 'updatedAt': FieldValue.serverTimestamp()});
+    return _doc(uid)
+        .update({'role': role.name, 'updatedAt': FieldValue.serverTimestamp()});
   }
 
   /// Deletes the user's data (private profile and public work profile).

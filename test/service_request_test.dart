@@ -8,10 +8,10 @@ void main() {
       'providerId': 'p1',
       'description': 'تسريب مياه تحت المغسلة',
       'preferredTime': 'today',
-      'status': 'accepted',
+      'status': 'onTheWay',
     });
     expect(r.preferredTime, PreferredTime.today);
-    expect(r.status, RequestStatus.accepted);
+    expect(r.status, RequestStatus.onTheWay);
     expect(r.isActive, isTrue);
     // A just-created request has no server time yet.
     expect(r.createdAt, isNull);
@@ -23,8 +23,41 @@ void main() {
     expect(r.preferredTime, PreferredTime.asap);
   });
 
+  test('a broadcast request starts open, a direct one pending', () {
+    ServiceRequest make(RequestMode mode) => ServiceRequest(
+      id: '',
+      mode: mode,
+      customerId: 'c',
+      customerName: '',
+      providerId: '',
+      providerName: '',
+      specializationId: 'plumbing',
+      description: 'تسريب مياه',
+      governorateId: 'gaza',
+      areaId: 'rimal',
+      preferredTime: PreferredTime.asap,
+      status: RequestStatus.pending,
+    );
+    expect(make(RequestMode.broadcast).toNewDocument()['status'], 'open');
+    expect(make(RequestMode.direct).toNewDocument()['status'], 'pending');
+  });
+
+  test('contact details are shared only once booked', () {
+    bool booked(RequestStatus s) =>
+        ServiceRequest.fromFirestore('x', {'status': s.name}).isBooked;
+    expect(booked(RequestStatus.open), isFalse);
+    expect(booked(RequestStatus.pending), isFalse);
+    expect(booked(RequestStatus.confirmed), isTrue);
+    expect(booked(RequestStatus.completed), isTrue);
+    expect(booked(RequestStatus.cancelled), isFalse);
+  });
+
   test('declined and completed requests are not active', () {
-    for (final status in [RequestStatus.declined, RequestStatus.completed, RequestStatus.cancelled]) {
+    for (final status in [
+      RequestStatus.declined,
+      RequestStatus.completed,
+      RequestStatus.cancelled,
+    ]) {
       final r = ServiceRequest.fromFirestore('x', {'status': status.name});
       expect(r.isActive, isFalse);
     }

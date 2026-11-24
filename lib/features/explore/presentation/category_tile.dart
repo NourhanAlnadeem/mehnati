@@ -11,7 +11,11 @@ import '../../providers/data/specializations.dart';
 /// orange accent. We use ONE color for all, because the design system
 /// reserves orange for stars and the logo dot only.
 class CategoryTile extends StatelessWidget {
-  const CategoryTile({super.key, required this.specialization, required this.onTap});
+  const CategoryTile({
+    super.key,
+    required this.specialization,
+    required this.onTap,
+  });
 
   final Specialization specialization;
   final VoidCallback onTap;
@@ -33,12 +37,18 @@ class CategoryTile extends StatelessWidget {
                 color: AppColors.surfaceMuted,
                 borderRadius: BorderRadius.circular(AppRadius.lg),
               ),
-              child: Icon(specialization.icon, color: AppColors.primary, size: 28),
+              child: Icon(
+                specialization.icon,
+                color: AppColors.primary,
+                size: 28,
+              ),
             ),
             const SizedBox(height: AppSpacing.xs),
             Text(
               specialization.name,
-              style: AppTextStyles.caption.copyWith(color: AppColors.textPrimary),
+              style: AppTextStyles.caption.copyWith(
+                color: AppColors.textPrimary,
+              ),
               textAlign: TextAlign.center,
               maxLines: 2,
             ),

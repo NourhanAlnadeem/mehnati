@@ -16,7 +16,9 @@ class AppLogo extends StatelessWidget {
     return ClipRRect(
       borderRadius: BorderRadius.circular(size * 0.2),
       child: Image.asset(
-        onDarkBackground ? 'assets/images/logo_white.png' : 'assets/images/logo.png',
+        onDarkBackground
+            ? 'assets/images/logo_white.png'
+            : 'assets/images/logo.png',
         width: size,
         height: size,
         semanticLabel: 'شعار مهنتي', // read aloud by screen readers

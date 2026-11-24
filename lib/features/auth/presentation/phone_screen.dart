@@ -36,8 +36,9 @@ class _PhoneScreenState extends State<PhoneScreen> {
   bool _accepted = false;
 
   void _openLegal(LegalDocument document) {
-    Navigator.of(context)
-        .push(MaterialPageRoute(builder: (_) => LegalPageScreen(document: document)));
+    Navigator.of(context).push(
+      MaterialPageRoute(builder: (_) => LegalPageScreen(document: document)),
+    );
   }
 
   @override
@@ -91,7 +92,11 @@ class _PhoneScreenState extends State<PhoneScreen> {
             const SizedBox(height: AppSpacing.xxl),
             const Center(child: AppLogo(size: 72)),
             const SizedBox(height: AppSpacing.xl),
-            Text(AppStrings.phoneTitle, style: AppTextStyles.headline, textAlign: TextAlign.center),
+            Text(
+              AppStrings.phoneTitle,
+              style: AppTextStyles.headline,
+              textAlign: TextAlign.center,
+            ),
             const SizedBox(height: AppSpacing.xs),
             Text(
               AppStrings.phoneSubtitle,

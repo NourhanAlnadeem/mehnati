@@ -26,7 +26,9 @@ class FavoritesScreen extends StatelessWidget {
           .collection('providers')
           .where(FieldPath.documentId, whereIn: chunk)
           .get();
-      list.addAll([for (final d in q.docs) ProviderProfile.fromFirestore(d.id, d.data())]);
+      list.addAll([
+        for (final d in q.docs) ProviderProfile.fromFirestore(d.id, d.data()),
+      ]);
     }
     return list;
   }
@@ -39,16 +41,23 @@ class FavoritesScreen extends StatelessWidget {
         stream: AppServices.profiles.watchFavoriteIds(profile.uid),
         builder: (context, idsSnap) {
           final ids = idsSnap.data;
-          if (ids == null) return const Center(child: CircularProgressIndicator());
+          if (ids == null)
+            return const Center(child: CircularProgressIndicator());
           if (ids.isEmpty) {
-            return Center(child: Text(AppStrings.noFavorites, style: AppTextStyles.secondary));
+            return Center(
+              child: Text(
+                AppStrings.noFavorites,
+                style: AppTextStyles.secondary,
+              ),
+            );
           }
           return FutureBuilder<List<ProviderProfile>>(
             // A new key reloads when the set of favorites changes.
             key: ValueKey(ids.join(',')),
             future: _load(ids),
             builder: (context, snap) {
-              if (!snap.hasData) return const Center(child: CircularProgressIndicator());
+              if (!snap.hasData)
+                return const Center(child: CircularProgressIndicator());
               return ListView(
                 padding: const EdgeInsets.all(AppSpacing.screenPadding),
                 children: [
@@ -58,7 +67,10 @@ class FavoritesScreen extends StatelessWidget {
                       customerAreaId: profile.areaId,
                       onTap: () => Navigator.of(context).push(
                         MaterialPageRoute(
-                          builder: (_) => ProviderDetailsScreen(provider: p, customer: profile),
+                          builder: (_) => ProviderDetailsScreen(
+                            provider: p,
+                            customer: profile,
+                          ),
                         ),
                       ),
                     ),

@@ -52,7 +52,9 @@ class ProviderProfile {
       specializationId: data['specializationId'] as String? ?? '',
       governorateId: data['governorateId'] as String? ?? '',
       areaId: data['areaId'] as String? ?? '',
-      coverageAreaIds: List<String>.from(data['coverageAreaIds'] as List? ?? const []),
+      coverageAreaIds: List<String>.from(
+        data['coverageAreaIds'] as List? ?? const [],
+      ),
       bio: data['bio'] as String?,
       yearsExperience: (data['yearsExperience'] as num?)?.toInt(),
       isAvailable: data['isAvailable'] as bool? ?? true,

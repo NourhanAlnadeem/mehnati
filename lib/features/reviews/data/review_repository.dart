@@ -80,9 +80,13 @@ class ReviewRepository {
         .limit(30)
         .snapshots()
         .map((q) {
-          final list = [for (final d in q.docs) Review.fromFirestore(d.id, d.data())];
+          final list = [
+            for (final d in q.docs) Review.fromFirestore(d.id, d.data()),
+          ];
           list.sort(
-            (a, b) => (b.createdAt ?? DateTime.now()).compareTo(a.createdAt ?? DateTime.now()),
+            (a, b) => (b.createdAt ?? DateTime.now()).compareTo(
+              a.createdAt ?? DateTime.now(),
+            ),
           );
           return list;
         });

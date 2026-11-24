@@ -10,33 +10,54 @@ import '../domain/service_request.dart';
 
 /// Arabic label and colors for each status (Figma status pills:
 /// light background + strong text, from the status color tokens).
-({String label, Color fg, Color bg}) statusStyle(RequestStatus status) => switch (status) {
-  RequestStatus.pending => (
-    label: AppStrings.statusPending,
-    fg: AppColors.warning,
-    bg: AppColors.warningLight,
-  ),
-  RequestStatus.accepted => (
-    label: AppStrings.statusAccepted,
-    fg: AppColors.info,
-    bg: AppColors.infoLight,
-  ),
-  RequestStatus.completed => (
-    label: AppStrings.statusCompleted,
-    fg: AppColors.success,
-    bg: AppColors.successLight,
-  ),
-  RequestStatus.declined => (
-    label: AppStrings.statusDeclined,
-    fg: AppColors.error,
-    bg: AppColors.errorLight,
-  ),
-  RequestStatus.cancelled => (
-    label: AppStrings.statusCancelled,
-    fg: AppColors.textMuted,
-    bg: AppColors.surfaceMuted,
-  ),
-};
+({String label, Color fg, Color bg}) statusStyle(RequestStatus status) =>
+    switch (status) {
+      RequestStatus.open => (
+        label: AppStrings.statusOpen,
+        fg: AppColors.warning,
+        bg: AppColors.warningLight,
+      ),
+      RequestStatus.pending => (
+        label: AppStrings.statusPendingDirect,
+        fg: AppColors.warning,
+        bg: AppColors.warningLight,
+      ),
+      RequestStatus.confirmed => (
+        label: AppStrings.statusConfirmed,
+        fg: AppColors.info,
+        bg: AppColors.infoLight,
+      ),
+      RequestStatus.onTheWay => (
+        label: AppStrings.statusOnTheWay,
+        fg: AppColors.info,
+        bg: AppColors.infoLight,
+      ),
+      RequestStatus.inProgress => (
+        label: AppStrings.statusInProgress,
+        fg: AppColors.info,
+        bg: AppColors.infoLight,
+      ),
+      RequestStatus.done => (
+        label: AppStrings.statusDone,
+        fg: AppColors.warning,
+        bg: AppColors.warningLight,
+      ),
+      RequestStatus.completed => (
+        label: AppStrings.statusCompleted,
+        fg: AppColors.success,
+        bg: AppColors.successLight,
+      ),
+      RequestStatus.declined => (
+        label: AppStrings.statusDeclined,
+        fg: AppColors.error,
+        bg: AppColors.errorLight,
+      ),
+      RequestStatus.cancelled => (
+        label: AppStrings.statusCancelled,
+        fg: AppColors.textMuted,
+        bg: AppColors.surfaceMuted,
+      ),
+    };
 
 class StatusPill extends StatelessWidget {
   const StatusPill(this.status, {super.key});
@@ -47,11 +68,20 @@ class StatusPill extends StatelessWidget {
   Widget build(BuildContext context) {
     final s = statusStyle(status);
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: 2),
-      decoration: BoxDecoration(color: s.bg, borderRadius: BorderRadius.circular(AppRadius.pill)),
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.md,
+        vertical: 2,
+      ),
+      decoration: BoxDecoration(
+        color: s.bg,
+        borderRadius: BorderRadius.circular(AppRadius.pill),
+      ),
       child: Text(
         s.label,
-        style: AppTextStyles.caption.copyWith(color: s.fg, fontWeight: FontWeight.w700),
+        style: AppTextStyles.caption.copyWith(
+          color: s.fg,
+          fontWeight: FontWeight.w700,
+        ),
       ),
     );
   }
@@ -85,8 +115,11 @@ class RequestCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final specialization = Specializations.byId(request.specializationId)?.name ?? '';
-    final area = GazaLocations.areaById(request.governorateId, request.areaId)?.name ?? '';
+    final specialization =
+        Specializations.byId(request.specializationId)?.name ?? '';
+    final area =
+        GazaLocations.areaById(request.governorateId, request.areaId)?.name ??
+        '';
 
     return Material(
       color: AppColors.surface,
@@ -104,23 +137,35 @@ class RequestCard extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(forProvider ? request.customerName : specialization, style: AppTextStyles.title),
+              Text(
+                forProvider ? request.customerName : specialization,
+                style: AppTextStyles.title,
+              ),
               Text(
                 forProvider
+                    ? request.description
+                    : request.providerName.isEmpty
                     ? request.description
                     : '${request.providerName} · ${request.description}',
                 style: AppTextStyles.secondary,
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
               ),
-              Text('${preferredTimeLabel(request)} · $area', style: AppTextStyles.caption),
+              Text(
+                '${preferredTimeLabel(request)} · $area',
+                style: AppTextStyles.caption,
+              ),
               const SizedBox(height: AppSpacing.sm),
               Row(
                 children: [
                   StatusPill(request.status),
                   if (pendingSync) ...[
                     const SizedBox(width: AppSpacing.sm),
-                    const Icon(Icons.cloud_upload_outlined, size: 16, color: AppColors.warning),
+                    const Icon(
+                      Icons.cloud_upload_outlined,
+                      size: 16,
+                      color: AppColors.warning,
+                    ),
                     const SizedBox(width: 2),
                     Text(AppStrings.waitingSync, style: AppTextStyles.caption),
                   ],
@@ -159,7 +204,9 @@ class StepsTimeline extends StatelessWidget {
                       Expanded(
                         child: Container(
                           width: 2,
-                          color: i < current ? AppColors.primary : AppColors.divider,
+                          color: i < current
+                              ? AppColors.primary
+                              : AppColors.divider,
                         ),
                       ),
                   ],
@@ -174,8 +221,12 @@ class StepsTimeline extends StatelessWidget {
                         Text(
                           steps[i].$1,
                           style: AppTextStyles.body.copyWith(
-                            fontWeight: i <= current ? FontWeight.w700 : FontWeight.w400,
-                            color: i <= current ? AppColors.textPrimary : AppColors.textMuted,
+                            fontWeight: i <= current
+                                ? FontWeight.w700
+                                : FontWeight.w400,
+                            color: i <= current
+                                ? AppColors.textPrimary
+                                : AppColors.textMuted,
                           ),
                         ),
                         Text(steps[i].$2, style: AppTextStyles.caption),
@@ -205,7 +256,10 @@ class _Circle extends StatelessWidget {
       decoration: BoxDecoration(
         shape: BoxShape.circle,
         color: state == 0 ? AppColors.primary : AppColors.surface,
-        border: Border.all(color: state == 2 ? AppColors.inputBorder : AppColors.primary, width: 2),
+        border: Border.all(
+          color: state == 2 ? AppColors.inputBorder : AppColors.primary,
+          width: 2,
+        ),
       ),
       child: state == 0
           ? const Icon(Icons.check, size: 16, color: AppColors.onPrimary)
@@ -214,7 +268,10 @@ class _Circle extends StatelessWidget {
               child: Container(
                 width: 10,
                 height: 10,
-                decoration: const BoxDecoration(color: AppColors.primary, shape: BoxShape.circle),
+                decoration: const BoxDecoration(
+                  color: AppColors.primary,
+                  shape: BoxShape.circle,
+                ),
               ),
             )
           : null,

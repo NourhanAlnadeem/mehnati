@@ -48,16 +48,25 @@ class AddressesScreen extends StatelessWidget {
                     side: const BorderSide(color: AppColors.divider),
                   ),
                   child: ListTile(
-                    leading: const Icon(Icons.location_on_outlined, color: AppColors.primary),
+                    leading: const Icon(
+                      Icons.location_on_outlined,
+                      color: AppColors.primary,
+                    ),
                     title: Text(
                       a.label,
-                      style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w700),
+                      style: AppTextStyles.body.copyWith(
+                        fontWeight: FontWeight.w700,
+                      ),
                     ),
                     subtitle: Text(a.description, style: AppTextStyles.caption),
                     trailing: IconButton(
-                      icon: const Icon(Icons.delete_outline, color: AppColors.error),
+                      icon: const Icon(
+                        Icons.delete_outline,
+                        color: AppColors.error,
+                      ),
                       tooltip: AppStrings.delete,
-                      onPressed: () => AppServices.profiles.deleteAddress(profile.uid, a.id),
+                      onPressed: () =>
+                          AppServices.profiles.deleteAddress(profile.uid, a.id),
                     ),
                   ),
                 ),
@@ -65,8 +74,11 @@ class AddressesScreen extends StatelessWidget {
               AppButton(
                 label: AppStrings.addAddress,
                 variant: AppButtonVariant.secondary,
-                onPressed: () => Navigator.of(context)
-                    .push(MaterialPageRoute(builder: (_) => _AddAddressScreen(profile: profile))),
+                onPressed: () => Navigator.of(context).push(
+                  MaterialPageRoute(
+                    builder: (_) => _AddAddressScreen(profile: profile),
+                  ),
+                ),
               ),
             ],
           );
@@ -98,7 +110,9 @@ class _AddAddressScreenState extends State<_AddAddressScreen> {
 
   Future<void> _pick() async {
     final picked = await Navigator.of(context).push<PickedLocation>(
-      MaterialPageRoute(builder: (_) => LocationPickerScreen(initial: _location)),
+      MaterialPageRoute(
+        builder: (_) => LocationPickerScreen(initial: _location),
+      ),
     );
     if (picked != null) setState(() => _location = picked);
   }
@@ -141,13 +155,17 @@ class _AddAddressScreenState extends State<_AddAddressScreen> {
                   const SizedBox(height: AppSpacing.lg),
                   Text(
                     AppStrings.locationLabel,
-                    style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w700),
+                    style: AppTextStyles.body.copyWith(
+                      fontWeight: FontWeight.w700,
+                    ),
                   ),
                   const SizedBox(height: AppSpacing.sm),
                   PickerField(
                     text: _location?.label,
                     hint: AppStrings.locationHint,
-                    error: _showErrors && _location == null ? AppStrings.locationRequired : null,
+                    error: _showErrors && _location == null
+                        ? AppStrings.locationRequired
+                        : null,
                     onTap: _pick,
                   ),
                 ],

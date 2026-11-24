@@ -128,57 +128,110 @@ service cloud.firestore {
       return resource.data.status == from && request.resource.data.status == to;
     }
 
+    function booked(status) {
+      return status in ['confirmed', 'onTheWay', 'inProgress', 'done', 'completed'];
+    }
+
+    // Can the signed-in provider make an offer on this request?
+    // - "several providers": still open AND same specialization.
+    // - "this provider only": still pending AND addressed to them.
+    function canOfferOn(data) {
+      return signedIn()
+        && exists(/databases/$(database)/documents/providers/$(request.auth.uid))
+        && ((data.mode == 'broadcast' && data.status == 'open'
+              && get(/databases/$(database)/documents/providers/$(request.auth.uid)).data.specializationId
+                 == data.specializationId)
+          || (data.mode == 'direct' && data.status == 'pending'
+              && data.providerId == request.auth.uid));
+    }
+
     match /requests/{requestId} {
-      allow read: if isParty(resource.data);
+      // Parties read their requests. Open requests (area-level only, no phone
+      // or street) are visible to signed-in users so providers can offer.
+      allow read: if isParty(resource.data)
+        || (signedIn() && resource.data.status == 'open');
 
       allow create: if signedIn()
         && request.resource.data.customerId == request.auth.uid
-        && request.resource.data.status == 'pending'
-        && request.resource.data.providerId != request.auth.uid
-        && exists(/databases/$(database)/documents/providers/$(request.resource.data.providerId))
+        && request.resource.data.keys().hasOnly(['mode', 'customerId', 'customerName',
+             'providerId', 'providerName', 'specializationId', 'description',
+             'governorateId', 'areaId', 'preferredTime', 'scheduleNote', 'status',
+             'createdAt', 'updatedAt'])
+        && ((request.resource.data.mode == 'direct'
+              && request.resource.data.status == 'pending'
+              && request.resource.data.providerId != request.auth.uid
+              && exists(/databases/$(database)/documents/providers/$(request.resource.data.providerId)))
+          || (request.resource.data.mode == 'broadcast'
+              && request.resource.data.status == 'open'
+              && request.resource.data.providerId == ''))
         && request.resource.data.description is string
         && request.resource.data.description.size() >= 5
         && request.resource.data.description.size() <= 1000
         && request.resource.data.preferredTime in ['asap', 'today', 'scheduled'];
 
-      // Provider: accept / decline a pending request, complete an accepted one.
-      // Customer: cancel while still pending.
-      allow update: if onlyStatusChanges() && (
-        (request.auth.uid == resource.data.providerId
-          && (statusMove('pending', 'accepted')
-              || statusMove('pending', 'declined')
-              || statusMove('accepted', 'completed')))
+      allow update: if
+        // Provider stages (status only): decline a direct request, then
+        // on the way -> in progress -> done.
+        (onlyStatusChanges() && request.auth.uid == resource.data.providerId
+          && (statusMove('pending', 'declined')
+              || statusMove('confirmed', 'onTheWay')
+              || statusMove('confirmed', 'inProgress')
+              || statusMove('onTheWay', 'inProgress')
+              || statusMove('inProgress', 'done')))
+        // Customer (status only): cancel before booking, confirm completion.
+        || (onlyStatusChanges() && request.auth.uid == resource.data.customerId
+          && (statusMove('open', 'cancelled')
+              || statusMove('pending', 'cancelled')
+              || statusMove('done', 'completed')))
+        // Customer chooses an offer: provider and price must match that offer.
         || (request.auth.uid == resource.data.customerId
-          && statusMove('pending', 'cancelled'))
-      );
+          && resource.data.status in ['open', 'pending']
+          && request.resource.data.status == 'confirmed'
+          && request.resource.data.diff(resource.data).affectedKeys()
+               .hasOnly(['status', 'providerId', 'providerName', 'price', 'updatedAt'])
+          && (resource.data.mode == 'broadcast'
+              || request.resource.data.providerId == resource.data.providerId)
+          && get(/databases/$(database)/documents/requests/$(requestId)/offers/$(request.resource.data.providerId)).data.price
+             == request.resource.data.price);
 
       allow delete: if false;
 
-      // Phone numbers: each party writes its own; the other party can read
-      // it only after the provider has accepted.
-      match /contact/{who} {
-        function parent() {
-          return get(/databases/$(database)/documents/requests/$(requestId)).data;
-        }
-        // getAfter() sees the request even when it is created in the same
-        // batch as this contact document (get() would not find it yet).
-        function parentAfter() {
-          return getAfter(/databases/$(database)/documents/requests/$(requestId)).data;
-        }
-        function writer() {
-          return (who == 'customer' && request.auth.uid == parent().customerId)
-              || (who == 'provider' && request.auth.uid == parent().providerId);
-        }
-        function writerAfter() {
-          return (who == 'customer' && request.auth.uid == parentAfter().customerId)
-              || (who == 'provider' && request.auth.uid == parentAfter().providerId);
-        }
+      function parent() {
+        return get(/databases/$(database)/documents/requests/$(requestId)).data;
+      }
+      // getAfter() sees the request even when it is created in the same
+      // batch as a sub-document (get() would not find it yet).
+      function parentAfter() {
+        return getAfter(/databases/$(database)/documents/requests/$(requestId)).data;
+      }
+
+      // Offers: one per provider (document id = provider uid).
+      match /offers/{providerId} {
+        allow read: if signedIn()
+          && (request.auth.uid == providerId || request.auth.uid == parent().customerId);
+        allow create, update: if request.auth.uid == providerId
+          && canOfferOn(parent())
+          && request.resource.data.keys().hasOnly(['providerName', 'price', 'arrival', 'note',
+               'ratingAverage', 'ratingCount', 'createdAt'])
+          && request.resource.data.price is int
+          && request.resource.data.price >= 1 && request.resource.data.price <= 100000
+          && request.resource.data.arrival is string && request.resource.data.arrival.size() <= 60;
+        allow delete: if request.auth.uid == providerId && canOfferOn(parent());
+      }
+
+      // Private details of each party (document id = their uid).
+      // The other party reads them only after the booking is confirmed.
+      match /contact/{uid} {
         allow create, update: if signedIn()
-          && writerAfter()
-          && request.resource.data.keys().hasOnly(['phone'])
-          && request.resource.data.phone == request.auth.token.phone_number;
-        allow read: if signedIn() && (writer()
-          || (isParty(parent()) && parent().status in ['accepted', 'completed']));
+          && request.auth.uid == uid
+          && request.resource.data.keys().hasOnly(['phone', 'neighborhood', 'landmark'])
+          && request.resource.data.phone == request.auth.token.phone_number
+          && (uid == parentAfter().customerId || canOfferOn(parent()));
+        allow read: if signedIn()
+          && (request.auth.uid == uid
+            || (booked(parent().status)
+              && ((uid == parent().customerId && request.auth.uid == parent().providerId)
+                || (uid == parent().providerId && request.auth.uid == parent().customerId))));
       }
     }
 

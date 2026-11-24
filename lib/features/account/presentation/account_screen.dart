@@ -84,7 +84,8 @@ class _AccountScreenState extends State<AccountScreen> {
       await widget.authService.deleteAccount();
     } on AuthFailure catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(e.message)));
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(e.message)));
       }
     } finally {
       if (mounted) setState(() => _busy = false);
@@ -96,14 +97,18 @@ class _AccountScreenState extends State<AccountScreen> {
   }
 
   void _openLegal() {
-    Navigator.of(context).push(MaterialPageRoute(builder: (_) => const _HelpAndLegalScreen()));
+    Navigator.of(context)
+        .push(MaterialPageRoute(builder: (_) => const _HelpAndLegalScreen()));
   }
 
   @override
   Widget build(BuildContext context) {
     final profile = widget.profile;
-    final governorate = GazaLocations.governorateById(profile.governorateId)?.name ?? '';
-    final area = GazaLocations.areaById(profile.governorateId, profile.areaId)?.name ?? '';
+    final governorate =
+        GazaLocations.governorateById(profile.governorateId)?.name ?? '';
+    final area =
+        GazaLocations.areaById(profile.governorateId, profile.areaId)?.name ??
+        '';
 
     return Scaffold(
       appBar: AppBar(title: const Text(AppStrings.tabAccount)),
@@ -153,7 +158,10 @@ class _AccountScreenState extends State<AccountScreen> {
                   () => _push(AddressesScreen(profile: widget.profile)),
                 ),
                 const Divider(height: 1),
-                _Row(AppStrings.favorites, () => _push(FavoritesScreen(profile: widget.profile))),
+                _Row(
+                  AppStrings.favorites,
+                  () => _push(FavoritesScreen(profile: widget.profile)),
+                ),
               ],
             ),
           ),
@@ -167,7 +175,10 @@ class _AccountScreenState extends State<AccountScreen> {
             padding: EdgeInsets.zero,
             child: ListTile(
               title: Text(AppStrings.helpAndLegal, style: AppTextStyles.body),
-              trailing: const Icon(Icons.chevron_left, color: AppColors.textMuted),
+              trailing: const Icon(
+                Icons.chevron_left,
+                color: AppColors.textMuted,
+              ),
               onTap: _openLegal,
             ),
           ),
@@ -178,7 +189,9 @@ class _AccountScreenState extends State<AccountScreen> {
               Expanded(
                 flex: 2,
                 child: AppButton(
-                  label: _isProvider ? AppStrings.switchToCustomer : AppStrings.switchToProvider,
+                  label: _isProvider
+                      ? AppStrings.switchToCustomer
+                      : AppStrings.switchToProvider,
                   isLoading: _busy,
                   onPressed: _switchRole,
                 ),
@@ -198,7 +211,10 @@ class _AccountScreenState extends State<AccountScreen> {
             alignment: AlignmentDirectional.centerStart,
             child: TextButton(
               onPressed: _busy ? null : _deleteAccount,
-              child: Text(AppStrings.deleteAccount, style: AppTextStyles.secondary),
+              child: Text(
+                AppStrings.deleteAccount,
+                style: AppTextStyles.secondary,
+              ),
             ),
           ),
         ],
@@ -223,7 +239,10 @@ class _Row extends StatelessWidget {
 }
 
 class _Card extends StatelessWidget {
-  const _Card({required this.child, this.padding = const EdgeInsets.all(AppSpacing.cardPadding)});
+  const _Card({
+    required this.child,
+    this.padding = const EdgeInsets.all(AppSpacing.cardPadding),
+  });
 
   final Widget child;
   final EdgeInsetsGeometry padding;
@@ -248,8 +267,8 @@ class _HelpAndLegalScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    void open(LegalDocument d) =>
-        Navigator.of(context).push(MaterialPageRoute(builder: (_) => LegalPageScreen(document: d)));
+    void open(LegalDocument d) => Navigator.of(context)
+        .push(MaterialPageRoute(builder: (_) => LegalPageScreen(document: d)));
 
     return Scaffold(
       appBar: AppBar(title: const Text(AppStrings.helpAndLegal)),

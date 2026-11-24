@@ -47,7 +47,10 @@ class AppTextField extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(label, style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w700)),
+        Text(
+          label,
+          style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w700),
+        ),
         const SizedBox(height: AppSpacing.sm),
         TextField(
           controller: controller,
@@ -59,7 +62,11 @@ class AppTextField extends StatelessWidget {
           onSubmitted: onSubmitted,
           maxLines: maxLines,
           style: AppTextStyles.body,
-          decoration: InputDecoration(hintText: hint, errorText: errorText, prefixText: prefixText),
+          decoration: InputDecoration(
+            hintText: hint,
+            errorText: errorText,
+            prefixText: prefixText,
+          ),
         ),
       ],
     );

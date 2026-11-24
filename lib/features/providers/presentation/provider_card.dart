@@ -14,7 +14,12 @@ import '../domain/provider_profile.dart';
 /// The "موثّق" (verified) tag from Figma is NOT shown in version 1:
 /// there is no verification process yet, so it would mislead customers.
 class ProviderCard extends StatelessWidget {
-  const ProviderCard({super.key, required this.provider, this.customerAreaId, this.onTap});
+  const ProviderCard({
+    super.key,
+    required this.provider,
+    this.customerAreaId,
+    this.onTap,
+  });
 
   final ProviderProfile provider;
 
@@ -25,7 +30,8 @@ class ProviderCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final specialization = Specializations.byId(provider.specializationId)?.name ?? '';
+    final specialization =
+        Specializations.byId(provider.specializationId)?.name ?? '';
     final rating = provider.ratingCount == 0
         ? AppStrings.newProvider
         : '★ ${provider.ratingAverage.toStringAsFixed(1)} (${provider.ratingCount} ${AppStrings.ratingsWord})';
@@ -35,7 +41,10 @@ class ProviderCard extends StatelessWidget {
       if (provider.coverageAreaIds.contains(customerAreaId)) {
         tag = AppStrings.coversYourArea;
       } else {
-        final area = GazaLocations.areaById(provider.governorateId, provider.areaId)?.name;
+        final area = GazaLocations.areaById(
+          provider.governorateId,
+          provider.areaId,
+        )?.name;
         if (area != null) tag = '${AppStrings.nearbyArea}: $area';
       }
     }
@@ -62,7 +71,10 @@ class ProviderCard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(provider.name, style: AppTextStyles.title),
-                    Text('$specialization · $rating', style: AppTextStyles.secondary),
+                    Text(
+                      '$specialization · $rating',
+                      style: AppTextStyles.secondary,
+                    ),
                     if (tag != null || !provider.isAvailable) ...[
                       const SizedBox(height: AppSpacing.sm),
                       Wrap(
@@ -70,7 +82,8 @@ class ProviderCard extends StatelessWidget {
                         runSpacing: AppSpacing.xs,
                         children: [
                           if (tag != null) PillTag(tag),
-                          if (!provider.isAvailable) const PillTag(AppStrings.notAvailableNow),
+                          if (!provider.isAvailable)
+                            const PillTag(AppStrings.notAvailableNow),
                         ],
                       ),
                     ],
@@ -99,7 +112,10 @@ class ProviderAvatar extends StatelessWidget {
       backgroundColor: AppColors.surfaceMuted,
       child: Text(
         name.isEmpty ? '؟' : name.characters.first,
-        style: AppTextStyles.title.copyWith(color: AppColors.primary, fontSize: radius * 0.8),
+        style: AppTextStyles.title.copyWith(
+          color: AppColors.primary,
+          fontSize: radius * 0.8,
+        ),
       ),
     );
   }
@@ -114,12 +130,18 @@ class PillTag extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: 2),
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.md,
+        vertical: 2,
+      ),
       decoration: BoxDecoration(
         color: AppColors.surfaceMuted,
         borderRadius: BorderRadius.circular(AppRadius.pill),
       ),
-      child: Text(label, style: AppTextStyles.caption.copyWith(color: AppColors.primaryDark)),
+      child: Text(
+        label,
+        style: AppTextStyles.caption.copyWith(color: AppColors.primaryDark),
+      ),
     );
   }
 }

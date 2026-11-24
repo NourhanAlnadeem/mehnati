@@ -21,7 +21,10 @@ class ChooseRoleScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text(AppStrings.roleTitle), automaticallyImplyLeading: false),
+      appBar: AppBar(
+        title: const Text(AppStrings.roleTitle),
+        automaticallyImplyLeading: false,
+      ),
       body: ListView(
         padding: const EdgeInsets.all(AppSpacing.screenPadding),
         children: [
@@ -123,9 +126,21 @@ class _RoleCard extends StatelessWidget {
                       ),
                       child: Icon(icon, color: AppColors.onPrimary),
                     ),
-                    PositionedDirectional(top: 14, end: 60, child: _Dot(sideIcons[0])),
-                    PositionedDirectional(top: 18, start: 60, child: _Dot(sideIcons[1])),
-                    PositionedDirectional(bottom: 14, start: 100, child: _Dot(sideIcons[2])),
+                    PositionedDirectional(
+                      top: 14,
+                      end: 60,
+                      child: _Dot(sideIcons[0]),
+                    ),
+                    PositionedDirectional(
+                      top: 18,
+                      start: 60,
+                      child: _Dot(sideIcons[1]),
+                    ),
+                    PositionedDirectional(
+                      bottom: 14,
+                      start: 100,
+                      child: _Dot(sideIcons[2]),
+                    ),
                   ],
                 ),
               ),
@@ -159,7 +174,10 @@ class _Dot extends StatelessWidget {
     return Container(
       width: 28,
       height: 28,
-      decoration: const BoxDecoration(color: AppColors.surface, shape: BoxShape.circle),
+      decoration: const BoxDecoration(
+        color: AppColors.surface,
+        shape: BoxShape.circle,
+      ),
       child: Icon(icon, size: 16, color: AppColors.primary),
     );
   }

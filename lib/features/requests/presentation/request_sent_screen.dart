@@ -11,7 +11,8 @@ import '../data/request_repository.dart';
 import 'request_details_screen.dart';
 import 'request_widgets.dart';
 
-/// "تم إرسال طلبك" (Figma Customer): success icon, what happens next.
+/// "تم إرسال طلبك" (Figma Customer): success icon and what happens next:
+/// providers review it → offers arrive → the customer chooses one.
 class RequestSentScreen extends StatelessWidget {
   const RequestSentScreen({
     super.key,
@@ -23,7 +24,9 @@ class RequestSentScreen extends StatelessWidget {
   });
 
   final String requestId;
-  final String providerName;
+
+  /// Null when it was sent to several providers.
+  final String? providerName;
   final RequestRepository requests;
   final NotificationRepository notifications;
   final UserProfile viewer;
@@ -48,7 +51,11 @@ class RequestSentScreen extends StatelessWidget {
                         color: AppColors.successLight,
                         shape: BoxShape.circle,
                       ),
-                      child: const Icon(Icons.check, size: 48, color: AppColors.success),
+                      child: const Icon(
+                        Icons.check,
+                        size: 48,
+                        color: AppColors.success,
+                      ),
                     ),
                   ),
                   const SizedBox(height: AppSpacing.lg),
@@ -58,7 +65,9 @@ class RequestSentScreen extends StatelessWidget {
                     textAlign: TextAlign.center,
                   ),
                   Text(
-                    '${AppStrings.requestSentBody} $providerName. ${AppStrings.requestSentBody2}',
+                    providerName == null
+                        ? AppStrings.sentToSeveral
+                        : '${AppStrings.requestSentBody} $providerName. ${AppStrings.requestSentBody2}',
                     style: AppTextStyles.secondary,
                     textAlign: TextAlign.center,
                   ),
@@ -68,9 +77,9 @@ class RequestSentScreen extends StatelessWidget {
                   const StepsTimeline(
                     current: 0,
                     steps: [
-                      (AppStrings.next1Title, AppStrings.next1Body),
-                      (AppStrings.next2Title, AppStrings.next2Body),
-                      (AppStrings.next3Title, AppStrings.next3Body),
+                      (AppStrings.offerStep1, AppStrings.offerStep1Sub),
+                      (AppStrings.offerStep2, AppStrings.offerStep2Sub),
+                      (AppStrings.offerStep3, AppStrings.offerStep3Sub),
                     ],
                   ),
                 ],
@@ -97,7 +106,8 @@ class RequestSentScreen extends StatelessWidget {
                   AppButton(
                     label: AppStrings.backHome,
                     variant: AppButtonVariant.secondary,
-                    onPressed: () => Navigator.of(context).popUntil((r) => r.isFirst),
+                    onPressed: () =>
+                        Navigator.of(context).popUntil((r) => r.isFirst),
                   ),
                 ],
               ),

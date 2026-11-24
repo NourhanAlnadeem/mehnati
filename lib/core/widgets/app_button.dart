@@ -36,7 +36,10 @@ class AppButton extends StatelessWidget {
             children: [
               const SizedBox.square(
                 dimension: 18,
-                child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.onPrimary),
+                child: CircularProgressIndicator(
+                  strokeWidth: 2,
+                  color: AppColors.onPrimary,
+                ),
               ),
               const SizedBox(width: AppSpacing.sm),
               Text(label),
@@ -56,7 +59,10 @@ class AppButton extends StatelessWidget {
             : null,
         child: child,
       ),
-      AppButtonVariant.secondary => OutlinedButton(onPressed: action, child: child),
+      AppButtonVariant.secondary => OutlinedButton(
+        onPressed: action,
+        child: child,
+      ),
       AppButtonVariant.danger => OutlinedButton(
         onPressed: action,
         style: OutlinedButton.styleFrom(

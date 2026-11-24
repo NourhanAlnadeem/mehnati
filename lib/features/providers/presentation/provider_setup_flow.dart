@@ -22,7 +22,11 @@ import 'provider_card.dart';
 /// Not in version 1: ID photo upload and admin review (there is no admin
 /// panel yet), so the provider is active right after saving.
 class ProviderSetupFlow extends StatefulWidget {
-  const ProviderSetupFlow({super.key, required this.profile, required this.repository});
+  const ProviderSetupFlow({
+    super.key,
+    required this.profile,
+    required this.repository,
+  });
 
   final UserProfile profile;
   final ProviderRepository repository;
@@ -75,7 +79,9 @@ class _ProviderSetupFlowState extends State<ProviderSetupFlow> {
 
   Future<void> _pickCoverage() async {
     final picked = await Navigator.of(context).push<Set<String>>(
-      MaterialPageRoute(builder: (_) => _CoveragePickerScreen(initial: _coverage)),
+      MaterialPageRoute(
+        builder: (_) => _CoveragePickerScreen(initial: _coverage),
+      ),
     );
     if (picked != null) setState(() => _coverage = picked);
   }
@@ -155,7 +161,9 @@ class _ProviderSetupFlowState extends State<ProviderSetupFlow> {
                   PickerField(
                     text: _coverageLabel(),
                     hint: AppStrings.coverageHint,
-                    error: _showErrors && _coverage.isEmpty ? AppStrings.requiredField : null,
+                    error: _showErrors && _coverage.isEmpty
+                        ? AppStrings.requiredField
+                        : null,
                     onTap: _pickCoverage,
                   ),
                   const SizedBox(height: AppSpacing.lg),
@@ -188,7 +196,10 @@ class _Label extends StatelessWidget {
   Widget build(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.only(bottom: AppSpacing.sm),
-      child: Text(text, style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w700)),
+      child: Text(
+        text,
+        style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w700),
+      ),
     );
   }
 }
@@ -233,7 +244,9 @@ class _CoveragePickerScreenState extends State<_CoveragePickerScreen> {
                     ),
                   ),
                   for (final g in GazaLocations.governorates)
-                    if (g.areas.any((a) => arabicContains(a.name, _search.text))) ...[
+                    if (g.areas.any(
+                      (a) => arabicContains(a.name, _search.text),
+                    )) ...[
                       const SizedBox(height: AppSpacing.lg),
                       Text(g.name, style: AppTextStyles.title),
                       const SizedBox(height: AppSpacing.sm),
@@ -245,7 +258,9 @@ class _CoveragePickerScreenState extends State<_CoveragePickerScreen> {
                           multiSelect: true,
                           selected: _selected.contains(a.id),
                           onTap: () => setState(() {
-                            _selected.contains(a.id) ? _selected.remove(a.id) : _selected.add(a.id);
+                            _selected.contains(a.id)
+                                ? _selected.remove(a.id)
+                                : _selected.add(a.id);
                           }),
                         ),
                         const SizedBox(height: AppSpacing.sm),
@@ -258,7 +273,9 @@ class _CoveragePickerScreenState extends State<_CoveragePickerScreen> {
               padding: const EdgeInsets.all(AppSpacing.screenPadding),
               child: AppButton(
                 label: '${AppStrings.done} (${_selected.length})',
-                onPressed: _selected.isEmpty ? null : () => Navigator.of(context).pop(_selected),
+                onPressed: _selected.isEmpty
+                    ? null
+                    : () => Navigator.of(context).pop(_selected),
               ),
             ),
           ],

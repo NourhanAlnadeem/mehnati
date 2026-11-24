@@ -20,7 +20,6 @@ import '../../requests/presentation/requests_list_screen.dart';
 ///
 /// Customer: Explore · My requests · Notifications · Account
 /// Provider: Requests · My work profile · Notifications · Account
-/// («الرسائل» and «الجدول» are postponed in version 1.)
 class HomeShell extends StatefulWidget {
   const HomeShell({
     super.key,
@@ -45,11 +44,19 @@ class HomeShell extends StatefulWidget {
 
 class _HomeShellState extends State<HomeShell> {
   int _tab = 0;
-  late final _unread = AppServices.notifications.watchUnreadCount(widget.profile.uid);
+  late final _unread = AppServices.notifications.watchUnreadCount(
+    widget.profile.uid,
+  );
   late final _myRequests = AppServices.requests.watchMine(
     widget.profile.uid,
     asProvider: widget.profile.role == UserRole.provider,
   );
+  late final _openForMe = widget.provider == null
+      ? Stream.value(const <ServiceRequest>[])
+      : AppServices.requests.watchOpenFor(
+          specializationId: widget.provider!.specializationId,
+          areaIds: widget.provider!.coverageAreaIds,
+        );
 
   @override
   Widget build(BuildContext context) {
@@ -68,7 +75,10 @@ class _HomeShellState extends State<HomeShell> {
         requestsTab
       else
         ExploreScreen(profile: widget.profile, providers: widget.providers),
-      if (isProvider) _WorkProfileTab(provider: widget.provider!) else requestsTab,
+      if (isProvider)
+        _WorkProfileTab(provider: widget.provider!)
+      else
+        requestsTab,
       NotificationsScreen(
         viewer: widget.profile,
         notifications: AppServices.notifications,
@@ -88,41 +98,68 @@ class _HomeShellState extends State<HomeShell> {
       bottomNavigationBar: StreamBuilder<int>(
         stream: _unread,
         builder: (context, unreadSnap) => StreamBuilder<List<ServiceRequest>>(
-          stream: _myRequests,
-          builder: (context, reqSnap) {
-            final unread = unreadSnap.data ?? 0;
-            final newRequests = (reqSnap.data ?? const [])
-                .where((r) => r.status == RequestStatus.pending)
-                .length;
-            return NavigationBar(
-              selectedIndex: _tab,
-              onDestinationSelected: (i) => setState(() => _tab = i),
-              backgroundColor: AppColors.surface,
-              indicatorColor: AppColors.surfaceMuted,
-              destinations: [
-                if (isProvider)
+          stream: _openForMe,
+          builder: (context, openSnap) => StreamBuilder<List<ServiceRequest>>(
+            stream: _myRequests,
+            builder: (context, reqSnap) {
+              final unread = unreadSnap.data ?? 0;
+              final mine = reqSnap.data ?? const <ServiceRequest>[];
+              final mineIds = {for (final r in mine) r.id};
+              // Provider: requests waiting for my offer.
+              // Customer: finished work waiting for my confirmation.
+              final newRequests = isProvider
+                  ? mine.where((r) => r.isWaitingForOffers).length +
+                        (openSnap.data ?? const <ServiceRequest>[])
+                            .where((r) => !mineIds.contains(r.id))
+                            .length
+                  : mine.where((r) => r.status == RequestStatus.done).length;
+              return NavigationBar(
+                selectedIndex: _tab,
+                onDestinationSelected: (i) => setState(() => _tab = i),
+                backgroundColor: AppColors.surface,
+                indicatorColor: AppColors.surfaceMuted,
+                destinations: [
+                  if (isProvider)
+                    _destination(
+                      Icons.inbox_outlined,
+                      Icons.inbox,
+                      AppStrings.providerRequestsTitle,
+                      badge: newRequests,
+                    )
+                  else
+                    _destination(
+                      Icons.explore_outlined,
+                      Icons.explore,
+                      AppStrings.tabExplore,
+                    ),
+                  if (isProvider)
+                    _destination(
+                      Icons.work_outline,
+                      Icons.work,
+                      AppStrings.myWorkProfile,
+                    )
+                  else
+                    _destination(
+                      Icons.list_alt_outlined,
+                      Icons.list_alt,
+                      AppStrings.tabRequests,
+                      badge: newRequests,
+                    ),
                   _destination(
-                    Icons.inbox_outlined,
-                    Icons.inbox,
-                    AppStrings.providerRequestsTitle,
-                    badge: newRequests,
-                  )
-                else
-                  _destination(Icons.explore_outlined, Icons.explore, AppStrings.tabExplore),
-                if (isProvider)
-                  _destination(Icons.work_outline, Icons.work, AppStrings.myWorkProfile)
-                else
-                  _destination(Icons.list_alt_outlined, Icons.list_alt, AppStrings.tabRequests),
-                _destination(
-                  Icons.notifications_none,
-                  Icons.notifications,
-                  AppStrings.tabNotifications,
-                  badge: unread,
-                ),
-                _destination(Icons.person_outline, Icons.person, AppStrings.tabAccount),
-              ],
-            );
-          },
+                    Icons.notifications_none,
+                    Icons.notifications,
+                    AppStrings.tabNotifications,
+                    badge: unread,
+                  ),
+                  _destination(
+                    Icons.person_outline,
+                    Icons.person,
+                    AppStrings.tabAccount,
+                  ),
+                ],
+              );
+            },
+          ),
         ),
       ),
     );
@@ -137,7 +174,11 @@ class _HomeShellState extends State<HomeShell> {
   }) {
     Widget wrap(Widget child) => badge == 0
         ? child
-        : Badge(label: Text('$badge'), backgroundColor: AppColors.error, child: child);
+        : Badge(
+            label: Text('$badge'),
+            backgroundColor: AppColors.error,
+            child: child,
+          );
     return NavigationDestination(
       icon: wrap(Icon(icon)),
       selectedIcon: wrap(Icon(selected, color: AppColors.primary)),

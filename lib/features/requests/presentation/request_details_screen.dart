@@ -8,6 +8,7 @@ import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/app_text_styles.dart';
 import '../../../core/utils/phone_number.dart';
 import '../../../core/widgets/app_button.dart';
+import '../../../core/widgets/app_text_field.dart';
 import '../../location/data/gaza_locations.dart';
 import '../../notifications/data/notification_repository.dart';
 import '../../profile/domain/user_profile.dart';
@@ -15,9 +16,10 @@ import '../../providers/data/specializations.dart';
 import '../../reviews/presentation/rate_screen.dart';
 import '../data/request_repository.dart';
 import '../domain/service_request.dart';
+import 'offers_screen.dart';
 import 'request_widgets.dart';
 
-/// One request, for the customer or the provider (the same screen, with
+/// One request, for the customer or a provider (the same screen, with
 /// different buttons depending on who is looking and on the status).
 class RequestDetailsScreen extends StatelessWidget {
   const RequestDetailsScreen({
@@ -41,11 +43,21 @@ class RequestDetailsScreen extends StatelessWidget {
         stream: requests.watch(requestId),
         builder: (context, snapshot) {
           final r = snapshot.data;
-          if (r == null) return const Center(child: CircularProgressIndicator());
-          final isProvider = viewer.uid == r.providerId;
+          if (r == null) {
+            // An error here usually means: a broadcast request that another
+            // provider got, so it is no longer visible to this provider.
+            if (snapshot.hasError) {
+              return Center(
+                child: Text(
+                  AppStrings.loadError,
+                  style: AppTextStyles.secondary,
+                ),
+              );
+            }
+            return const Center(child: CircularProgressIndicator());
+          }
           return _Body(
             request: r,
-            isProvider: isProvider,
             viewer: viewer,
             requests: requests,
             notifications: notifications,
@@ -59,24 +71,28 @@ class RequestDetailsScreen extends StatelessWidget {
 class _Body extends StatelessWidget {
   const _Body({
     required this.request,
-    required this.isProvider,
     required this.viewer,
     required this.requests,
     required this.notifications,
   });
 
   final ServiceRequest request;
-  final bool isProvider;
   final UserProfile viewer;
   final RequestRepository requests;
   final NotificationRepository notifications;
 
+  bool get _isCustomer => viewer.uid == request.customerId;
+
+  /// The chosen provider (direct requests have one from the start).
+  bool get _isChosenProvider => viewer.uid == request.providerId;
+
   /// Changes the status and tells the other party.
   void _move(RequestStatus to, String title) {
     requests.setStatus(request.id, to);
-    if (to == RequestStatus.accepted) requests.shareProviderPhone(request.id, viewer.phone);
+    final toUid = _isCustomer ? request.providerId : request.customerId;
+    if (toUid.isEmpty) return; // broadcast cancelled before any choice
     notifications.send(
-      toUid: isProvider ? request.customerId : request.providerId,
+      toUid: toUid,
       fromUid: viewer.uid,
       title: title,
       body: Specializations.byId(request.specializationId)?.name ?? '',
@@ -84,10 +100,15 @@ class _Body extends StatelessWidget {
     );
   }
 
+  /// Timeline position: choose an offer → confirmed → on the way →
+  /// in progress → done and confirmed.
   int get _timelineStep => switch (request.status) {
-    RequestStatus.pending => 0,
-    RequestStatus.accepted => 1,
-    RequestStatus.completed => 3,
+    RequestStatus.open || RequestStatus.pending => 0,
+    RequestStatus.confirmed => 1,
+    RequestStatus.onTheWay => 2,
+    RequestStatus.inProgress => 3,
+    RequestStatus.done => 4,
+    RequestStatus.completed => 5,
     _ => 0,
   };
 
@@ -95,69 +116,43 @@ class _Body extends StatelessWidget {
   Widget build(BuildContext context) {
     final r = request;
     final specialization = Specializations.byId(r.specializationId)?.name ?? '';
-    final governorate = GazaLocations.governorateById(r.governorateId)?.name ?? '';
+    final governorate =
+        GazaLocations.governorateById(r.governorateId)?.name ?? '';
     final area = GazaLocations.areaById(r.governorateId, r.areaId)?.name ?? '';
-    final place = [
-      if ((r.neighborhood ?? '').isNotEmpty) r.neighborhood!,
-      '$area، $governorate',
-      if ((r.landmark ?? '').isNotEmpty) r.landmark!,
-    ].join(' · ');
-    final finished = r.status == RequestStatus.declined || r.status == RequestStatus.cancelled;
+    final finished =
+        r.status == RequestStatus.declined ||
+        r.status == RequestStatus.cancelled;
 
     return ListView(
       padding: const EdgeInsets.all(AppSpacing.screenPadding),
       children: [
         Row(
           children: [
-            Expanded(child: Text(specialization, style: AppTextStyles.headline)),
+            Expanded(
+              child: Text(specialization, style: AppTextStyles.headline),
+            ),
             StatusPill(r.status),
           ],
         ),
         const SizedBox(height: AppSpacing.md),
-        _Info(
-          isProvider ? AppStrings.customerLabel : AppStrings.providerLabel,
-          isProvider ? r.customerName : r.providerName,
-        ),
+        if (_isCustomer)
+          _Info(
+            AppStrings.providerLabel,
+            r.providerName.isEmpty
+                ? AppStrings.sentToSeveralShort
+                : r.providerName,
+          )
+        else
+          _Info(AppStrings.customerLabel, r.customerName),
         _Info(AppStrings.problemLabel, r.description),
-        _Info(AppStrings.requestLocationLabel, place),
+        _Info(AppStrings.requestLocationLabel, '$area، $governorate'),
         _Info(AppStrings.preferredTimeLabel, preferredTimeLabel(r)),
+        if (r.price != null) _Info(AppStrings.agreedPrice, '${r.price} ₪'),
 
-        // Phone: shown only after acceptance.
-        // Two locks: the server rules refuse to send it before acceptance,
-        // AND the screen does not even ask for it before acceptance.
-        // The second lock matters when two accounts use the same phone:
-        // Firestore's local cache may still hold the number written by the
-        // other account, and the server's refusal does not erase that copy.
-        const SizedBox(height: AppSpacing.sm),
-        Text(AppStrings.contactPhone, style: AppTextStyles.caption),
-        StreamBuilder<String?>(
-          stream: (r.status == RequestStatus.accepted || r.status == RequestStatus.completed)
-              ? requests.watchContactPhone(r.id, ofProvider: !isProvider)
-              : Stream<String?>.value(null),
-          builder: (context, snap) {
-            final phone = snap.data;
-            if (phone == null) {
-              return Text(AppStrings.phoneAfterAccept, style: AppTextStyles.secondary);
-            }
-            return InkWell(
-              onTap: () {
-                Clipboard.setData(ClipboardData(text: phone));
-                ScaffoldMessenger.of(context)
-                    .showSnackBar(const SnackBar(content: Text(AppStrings.copied)));
-              },
-              child: Row(
-                children: [
-                  Text(
-                    PhoneNumber.format(phone),
-                    style: AppTextStyles.title.copyWith(color: AppColors.primary),
-                    textDirection: TextDirection.ltr,
-                  ),
-                  const SizedBox(width: AppSpacing.sm),
-                  const Icon(Icons.copy, size: 18, color: AppColors.primary),
-                ],
-              ),
-            );
-          },
+        _ContactSection(
+          request: r,
+          isCustomer: _isCustomer,
+          requests: requests,
         ),
 
         if (!finished) ...[
@@ -165,9 +160,11 @@ class _Body extends StatelessWidget {
           StepsTimeline(
             current: _timelineStep,
             steps: const [
-              (AppStrings.next1Title, AppStrings.next1Body),
-              (AppStrings.next2Title, AppStrings.next2Body),
-              (AppStrings.next3Title, AppStrings.next3Body),
+              (AppStrings.offerStep3, AppStrings.offerStep2Sub),
+              (AppStrings.bookingConfirmed, AppStrings.offerStep3Sub),
+              (AppStrings.stageOnTheWay, AppStrings.stageOnTheWaySub),
+              (AppStrings.stageInProgress, AppStrings.stageInProgressSub),
+              (AppStrings.stageDone, AppStrings.stageDoneSub),
             ],
           ),
         ],
@@ -181,38 +178,112 @@ class _Body extends StatelessWidget {
   /// Buttons allowed for this viewer and status (the rules enforce the same).
   List<Widget> _actions(BuildContext context) {
     final r = request;
-    if (isProvider && r.status == RequestStatus.pending) {
+
+    // ----- Provider -----
+    if (!_isCustomer) {
+      if (r.isWaitingForOffers) {
+        return [
+          _OfferForm(
+            request: r,
+            viewer: viewer,
+            requests: requests,
+            notifications: notifications,
+          ),
+          if (r.status == RequestStatus.pending && _isChosenProvider) ...[
+            const SizedBox(height: AppSpacing.sm),
+            AppButton(
+              label: AppStrings.decline,
+              variant: AppButtonVariant.danger,
+              onPressed: () =>
+                  _move(RequestStatus.declined, AppStrings.notifDeclined),
+            ),
+          ],
+        ];
+      }
+      if (!_isChosenProvider) return const [];
+      return switch (r.status) {
+        RequestStatus.confirmed => [
+          AppButton(
+            label: AppStrings.imOnTheWay,
+            onPressed: () =>
+                _move(RequestStatus.onTheWay, AppStrings.notifOnTheWay),
+          ),
+          const SizedBox(height: AppSpacing.sm),
+          AppButton(
+            label: AppStrings.startWork,
+            variant: AppButtonVariant.secondary,
+            onPressed: () =>
+                _move(RequestStatus.inProgress, AppStrings.notifInProgress),
+          ),
+        ],
+        RequestStatus.onTheWay => [
+          AppButton(
+            label: AppStrings.startWork,
+            onPressed: () =>
+                _move(RequestStatus.inProgress, AppStrings.notifInProgress),
+          ),
+        ],
+        RequestStatus.inProgress => [
+          AppButton(
+            label: AppStrings.finishWork,
+            onPressed: () => _move(RequestStatus.done, AppStrings.notifDone),
+          ),
+        ],
+        _ => const [],
+      };
+    }
+
+    // ----- Customer -----
+    if (r.isWaitingForOffers) {
       return [
-        AppButton(
-          label: AppStrings.accept,
-          onPressed: () => _move(RequestStatus.accepted, AppStrings.notifAccepted),
+        StreamBuilder<List<Offer>>(
+          stream: requests.watchOffers(r.id),
+          builder: (context, snap) {
+            final count = snap.data?.length ?? 0;
+            return AppButton(
+              label: count == 0
+                  ? AppStrings.viewOffers
+                  : '${AppStrings.viewOffers} ($count)',
+              onPressed: () => Navigator.of(context).push(
+                MaterialPageRoute(
+                  builder: (_) => OffersScreen(
+                    request: r,
+                    viewer: viewer,
+                    requests: requests,
+                    notifications: notifications,
+                  ),
+                ),
+              ),
+            );
+          },
         ),
         const SizedBox(height: AppSpacing.sm),
         AppButton(
-          label: AppStrings.decline,
-          variant: AppButtonVariant.danger,
-          onPressed: () => _move(RequestStatus.declined, AppStrings.notifDeclined),
-        ),
-      ];
-    }
-    if (isProvider && r.status == RequestStatus.accepted) {
-      return [
-        AppButton(
-          label: AppStrings.markCompleted,
-          onPressed: () => _move(RequestStatus.completed, AppStrings.notifCompleted),
-        ),
-      ];
-    }
-    if (!isProvider && r.status == RequestStatus.pending) {
-      return [
-        AppButton(
           label: AppStrings.cancelRequest,
           variant: AppButtonVariant.danger,
-          onPressed: () => _move(RequestStatus.cancelled, AppStrings.notifCancelled),
+          onPressed: () =>
+              _move(RequestStatus.cancelled, AppStrings.notifCancelled),
         ),
       ];
     }
-    if (!isProvider && r.status == RequestStatus.completed) {
+    if (r.status == RequestStatus.done) {
+      return [
+        Text(
+          AppStrings.payCashNote,
+          style: AppTextStyles.secondary,
+          textAlign: TextAlign.center,
+        ),
+        const SizedBox(height: AppSpacing.sm),
+        AppButton(
+          label: AppStrings.confirmCompletion,
+          onPressed: () => _move(
+            RequestStatus.completed,
+            AppStrings.notifCompletedByCustomer,
+          ),
+        ),
+      ];
+    }
+    if (r.status == RequestStatus.completed) {
       // Rate once: the button disappears after the review exists.
       return [
         StreamBuilder<bool>(
@@ -232,6 +303,260 @@ class _Body extends StatelessWidget {
       ];
     }
     return const [];
+  }
+}
+
+/// Phone (and, for the provider, the exact address) of the other party.
+///
+/// Two locks: the server rules refuse it before the booking, AND the
+/// screen does not even ask for it before the booking. The second lock
+/// matters when two accounts use the same phone: Firestore's local cache
+/// may still hold data written by the other account.
+class _ContactSection extends StatelessWidget {
+  const _ContactSection({
+    required this.request,
+    required this.isCustomer,
+    required this.requests,
+  });
+
+  final ServiceRequest request;
+  final bool isCustomer;
+  final RequestRepository requests;
+
+  @override
+  Widget build(BuildContext context) {
+    final r = request;
+    final otherUid = isCustomer ? r.providerId : r.customerId;
+    return StreamBuilder<ContactInfo?>(
+      stream: r.isBooked && otherUid.isNotEmpty
+          ? requests.watchContact(r.id, otherUid)
+          : Stream<ContactInfo?>.value(null),
+      builder: (context, snap) {
+        final c = snap.data;
+        final address = c == null
+            ? ''
+            : [
+                c.neighborhood,
+                c.landmark,
+              ].where((s) => (s ?? '').isNotEmpty).join(' · ');
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            if (!isCustomer)
+              _Info(
+                AppStrings.exactAddress,
+                c == null
+                    ? AppStrings.addressAfterBooking
+                    : (address.isEmpty ? '—' : address),
+              ),
+            Text(AppStrings.contactPhone, style: AppTextStyles.caption),
+            if (c == null)
+              Text(
+                AppStrings.addressAfterBooking,
+                style: AppTextStyles.secondary,
+              )
+            else
+              InkWell(
+                onTap: () {
+                  Clipboard.setData(ClipboardData(text: c.phone));
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(content: Text(AppStrings.copied)),
+                  );
+                },
+                child: Row(
+                  children: [
+                    Text(
+                      PhoneNumber.format(c.phone),
+                      style: AppTextStyles.title.copyWith(
+                        color: AppColors.primary,
+                      ),
+                      textDirection: TextDirection.ltr,
+                    ),
+                    const SizedBox(width: AppSpacing.sm),
+                    const Icon(Icons.copy, size: 18, color: AppColors.primary),
+                  ],
+                ),
+              ),
+          ],
+        );
+      },
+    );
+  }
+}
+
+/// Provider: send or update an offer (price ₪, arrival time, note).
+class _OfferForm extends StatefulWidget {
+  const _OfferForm({
+    required this.request,
+    required this.viewer,
+    required this.requests,
+    required this.notifications,
+  });
+
+  final ServiceRequest request;
+  final UserProfile viewer;
+  final RequestRepository requests;
+  final NotificationRepository notifications;
+
+  @override
+  State<_OfferForm> createState() => _OfferFormState();
+}
+
+class _OfferFormState extends State<_OfferForm> {
+  final _price = TextEditingController();
+  final _arrival = TextEditingController();
+  final _note = TextEditingController();
+  late final Stream<Offer?> _mine = widget.requests.watchMyOffer(
+    widget.request.id,
+    widget.viewer.uid,
+  );
+  bool _filled = false;
+  bool _editing = false;
+  bool _sending = false;
+  String? _priceError;
+  String? _arrivalError;
+
+  @override
+  void dispose() {
+    _price.dispose();
+    _arrival.dispose();
+    _note.dispose();
+    super.dispose();
+  }
+
+  Future<void> _send(bool isUpdate) async {
+    final price = int.tryParse(_price.text.trim());
+    final arrival = _arrival.text.trim();
+    setState(() {
+      _priceError = (price == null || price < 1 || price > 100000)
+          ? AppStrings.priceHint
+          : null;
+      // The rules accept up to 60 characters (keep the screen in step).
+      _arrivalError = (arrival.isEmpty || arrival.length > 60)
+          ? AppStrings.arrivalHint
+          : null;
+    });
+    if (_priceError != null || _arrivalError != null) return;
+
+    setState(() => _sending = true);
+    // The offer shows the provider's current rating to the customer.
+    final me = await AppServices.providers
+        .watchProvider(widget.viewer.uid)
+        .first;
+    final r = widget.request;
+    widget.requests.sendOffer(
+      r.id,
+      Offer(
+        providerId: widget.viewer.uid,
+        providerName: me?.name ?? widget.viewer.name,
+        price: price!,
+        arrival: arrival,
+        note: _note.text.trim(),
+        ratingAverage: me?.ratingAverage ?? 0,
+        ratingCount: me?.ratingCount ?? 0,
+      ),
+      providerPhone: widget.viewer.phone,
+    );
+    if (!isUpdate) {
+      widget.notifications.send(
+        toUid: r.customerId,
+        fromUid: widget.viewer.uid,
+        title: AppStrings.newOffer,
+        body: '${me?.name ?? widget.viewer.name}: $price ₪',
+        requestId: r.id,
+      );
+    }
+    if (mounted) {
+      setState(() {
+        _sending = false;
+        _editing = false;
+      });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return StreamBuilder<Offer?>(
+      stream: _mine,
+      builder: (context, snap) {
+        final offer = snap.data;
+        if (offer != null && !_filled) {
+          _filled = true;
+          _price.text = '${offer.price}';
+          _arrival.text = offer.arrival;
+          _note.text = offer.note ?? '';
+        }
+
+        // Already sent: show it, with "update".
+        if (offer != null && !_editing) {
+          return Container(
+            padding: const EdgeInsets.all(AppSpacing.cardPadding),
+            decoration: BoxDecoration(
+              color: AppColors.surfaceMuted,
+              borderRadius: BorderRadius.circular(AppRadius.lg),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(AppStrings.yourOffer, style: AppTextStyles.caption),
+                Text(
+                  '${offer.price} ₪ · ${offer.arrival}',
+                  style: AppTextStyles.title.copyWith(color: AppColors.primary),
+                ),
+                const SizedBox(height: AppSpacing.xs),
+                Text(AppStrings.offerSentNote, style: AppTextStyles.secondary),
+                const SizedBox(height: AppSpacing.sm),
+                AppButton(
+                  label: AppStrings.updateOffer,
+                  variant: AppButtonVariant.secondary,
+                  onPressed: () => setState(() => _editing = true),
+                ),
+              ],
+            ),
+          );
+        }
+
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              AppStrings.yourOffer,
+              style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w700),
+            ),
+            const SizedBox(height: AppSpacing.sm),
+            AppTextField(
+              label: AppStrings.priceLabel,
+              controller: _price,
+              hint: AppStrings.priceHint,
+              errorText: _priceError,
+              keyboardType: TextInputType.number,
+              inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+            ),
+            const SizedBox(height: AppSpacing.md),
+            AppTextField(
+              label: AppStrings.arrivalLabel,
+              controller: _arrival,
+              hint: AppStrings.arrivalHint,
+              errorText: _arrivalError,
+            ),
+            const SizedBox(height: AppSpacing.md),
+            AppTextField(
+              label: AppStrings.offerNoteLabel,
+              controller: _note,
+              maxLines: 2,
+            ),
+            const SizedBox(height: AppSpacing.md),
+            AppButton(
+              label: offer == null
+                  ? AppStrings.sendOffer
+                  : AppStrings.updateOffer,
+              isLoading: _sending,
+              onPressed: () => _send(offer != null),
+            ),
+          ],
+        );
+      },
+    );
   }
 }
 

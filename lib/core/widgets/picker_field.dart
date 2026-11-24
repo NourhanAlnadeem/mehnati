@@ -28,7 +28,10 @@ class PickerField extends StatelessWidget {
       child: InputDecorator(
         decoration: InputDecoration(
           errorText: error,
-          suffixIcon: const Icon(Icons.arrow_drop_down, color: AppColors.textMuted),
+          suffixIcon: const Icon(
+            Icons.arrow_drop_down,
+            color: AppColors.textMuted,
+          ),
         ),
         child: Text(
           text ?? hint,

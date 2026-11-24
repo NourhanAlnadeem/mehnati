@@ -1,23 +1,47 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 
-/// Life of a request in version 1:
+/// Who receives the request (Figma "إرسال الطلب إلى").
+enum RequestMode {
+  /// "هذا الحرفي فقط": sent to one chosen provider.
+  direct,
+
+  /// "عدة حرفيين": every matching provider in the area can send an offer.
+  broadcast,
+}
+
+/// Full life of a request (Figma customer + provider flows):
 ///
-///   pending ──accept──▶ accepted ──complete──▶ completed
-///      │ └──decline──▶ declined
-///      └──cancel (customer)──▶ cancelled
-enum RequestStatus { pending, accepted, declined, completed, cancelled }
+///   open / pending ──offers──▶ customer chooses ──▶ confirmed
+///   confirmed ──▶ onTheWay ──▶ inProgress ──▶ done (provider finished)
+///   done ──customer confirms──▶ completed ──▶ rating
+///
+///   pending ──provider declines──▶ declined
+///   open / pending ──customer cancels──▶ cancelled
+enum RequestStatus {
+  open, // broadcast, waiting for offers
+  pending, // direct, waiting for the provider's offer
+  confirmed, // customer chose an offer: booking confirmed
+  onTheWay,
+  inProgress,
+  done, // provider says finished, customer must confirm
+  completed,
+  declined,
+  cancelled,
+}
 
 /// When the customer would like the work done (Figma "الموعد المفضّل").
 enum PreferredTime { asap, today, scheduled }
 
 /// A service request: `requests/{id}`.
 ///
-/// Phone numbers are NOT stored here (everyone in the request could read
-/// them). They live in `requests/{id}/contact/...` and the rules let the
-/// other party read them only after the provider accepts.
+/// Private details (phone numbers, exact street and landmark) are NOT
+/// stored here, because many providers can read an open request. They
+/// live in `requests/{id}/contact/{uid}` and the rules show them only to
+/// the chosen provider after the booking is confirmed.
 class ServiceRequest {
   const ServiceRequest({
     required this.id,
+    required this.mode,
     required this.customerId,
     required this.customerName,
     required this.providerId,
@@ -26,36 +50,54 @@ class ServiceRequest {
     required this.description,
     required this.governorateId,
     required this.areaId,
-    this.neighborhood,
-    this.landmark,
     required this.preferredTime,
     this.scheduleNote,
     required this.status,
+    this.price,
     this.createdAt,
   });
 
   final String id;
+  final RequestMode mode;
   final String customerId;
   final String customerName;
+
+  /// Empty for a broadcast request until the customer chooses an offer.
   final String providerId;
   final String providerName;
   final String specializationId;
   final String description;
   final String governorateId;
   final String areaId;
-  final String? neighborhood;
-  final String? landmark;
   final PreferredTime preferredTime;
   final String? scheduleNote;
   final RequestStatus status;
+
+  /// Agreed price in shekels (₪), set when an offer is chosen.
+  final int? price;
   final DateTime? createdAt;
 
-  /// Still needs action (shown in "active" lists).
-  bool get isActive => status == RequestStatus.pending || status == RequestStatus.accepted;
+  /// Still waiting for offers / a choice.
+  bool get isWaitingForOffers =>
+      status == RequestStatus.open || status == RequestStatus.pending;
+
+  /// Booked and not finished yet.
+  bool get isOngoing =>
+      status == RequestStatus.confirmed ||
+      status == RequestStatus.onTheWay ||
+      status == RequestStatus.inProgress ||
+      status == RequestStatus.done;
+
+  /// Shown in "active" lists.
+  bool get isActive => isWaitingForOffers || isOngoing;
+
+  /// Booked: phones and the exact address are shared from here on.
+  bool get isBooked => isOngoing || status == RequestStatus.completed;
 
   factory ServiceRequest.fromFirestore(String id, Map<String, dynamic> d) {
     return ServiceRequest(
       id: id,
+      mode: RequestMode.values.asNameMap()[d['mode']] ?? RequestMode.direct,
       customerId: d['customerId'] as String? ?? '',
       customerName: d['customerName'] as String? ?? '',
       providerId: d['providerId'] as String? ?? '',
@@ -64,17 +106,21 @@ class ServiceRequest {
       description: d['description'] as String? ?? '',
       governorateId: d['governorateId'] as String? ?? '',
       areaId: d['areaId'] as String? ?? '',
-      neighborhood: d['neighborhood'] as String?,
-      landmark: d['landmark'] as String?,
-      preferredTime: PreferredTime.values.asNameMap()[d['preferredTime']] ?? PreferredTime.asap,
+      preferredTime:
+          PreferredTime.values.asNameMap()[d['preferredTime']] ??
+          PreferredTime.asap,
       scheduleNote: d['scheduleNote'] as String?,
-      status: RequestStatus.values.asNameMap()[d['status']] ?? RequestStatus.pending,
+      status:
+          RequestStatus.values.asNameMap()[d['status']] ??
+          RequestStatus.pending,
+      price: (d['price'] as num?)?.toInt(),
       // A just-created request has no server time yet (pending write).
       createdAt: (d['createdAt'] as Timestamp?)?.toDate(),
     );
   }
 
   Map<String, dynamic> toNewDocument() => {
+    'mode': mode.name,
     'customerId': customerId,
     'customerName': customerName,
     'providerId': providerId,
@@ -83,12 +129,62 @@ class ServiceRequest {
     'description': description,
     'governorateId': governorateId,
     'areaId': areaId,
-    if (neighborhood != null && neighborhood!.isNotEmpty) 'neighborhood': neighborhood,
-    if (landmark != null && landmark!.isNotEmpty) 'landmark': landmark,
     'preferredTime': preferredTime.name,
-    if (scheduleNote != null && scheduleNote!.isNotEmpty) 'scheduleNote': scheduleNote,
-    'status': RequestStatus.pending.name,
+    if (scheduleNote != null && scheduleNote!.isNotEmpty)
+      'scheduleNote': scheduleNote,
+    'status':
+        (mode == RequestMode.broadcast
+                ? RequestStatus.open
+                : RequestStatus.pending)
+            .name,
     'createdAt': FieldValue.serverTimestamp(),
     'updatedAt': FieldValue.serverTimestamp(),
+  };
+}
+
+/// A provider's offer on a request: `requests/{id}/offers/{providerUid}`
+/// (Figma "العروض المستلمة": price, arrival time, rating).
+class Offer {
+  const Offer({
+    required this.providerId,
+    required this.providerName,
+    required this.price,
+    required this.arrival,
+    this.note,
+    this.ratingAverage = 0,
+    this.ratingCount = 0,
+    this.createdAt,
+  });
+
+  final String providerId;
+  final String providerName;
+  final int price;
+
+  /// e.g. "اليوم خلال ساعتين" or "غدًا صباحًا".
+  final String arrival;
+  final String? note;
+  final double ratingAverage;
+  final int ratingCount;
+  final DateTime? createdAt;
+
+  factory Offer.fromFirestore(String id, Map<String, dynamic> d) => Offer(
+    providerId: id,
+    providerName: d['providerName'] as String? ?? '',
+    price: (d['price'] as num?)?.toInt() ?? 0,
+    arrival: d['arrival'] as String? ?? '',
+    note: d['note'] as String?,
+    ratingAverage: (d['ratingAverage'] as num?)?.toDouble() ?? 0,
+    ratingCount: (d['ratingCount'] as num?)?.toInt() ?? 0,
+    createdAt: (d['createdAt'] as Timestamp?)?.toDate(),
+  );
+
+  Map<String, dynamic> toDocument() => {
+    'providerName': providerName,
+    'price': price,
+    'arrival': arrival,
+    if ((note ?? '').isNotEmpty) 'note': note,
+    'ratingAverage': ratingAverage,
+    'ratingCount': ratingCount,
+    'createdAt': FieldValue.serverTimestamp(),
   };
 }

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../app/services.dart';
 import '../../../core/constants/app_strings.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
@@ -11,16 +12,19 @@ import '../../providers/data/specializations.dart';
 import '../../providers/domain/provider_profile.dart';
 import '../../providers/presentation/provider_card.dart';
 import '../../providers/presentation/provider_details_screen.dart';
+import '../../requests/presentation/request_form_screen.dart';
 import 'category_tile.dart';
 import 'search_results_screen.dart';
 
 /// Customer home "استكشاف" (Figma Customer 13):
-/// location pill, search, 4 categories + "show all", providers in the area.
-///
-/// Not shown in version 1: the "describe your problem and get offers"
-/// banner (offers are postponed).
+/// location pill, search, "describe your problem and get offers" banner,
+/// 4 categories + "show all", providers in the area.
 class ExploreScreen extends StatefulWidget {
-  const ExploreScreen({super.key, required this.profile, required this.providers});
+  const ExploreScreen({
+    super.key,
+    required this.profile,
+    required this.providers,
+  });
 
   final UserProfile profile;
   final ProviderRepository providers;
@@ -58,23 +62,31 @@ class _ExploreScreenState extends State<ExploreScreen> {
   void _openProvider(ProviderProfile provider) {
     Navigator.of(context).push(
       MaterialPageRoute(
-        builder: (_) => ProviderDetailsScreen(provider: provider, customer: widget.profile),
+        builder: (_) =>
+            ProviderDetailsScreen(provider: provider, customer: widget.profile),
       ),
     );
   }
 
   @override
   Widget build(BuildContext context) {
-    final governorate = GazaLocations.governorateById(widget.profile.governorateId)?.name ?? '';
+    final governorate =
+        GazaLocations.governorateById(widget.profile.governorateId)?.name ?? '';
     final area =
-        GazaLocations.areaById(widget.profile.governorateId, widget.profile.areaId)?.name ?? '';
+        GazaLocations.areaById(
+          widget.profile.governorateId,
+          widget.profile.areaId,
+        )?.name ??
+        '';
 
     return Scaffold(
       appBar: AppBar(
         title: const Text(AppStrings.appName),
         actions: [
           Padding(
-            padding: const EdgeInsetsDirectional.only(end: AppSpacing.screenPadding),
+            padding: const EdgeInsetsDirectional.only(
+              end: AppSpacing.screenPadding,
+            ),
             child: PillTag('$area، $governorate'),
           ),
         ],
@@ -101,6 +113,20 @@ class _ExploreScreenState extends State<ExploreScreen> {
                 ),
               ),
             ),
+            const SizedBox(height: AppSpacing.lg),
+
+            // Figma banner: one request, offers from several providers.
+            _OffersBanner(
+              onTap: () => Navigator.of(context).push(
+                MaterialPageRoute(
+                  builder: (_) => RequestFormScreen(
+                    customer: widget.profile,
+                    requests: AppServices.requests,
+                    notifications: AppServices.notifications,
+                  ),
+                ),
+              ),
+            ),
             const SizedBox(height: AppSpacing.xl),
 
             _SectionHeader(
@@ -108,8 +134,9 @@ class _ExploreScreenState extends State<ExploreScreen> {
               action: AppStrings.showAll,
               onAction: () => Navigator.of(context).push(
                 MaterialPageRoute(
-                  builder: (_) =>
-                      _AllCategoriesScreen(onSelect: (s) => _openSearch(specializationId: s.id)),
+                  builder: (_) => _AllCategoriesScreen(
+                    onSelect: (s) => _openSearch(specializationId: s.id),
+                  ),
                 ),
               ),
             ),
@@ -146,12 +173,19 @@ class _ExploreScreenState extends State<ExploreScreen> {
                 final list = [...snapshot.data!]
                   // Providers covering my area first, then by rating.
                   ..sort((a, b) {
-                    final aCovers = a.coverageAreaIds.contains(widget.profile.areaId) ? 0 : 1;
-                    final bCovers = b.coverageAreaIds.contains(widget.profile.areaId) ? 0 : 1;
+                    final aCovers =
+                        a.coverageAreaIds.contains(widget.profile.areaId)
+                        ? 0
+                        : 1;
+                    final bCovers =
+                        b.coverageAreaIds.contains(widget.profile.areaId)
+                        ? 0
+                        : 1;
                     if (aCovers != bCovers) return aCovers - bCovers;
                     return b.ratingAverage.compareTo(a.ratingAverage);
                   });
-                if (list.isEmpty) return const _Message(AppStrings.noProvidersYet);
+                if (list.isEmpty)
+                  return const _Message(AppStrings.noProvidersYet);
                 return Column(
                   children: [
                     for (final p in list.take(10)) ...[
@@ -168,6 +202,56 @@ class _ExploreScreenState extends State<ExploreScreen> {
             ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+class _OffersBanner extends StatelessWidget {
+  const _OffersBanner({required this.onTap});
+
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(AppSpacing.cardPadding),
+      decoration: BoxDecoration(
+        color: AppColors.primary,
+        borderRadius: BorderRadius.circular(AppRadius.lg),
+      ),
+      child: Row(
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  AppStrings.describeAndGetOffers,
+                  style: AppTextStyles.title.copyWith(
+                    color: AppColors.onPrimary,
+                  ),
+                ),
+                Text(
+                  AppStrings.describeAndGetOffersSub,
+                  style: AppTextStyles.caption.copyWith(
+                    color: AppColors.onPrimary,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(width: AppSpacing.sm),
+          FilledButton(
+            onPressed: onTap,
+            style: FilledButton.styleFrom(
+              backgroundColor: AppColors.surface,
+              foregroundColor: AppColors.primary,
+              shape: const StadiumBorder(),
+            ),
+            child: const Text(AppStrings.requestNow),
+          ),
+        ],
       ),
     );
   }
@@ -207,8 +291,13 @@ class _Message extends StatelessWidget {
       padding: const EdgeInsets.symmetric(vertical: AppSpacing.xl),
       child: Column(
         children: [
-          Text(text, style: AppTextStyles.secondary, textAlign: TextAlign.center),
-          if (onRetry != null) TextButton(onPressed: onRetry, child: const Text(AppStrings.retry)),
+          Text(
+            text,
+            style: AppTextStyles.secondary,
+            textAlign: TextAlign.center,
+          ),
+          if (onRetry != null)
+            TextButton(onPressed: onRetry, child: const Text(AppStrings.retry)),
         ],
       ),
     );

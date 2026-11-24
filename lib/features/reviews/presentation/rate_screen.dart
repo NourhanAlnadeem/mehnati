@@ -51,7 +51,9 @@ class _RateScreenState extends State<RateScreen> {
       );
       if (mounted) Navigator.of(context).pop();
     } catch (_) {
-      setState(() => _error = 'تعذّر إرسال التقييم. تحقّق من الاتصال وحاول مجددًا.');
+      setState(
+        () => _error = 'تعذّر إرسال التقييم. تحقّق من الاتصال وحاول مجددًا.',
+      );
     } finally {
       if (mounted) setState(() => _sending = false);
     }
@@ -68,7 +70,10 @@ class _RateScreenState extends State<RateScreen> {
               child: ListView(
                 padding: const EdgeInsets.all(AppSpacing.screenPadding),
                 children: [
-                  Text(widget.request.providerName, style: AppTextStyles.headline),
+                  Text(
+                    widget.request.providerName,
+                    style: AppTextStyles.headline,
+                  ),
                   Text('كيف كانت تجربتك؟', style: AppTextStyles.secondary),
                   const SizedBox(height: AppSpacing.xl),
                   Directionality(
@@ -82,7 +87,9 @@ class _RateScreenState extends State<RateScreen> {
                             iconSize: 44,
                             onPressed: () => setState(() => _stars = i),
                             icon: Icon(
-                              i <= _stars ? Icons.star_rounded : Icons.star_outline_rounded,
+                              i <= _stars
+                                  ? Icons.star_rounded
+                                  : Icons.star_outline_rounded,
                               color: AppColors.accent,
                             ),
                           ),
@@ -98,7 +105,12 @@ class _RateScreenState extends State<RateScreen> {
                   ),
                   if (_error != null) ...[
                     const SizedBox(height: AppSpacing.sm),
-                    Text(_error!, style: AppTextStyles.caption.copyWith(color: AppColors.error)),
+                    Text(
+                      _error!,
+                      style: AppTextStyles.caption.copyWith(
+                        color: AppColors.error,
+                      ),
+                    ),
                   ],
                 ],
               ),

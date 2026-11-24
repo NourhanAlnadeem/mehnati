@@ -63,7 +63,8 @@ class UserProfile {
     'role': role.name, // "customer" or "provider"
     'governorateId': governorateId,
     'areaId': areaId,
-    if (neighborhood != null && neighborhood!.isNotEmpty) 'neighborhood': neighborhood,
+    if (neighborhood != null && neighborhood!.isNotEmpty)
+      'neighborhood': neighborhood,
     if (landmark != null && landmark!.isNotEmpty) 'landmark': landmark,
     'termsVersion': termsVersion,
     'termsAcceptedAt': FieldValue.serverTimestamp(),
