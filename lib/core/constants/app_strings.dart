@@ -126,7 +126,6 @@ abstract final class AppStrings {
   static const String latestReviews = 'آخر التقييمات';
   static const String noReviewsYet = 'لا توجد تقييمات بعد';
   static const String requestService = 'اطلب الخدمة';
-  static const String requestsComingSoon = 'إرسال الطلبات قريبًا';
 
   // Provider home
   static const String myWorkProfile = 'ملفي المهني';
@@ -142,4 +141,67 @@ abstract final class AppStrings {
   static const String deleteAccountTitle = 'حذف الحساب نهائيًا؟';
   static const String deleteAccountBody = 'سيتم حذف ملفك وبياناتك ولا يمكن التراجع عن ذلك.';
   static const String cancel = 'إلغاء';
+
+  // Request form (Figma Customer "طلب خدمة")
+  static const String requestFormTitle = 'طلب خدمة';
+  static const String serviceTypeLabel = 'نوع الخدمة';
+  static const String providerLabel = 'الحرفي';
+  static const String problemLabel = 'وصف المشكلة';
+  static const String problemHint = 'اشرح ما تحتاجه بالتفصيل...';
+  static const String problemTooShort = 'اكتب وصفًا أوضح (5 أحرف على الأقل)';
+  static const String requestLocationLabel = 'الموقع';
+  static const String preferredTimeLabel = 'الموعد المفضّل';
+  static const String timeAsap = 'في أقرب وقت';
+  static const String timeToday = 'اليوم';
+  static const String timeScheduled = 'اختيار موعد';
+  static const String scheduleHint = 'مثال: السبت بعد العصر';
+  static const String sendRequest = 'إرسال الطلب';
+  static const String offlineSaveNote = 'يُحفظ على جهازك ويُرسل تلقائيًا عند عودة الاتصال';
+
+  // Request sent (Figma Customer "تم إرسال الطلب")
+  static const String requestSentTitle = 'تم إرسال طلبك';
+  static const String requestSentBody = 'أرسلناه إلى';
+  static const String requestSentBody2 = 'سنخبرك فور رده.';
+  static const String whatNext = 'ماذا يحدث الآن؟';
+  static const String next1Title = 'يراجع الحرفي طلبك';
+  static const String next1Body = 'يقبله أو يعتذر';
+  static const String next2Title = 'يتواصل معك بعد القبول';
+  static const String next2Body = 'يظهر رقم كل منكما للآخر بعد القبول فقط';
+  static const String next3Title = 'ينجز العمل';
+  static const String next3Body = 'الدفع نقدًا للحرفي بعد إنجاز العمل';
+  static const String trackRequest = 'متابعة الطلب';
+  static const String backHome = 'العودة إلى الرئيسية';
+
+  // Requests lists (Figma "طلباتي" / provider "الطلبات")
+  static const String tabActive = 'النشطة';
+  static const String tabHistory = 'السجل';
+  static const String tabNewRequests = 'طلبات جديدة';
+  static const String tabOngoing = 'الأعمال الجارية';
+  static const String providerRequestsTitle = 'الطلبات';
+  static const String noRequests = 'لا توجد طلبات هنا بعد';
+  static const String statusPending = 'بانتظار الرد';
+  static const String statusAccepted = 'تم القبول';
+  static const String statusDeclined = 'اعتذر الحرفي';
+  static const String statusCompleted = 'تم الإنجاز';
+  static const String statusCancelled = 'أُلغي';
+  static const String waitingSync = 'بانتظار الاتصال للإرسال';
+
+  // Request details
+  static const String requestDetailsTitle = 'تفاصيل الطلب';
+  static const String customerLabel = 'العميل';
+  static const String contactPhone = 'رقم التواصل';
+  static const String phoneAfterAccept = 'يظهر الرقم بعد قبول الطلب';
+  static const String accept = 'قبول الطلب';
+  static const String decline = 'اعتذار';
+  static const String markCompleted = 'تم إنجاز العمل';
+  static const String cancelRequest = 'إلغاء الطلب';
+  static const String copied = 'تم نسخ الرقم';
+
+  // Notifications (texts the other party receives)
+  static const String notifNewRequest = 'طلب جديد';
+  static const String notifAccepted = 'قبل الحرفي طلبك';
+  static const String notifDeclined = 'اعتذر الحرفي عن طلبك';
+  static const String notifCompleted = 'أنهى الحرفي العمل';
+  static const String notifCancelled = 'ألغى العميل الطلب';
+  static const String noNotifications = 'لا توجد إشعارات بعد';
 }

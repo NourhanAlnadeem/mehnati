@@ -1,21 +1,26 @@
 import 'package:flutter/material.dart';
 
+import '../../../app/services.dart';
 import '../../../core/constants/app_strings.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
-import '../../../core/theme/app_text_styles.dart';
 import '../../account/presentation/account_screen.dart';
 import '../../auth/data/auth_service.dart';
 import '../../explore/presentation/explore_screen.dart';
+import '../../notifications/presentation/notifications_screen.dart';
 import '../../profile/data/profile_repository.dart';
 import '../../profile/domain/user_profile.dart';
 import '../../providers/data/provider_repository.dart';
 import '../../providers/domain/provider_profile.dart';
 import '../../providers/presentation/provider_card.dart';
+import '../../requests/domain/service_request.dart';
+import '../../requests/presentation/requests_list_screen.dart';
 
-/// The main screen after setup, with the bottom bar (Figma DS 07):
-/// Explore / My requests / Notifications / Account.
-/// («الرسائل» is left out in version 1 because chat is postponed.)
+/// The main screen after setup, with the bottom bar (Figma DS 07).
+///
+/// Customer: Explore · My requests · Notifications · Account
+/// Provider: Requests · My work profile · Notifications · Account
+/// («الرسائل» and «الجدول» are postponed in version 1.)
 class HomeShell extends StatefulWidget {
   const HomeShell({
     super.key,
@@ -40,17 +45,34 @@ class HomeShell extends StatefulWidget {
 
 class _HomeShellState extends State<HomeShell> {
   int _tab = 0;
+  late final _unread = AppServices.notifications.watchUnreadCount(widget.profile.uid);
+  late final _myRequests = AppServices.requests.watchMine(
+    widget.profile.uid,
+    asProvider: widget.profile.role == UserRole.provider,
+  );
 
   @override
   Widget build(BuildContext context) {
     final isProvider = widget.profile.role == UserRole.provider;
 
+    final requestsTab = RequestsListScreen(
+      viewer: widget.profile,
+      asProvider: isProvider,
+      requests: AppServices.requests,
+      notifications: AppServices.notifications,
+    );
+
     final pages = [
-      isProvider
-          ? _ProviderHome(provider: widget.provider!)
-          : ExploreScreen(profile: widget.profile, providers: widget.providers),
-      const _ComingSoon(title: AppStrings.tabRequests),
-      const _ComingSoon(title: AppStrings.tabNotifications),
+      if (isProvider)
+        requestsTab
+      else
+        ExploreScreen(profile: widget.profile, providers: widget.providers),
+      if (isProvider) _WorkProfileTab(provider: widget.provider!) else requestsTab,
+      NotificationsScreen(
+        viewer: widget.profile,
+        notifications: AppServices.notifications,
+        requests: AppServices.requests,
+      ),
       AccountScreen(
         profile: widget.profile,
         profiles: widget.profiles,
@@ -62,40 +84,70 @@ class _HomeShellState extends State<HomeShell> {
       // IndexedStack keeps every tab alive, so switching tabs does not
       // reload data (important with a slow connection).
       body: IndexedStack(index: _tab, children: pages),
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: _tab,
-        onDestinationSelected: (i) => setState(() => _tab = i),
-        backgroundColor: AppColors.surface,
-        indicatorColor: AppColors.surfaceMuted,
-        destinations: [
-          NavigationDestination(
-            icon: Icon(isProvider ? Icons.work_outline : Icons.explore_outlined),
-            selectedIcon: Icon(isProvider ? Icons.work : Icons.explore, color: AppColors.primary),
-            label: isProvider ? AppStrings.myWorkProfile : AppStrings.tabExplore,
-          ),
-          const NavigationDestination(
-            icon: Icon(Icons.list_alt_outlined),
-            selectedIcon: Icon(Icons.list_alt, color: AppColors.primary),
-            label: AppStrings.tabRequests,
-          ),
-          const NavigationDestination(
-            icon: Icon(Icons.notifications_none),
-            selectedIcon: Icon(Icons.notifications, color: AppColors.primary),
-            label: AppStrings.tabNotifications,
-          ),
-          const NavigationDestination(
-            icon: Icon(Icons.person_outline),
-            selectedIcon: Icon(Icons.person, color: AppColors.primary),
-            label: AppStrings.tabAccount,
-          ),
-        ],
+      bottomNavigationBar: StreamBuilder<int>(
+        stream: _unread,
+        builder: (context, unreadSnap) => StreamBuilder<List<ServiceRequest>>(
+          stream: _myRequests,
+          builder: (context, reqSnap) {
+            final unread = unreadSnap.data ?? 0;
+            final newRequests = (reqSnap.data ?? const [])
+                .where((r) => r.status == RequestStatus.pending)
+                .length;
+            return NavigationBar(
+              selectedIndex: _tab,
+              onDestinationSelected: (i) => setState(() => _tab = i),
+              backgroundColor: AppColors.surface,
+              indicatorColor: AppColors.surfaceMuted,
+              destinations: [
+                if (isProvider)
+                  _destination(
+                    Icons.inbox_outlined,
+                    Icons.inbox,
+                    AppStrings.providerRequestsTitle,
+                    badge: newRequests,
+                  )
+                else
+                  _destination(Icons.explore_outlined, Icons.explore, AppStrings.tabExplore),
+                if (isProvider)
+                  _destination(Icons.work_outline, Icons.work, AppStrings.myWorkProfile)
+                else
+                  _destination(Icons.list_alt_outlined, Icons.list_alt, AppStrings.tabRequests),
+                _destination(
+                  Icons.notifications_none,
+                  Icons.notifications,
+                  AppStrings.tabNotifications,
+                  badge: unread,
+                ),
+                _destination(Icons.person_outline, Icons.person, AppStrings.tabAccount),
+              ],
+            );
+          },
+        ),
       ),
+    );
+  }
+
+  /// A tab icon with an optional red count badge (Figma DS 07).
+  NavigationDestination _destination(
+    IconData icon,
+    IconData selected,
+    String label, {
+    int badge = 0,
+  }) {
+    Widget wrap(Widget child) => badge == 0
+        ? child
+        : Badge(label: Text('$badge'), backgroundColor: AppColors.error, child: child);
+    return NavigationDestination(
+      icon: wrap(Icon(icon)),
+      selectedIcon: wrap(Icon(selected, color: AppColors.primary)),
+      label: label,
     );
   }
 }
 
-class _ProviderHome extends StatelessWidget {
-  const _ProviderHome({required this.provider});
+/// Provider's own public card, as customers see it.
+class _WorkProfileTab extends StatelessWidget {
+  const _WorkProfileTab({required this.provider});
 
   final ProviderProfile provider;
 
@@ -105,30 +157,8 @@ class _ProviderHome extends StatelessWidget {
       appBar: AppBar(title: const Text(AppStrings.myWorkProfile)),
       body: ListView(
         padding: const EdgeInsets.all(AppSpacing.screenPadding),
-        children: [
-          ProviderCard(provider: provider),
-          const SizedBox(height: AppSpacing.xl),
-          Text(
-            AppStrings.requestsWillAppear,
-            style: AppTextStyles.secondary,
-            textAlign: TextAlign.center,
-          ),
-        ],
+        children: [ProviderCard(provider: provider)],
       ),
-    );
-  }
-}
-
-class _ComingSoon extends StatelessWidget {
-  const _ComingSoon({required this.title});
-
-  final String title;
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: Text(title)),
-      body: Center(child: Text(AppStrings.comingSoon, style: AppTextStyles.secondary)),
     );
   }
 }

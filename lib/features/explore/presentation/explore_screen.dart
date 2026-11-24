@@ -56,8 +56,11 @@ class _ExploreScreenState extends State<ExploreScreen> {
   }
 
   void _openProvider(ProviderProfile provider) {
-    Navigator.of(context)
-        .push(MaterialPageRoute(builder: (_) => ProviderDetailsScreen(provider: provider)));
+    Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (_) => ProviderDetailsScreen(provider: provider, customer: widget.profile),
+      ),
+    );
   }
 
   @override

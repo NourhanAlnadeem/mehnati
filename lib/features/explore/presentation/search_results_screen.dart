@@ -160,9 +160,12 @@ class _SearchResultsScreenState extends State<SearchResultsScreen> {
                   ProviderCard(
                     provider: p,
                     customerAreaId: widget.profile.areaId,
-                    onTap: () => Navigator.of(
-                      context,
-                    ).push(MaterialPageRoute(builder: (_) => ProviderDetailsScreen(provider: p))),
+                    onTap: () => Navigator.of(context).push(
+                      MaterialPageRoute(
+                        builder: (_) =>
+                            ProviderDetailsScreen(provider: p, customer: widget.profile),
+                      ),
+                    ),
                   ),
                   const SizedBox(height: AppSpacing.betweenCards),
                 ],

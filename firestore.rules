@@ -86,5 +86,92 @@ service cloud.firestore {
 
       allow delete: if isOwner(uid);
     }
+
+    // ---------------------------------------------------------------
+    // requests/{id}: a customer asks one provider for a service.
+    // ---------------------------------------------------------------
+    function isParty(data) {
+      return signedIn() && (request.auth.uid == data.customerId || request.auth.uid == data.providerId);
+    }
+
+    // Only these two fields may change after creation.
+    function onlyStatusChanges() {
+      return request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'updatedAt']);
+    }
+
+    function statusMove(from, to) {
+      return resource.data.status == from && request.resource.data.status == to;
+    }
+
+    match /requests/{requestId} {
+      allow read: if isParty(resource.data);
+
+      allow create: if signedIn()
+        && request.resource.data.customerId == request.auth.uid
+        && request.resource.data.status == 'pending'
+        && request.resource.data.providerId != request.auth.uid
+        && exists(/databases/$(database)/documents/providers/$(request.resource.data.providerId))
+        && request.resource.data.description is string
+        && request.resource.data.description.size() >= 5
+        && request.resource.data.description.size() <= 1000
+        && request.resource.data.preferredTime in ['asap', 'today', 'scheduled'];
+
+      // Provider: accept / decline a pending request, complete an accepted one.
+      // Customer: cancel while still pending.
+      allow update: if onlyStatusChanges() && (
+        (request.auth.uid == resource.data.providerId
+          && (statusMove('pending', 'accepted')
+              || statusMove('pending', 'declined')
+              || statusMove('accepted', 'completed')))
+        || (request.auth.uid == resource.data.customerId
+          && statusMove('pending', 'cancelled'))
+      );
+
+      allow delete: if false;
+
+      // Phone numbers: each party writes its own; the other party can read
+      // it only after the provider has accepted.
+      match /contact/{who} {
+        function parent() {
+          return get(/databases/$(database)/documents/requests/$(requestId)).data;
+        }
+        // getAfter() sees the request even when it is created in the same
+        // batch as this contact document (get() would not find it yet).
+        function parentAfter() {
+          return getAfter(/databases/$(database)/documents/requests/$(requestId)).data;
+        }
+        function writer() {
+          return (who == 'customer' && request.auth.uid == parent().customerId)
+              || (who == 'provider' && request.auth.uid == parent().providerId);
+        }
+        function writerAfter() {
+          return (who == 'customer' && request.auth.uid == parentAfter().customerId)
+              || (who == 'provider' && request.auth.uid == parentAfter().providerId);
+        }
+        allow create, update: if signedIn()
+          && writerAfter()
+          && request.resource.data.keys().hasOnly(['phone'])
+          && request.resource.data.phone == request.auth.token.phone_number;
+        allow read: if signedIn() && (writer()
+          || (isParty(parent()) && parent().status in ['accepted', 'completed']));
+      }
+    }
+
+    // ---------------------------------------------------------------
+    // notifications/{uid}/items/{id}: in-app notifications.
+    // ---------------------------------------------------------------
+    match /notifications/{uid}/items/{itemId} {
+      allow read, delete: if isOwner(uid);
+      // The receiver may only mark it as read.
+      allow update: if isOwner(uid)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['read']);
+      // Anyone signed in may notify another user, but only in their own name.
+      allow create: if signedIn()
+        && request.resource.data.fromUid == request.auth.uid
+        && request.resource.data.keys().hasOnly(['fromUid', 'title', 'body', 'requestId', 'read', 'createdAt'])
+        && request.resource.data.title is string && request.resource.data.title.size() <= 100
+        && request.resource.data.body is string && request.resource.data.body.size() <= 300
+        && request.resource.data.read == false;
+    }
   }
 }

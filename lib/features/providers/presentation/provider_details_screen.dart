@@ -1,10 +1,13 @@
 import 'package:flutter/material.dart';
 
+import '../../../app/services.dart';
 import '../../../core/constants/app_strings.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/app_text_styles.dart';
 import '../../../core/widgets/app_button.dart';
 import '../../location/data/gaza_locations.dart';
+import '../../profile/domain/user_profile.dart';
+import '../../requests/presentation/request_form_screen.dart';
 import '../data/specializations.dart';
 import '../domain/provider_profile.dart';
 import 'provider_card.dart';
@@ -16,12 +19,13 @@ import 'provider_card.dart';
 /// Postponed: works gallery (needs photo storage), favorite, chat,
 /// "verified" tag (no verification process yet).
 class ProviderDetailsScreen extends StatelessWidget {
-  const ProviderDetailsScreen({super.key, required this.provider, this.onRequest});
+  const ProviderDetailsScreen({super.key, required this.provider, this.customer});
 
   final ProviderProfile provider;
 
-  /// Opens the request form (Day 5). When null the button says "soon".
-  final VoidCallback? onRequest;
+  /// The customer looking at this profile. Needed to send a request;
+  /// when null (e.g. the provider looking at their own card) no button.
+  final UserProfile? customer;
 
   /// Names of all covered areas, e.g. "الرمال، تل الهوى".
   String _coveredAreas() {
@@ -77,19 +81,26 @@ class ProviderDetailsScreen extends StatelessWidget {
           Text(AppStrings.noReviewsYet, style: AppTextStyles.secondary),
         ],
       ),
-      bottomNavigationBar: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.all(AppSpacing.screenPadding),
-          child: AppButton(
-            label: AppStrings.requestService,
-            onPressed:
-                onRequest ??
-                () =>
-                    ScaffoldMessenger.of(context)
-                        .showSnackBar(const SnackBar(content: Text(AppStrings.requestsComingSoon))),
-          ),
-        ),
-      ),
+      bottomNavigationBar: customer == null || customer!.uid == provider.uid
+          ? null
+          : SafeArea(
+              child: Padding(
+                padding: const EdgeInsets.all(AppSpacing.screenPadding),
+                child: AppButton(
+                  label: AppStrings.requestService,
+                  onPressed: () => Navigator.of(context).push(
+                    MaterialPageRoute(
+                      builder: (_) => RequestFormScreen(
+                        customer: customer!,
+                        provider: provider,
+                        requests: AppServices.requests,
+                        notifications: AppServices.notifications,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
     );
   }
 }
