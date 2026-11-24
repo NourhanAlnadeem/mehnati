@@ -21,12 +21,13 @@ service cloud.firestore {
                                   'neighborhood', 'landmark', 'termsVersion',
                                   'termsAcceptedAt', 'createdAt', 'updatedAt'])
         && data.keys().hasAll(['phone', 'name', 'role', 'governorateId', 'areaId',
-                               'neighborhood', 'termsVersion'])
+                               'termsVersion'])
         && data.name is string && data.name.size() >= 2 && data.name.size() <= 60
         && data.role in ['customer', 'provider']
         && data.governorateId is string && data.governorateId.size() <= 40
         && data.areaId is string && data.areaId.size() <= 40
-        && data.neighborhood is string && data.neighborhood.size() >= 1 && data.neighborhood.size() <= 100
+        // Neighborhood and landmark are optional (asked at the first request).
+        && (!('neighborhood' in data) || (data.neighborhood is string && data.neighborhood.size() <= 100))
         && (!('landmark' in data) || (data.landmark is string && data.landmark.size() <= 100));
     }
 

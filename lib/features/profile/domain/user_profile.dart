@@ -17,7 +17,7 @@ class UserProfile {
     required this.role,
     required this.governorateId,
     required this.areaId,
-    required this.neighborhood,
+    this.neighborhood,
     this.landmark,
     required this.termsVersion,
   });
@@ -29,8 +29,9 @@ class UserProfile {
   final String governorateId;
   final String areaId;
 
-  /// Typed by the user, e.g. "شارع عمر المختار".
-  final String neighborhood;
+  /// Typed by the user, e.g. "شارع عمر المختار". Asked when the customer
+  /// sends a first request, not at sign-up, so it can be null.
+  final String? neighborhood;
 
   /// Optional help to find the place, e.g. "قرب مسجد الشفاء".
   final String? landmark;
@@ -47,7 +48,7 @@ class UserProfile {
       role: data['role'] == 'provider' ? UserRole.provider : UserRole.customer,
       governorateId: data['governorateId'] as String? ?? '',
       areaId: data['areaId'] as String? ?? '',
-      neighborhood: data['neighborhood'] as String? ?? '',
+      neighborhood: data['neighborhood'] as String?,
       landmark: data['landmark'] as String?,
       termsVersion: data['termsVersion'] as String? ?? '',
     );
@@ -62,7 +63,7 @@ class UserProfile {
         'role': role.name, // "customer" or "provider"
         'governorateId': governorateId,
         'areaId': areaId,
-        'neighborhood': neighborhood,
+        if (neighborhood != null && neighborhood!.isNotEmpty) 'neighborhood': neighborhood,
         if (landmark != null && landmark!.isNotEmpty) 'landmark': landmark,
         'termsVersion': termsVersion,
         'termsAcceptedAt': FieldValue.serverTimestamp(),

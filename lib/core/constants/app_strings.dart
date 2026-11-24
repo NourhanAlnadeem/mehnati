@@ -33,21 +33,13 @@ abstract final class AppStrings {
   static const String roleProviderDesc = 'استقبل طلبات العمل في منطقتك';
   static const String continueLabel = 'متابعة';
 
-  // Onboarding: name and location (Figma Location 73–75)
-  static const String nameTitle = 'اسمك';
+  // Onboarding: name and location (Figma Location 73–74)
   static const String nameLabel = 'الاسم الكامل';
   static const String nameHint = 'مثال: محمد الأسطل';
   static const String nameInvalid = 'اكتب اسمك (حرفان على الأقل)';
   static const String governorateTitle = 'المحافظة';
   static const String governorateSubtitle = 'اختر المحافظة التي تسكن فيها';
   static const String areaTitle = 'المنطقة';
-  static const String neighborhoodTitle = 'الحي والمَعلم';
-  static const String neighborhoodSubtitle = 'يساعد الحرفي على الوصول إليك بسهولة';
-  static const String neighborhoodLabel = 'الحي أو الشارع';
-  static const String neighborhoodHint = 'مثال: شارع عمر المختار';
-  static const String neighborhoodRequired = 'اكتب اسم الحي أو الشارع';
-  static const String landmarkLabel = 'معلم قريب (اختياري)';
-  static const String landmarkHint = 'مثال: قرب مسجد الشفاء';
   static const String finishSetup = 'إنهاء الإعداد';
 
   // Temporary home

@@ -94,7 +94,7 @@ class _TemporaryHome extends StatelessWidget {
             Text('${AppStrings.welcome}، ${profile.name}', style: AppTextStyles.headline),
             const SizedBox(height: AppSpacing.sm),
             Text(roleText, style: AppTextStyles.secondary),
-            Text('$governorate · $area · ${profile.neighborhood}', style: AppTextStyles.body),
+            Text('$governorate · $area', style: AppTextStyles.body),
             Text(
               PhoneNumber.format(profile.phone),
               style: AppTextStyles.secondary,
