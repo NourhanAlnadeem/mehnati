@@ -30,21 +30,22 @@ class ThemePreviewScreen extends StatelessWidget {
       body: ListView(
         padding: const EdgeInsets.all(AppSpacing.screenPadding),
         children: [
-          Text('اطلب حرفيك بسهولة', style: AppTextStyles.headline),
+          Text('اطلب حرفيك بسهولة', style: AppTextStyles.display),
           const SizedBox(height: AppSpacing.sm),
-          Text(AppStrings.appTagline, style: AppTextStyles.bodyMuted),
+          Text(AppStrings.appTagline, style: AppTextStyles.secondary),
           const SizedBox(height: AppSpacing.xl),
 
-          Text('الخطوط', style: AppTextStyles.subtitle),
+          Text('الخطوط', style: AppTextStyles.title),
           const SizedBox(height: AppSpacing.sm),
-          Text('عنوان رئيسي 24', style: AppTextStyles.headline),
-          Text('عنوان 20', style: AppTextStyles.title),
-          Text('عنوان فرعي 16', style: AppTextStyles.subtitle),
-          Text('نص عادي 14', style: AppTextStyles.body),
-          Text('نص صغير 12', style: AppTextStyles.caption),
+          Text('display 24/35', style: AppTextStyles.display),
+          Text('headline 20/29', style: AppTextStyles.headline),
+          Text('title 17/25', style: AppTextStyles.title),
+          Text('body 15/22 نص أساسي', style: AppTextStyles.body),
+          Text('secondary 14/20 نص ثانوي', style: AppTextStyles.secondary),
+          Text('caption 13/19 ملاحظة صغيرة', style: AppTextStyles.caption),
           const SizedBox(height: AppSpacing.xl),
 
-          Text('الألوان', style: AppTextStyles.subtitle),
+          Text('الألوان', style: AppTextStyles.title),
           const SizedBox(height: AppSpacing.sm),
           Wrap(
             spacing: AppSpacing.sm,

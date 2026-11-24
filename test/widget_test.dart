@@ -17,6 +17,14 @@ void main() {
     );
 
     expect(find.text('اطلب حرفيك بسهولة'), findsOneWidget);
+
+    // The button is at the bottom of a scrolling list, so scroll to it first.
+    // The text field also contains a Scrollable, so we name the list's one.
+    await tester.scrollUntilVisible(
+      find.text('زر رئيسي'),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
     expect(find.text('زر رئيسي'), findsOneWidget);
   });
 }

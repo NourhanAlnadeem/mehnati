@@ -34,12 +34,15 @@ abstract final class AppTheme {
       scaffoldBackgroundColor: AppColors.background,
       dividerColor: AppColors.divider,
       textTheme: TextTheme(
+        headlineMedium: AppTextStyles.display,
         headlineSmall: AppTextStyles.headline,
         titleLarge: AppTextStyles.title,
-        titleMedium: AppTextStyles.subtitle,
+        titleMedium: AppTextStyles.title,
+        bodyLarge: AppTextStyles.body,
         bodyMedium: AppTextStyles.body,
-        bodySmall: AppTextStyles.caption,
+        bodySmall: AppTextStyles.secondary,
         labelLarge: AppTextStyles.button,
+        labelSmall: AppTextStyles.caption,
       ),
       appBarTheme: AppBarTheme(
         backgroundColor: AppColors.background,
@@ -63,7 +66,7 @@ abstract final class AppTheme {
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
         fillColor: AppColors.surface,
-        hintStyle: AppTextStyles.bodyMuted,
+        hintStyle: AppTextStyles.body.copyWith(color: AppColors.textMuted),
         contentPadding: const EdgeInsets.symmetric(
           horizontal: AppSpacing.lg,
           vertical: AppSpacing.md,
