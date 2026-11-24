@@ -107,6 +107,12 @@ class AuthService {
 
   /// Translates Firebase error codes into short Arabic messages.
   AuthFailure _toFailure(FirebaseAuthException e) {
+    // Firebase uses "operation-not-allowed" for two different problems:
+    // the Phone provider is off, OR SMS to this country is not allowed
+    // in "SMS region policy". The message text tells them apart.
+    if ((e.message ?? '').contains('region')) {
+      return const AuthFailure('إرسال الرسائل إلى هذا البلد غير مفعّل بعد في إعدادات التطبيق.');
+    }
     final message = switch (e.code) {
       'invalid-phone-number' => 'رقم الهاتف غير صحيح.',
       'invalid-verification-code' => 'الرمز غير صحيح، تحقّق منه وحاول مرة أخرى.',
