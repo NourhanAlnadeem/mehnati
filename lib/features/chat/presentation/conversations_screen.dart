@@ -5,6 +5,7 @@ import '../../../core/constants/app_strings.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/app_text_styles.dart';
+import '../../../core/widgets/photo_widgets.dart';
 import '../../profile/domain/user_profile.dart';
 import '../../requests/domain/service_request.dart';
 import 'chat_screen.dart';
@@ -100,14 +101,7 @@ class _ChatRow extends StatelessWidget {
           ),
           child: Row(
             children: [
-              CircleAvatar(
-                radius: 24,
-                backgroundColor: AppColors.surfaceMuted,
-                child: Text(
-                  name.isEmpty ? '؟' : name.characters.first,
-                  style: AppTextStyles.title.copyWith(color: AppColors.primary),
-                ),
-              ),
+              AppAvatar(uid: myUid == r.customerId ? r.providerId : r.customerId, name: name),
               const SizedBox(width: AppSpacing.md),
               Expanded(
                 child: Column(

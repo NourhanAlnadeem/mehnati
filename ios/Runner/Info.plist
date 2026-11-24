@@ -2,6 +2,10 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
+	<key>NSCameraUsageDescription</key>
+	<string>لالتقاط صور المشكلة وأعمالك وصورة الهوية.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>لاختيار صور المشكلة وأعمالك وصورة الهوية.</string>
 	<key>CADisableMinimumFrameDurationOnPhone</key>
 	<true/>
 	<key>CFBundleDevelopmentRegion</key>

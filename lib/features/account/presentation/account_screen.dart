@@ -17,6 +17,7 @@ import '../../profile/domain/user_profile.dart';
 import '../../providers/domain/provider_profile.dart';
 import '../../providers/presentation/provider_card.dart';
 import '../../providers/presentation/provider_details_screen.dart';
+import '../../payment/presentation/payment_screens.dart';
 import '../../reports/presentation/report_screens.dart';
 import 'addresses_screen.dart';
 import 'edit_profile_screen.dart';
@@ -122,7 +123,7 @@ class _AccountScreenState extends State<AccountScreen> {
           _Card(
             child: Row(
               children: [
-                ProviderAvatar(name: profile.name, radius: 28),
+                ProviderAvatar(uid: profile.uid, name: profile.name, radius: 28),
                 const SizedBox(width: AppSpacing.md),
                 Expanded(
                   child: Column(
@@ -162,6 +163,8 @@ class _AccountScreenState extends State<AccountScreen> {
                 ),
                 const Divider(height: 1),
                 _Row(AppStrings.favorites, () => _push(FavoritesScreen(profile: widget.profile))),
+                const Divider(height: 1),
+                _Row(AppStrings.paymentMethods, () => _push(const PaymentMethodsScreen())),
                 const Divider(height: 1),
                 _Row(AppStrings.myReports, () => _push(MyReportsScreen(viewer: widget.profile))),
                 if (widget.provider != null) ...[

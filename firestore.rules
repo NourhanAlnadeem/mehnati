@@ -27,6 +27,27 @@ service cloud.firestore {
         .get('verificationStatus', '') == 'approved';
     }
 
+    // A compressed photo stored in Firestore (no Firebase Storage on the
+    // free plan). The app keeps photos small; the rules refuse big ones.
+    function validPhoto(data) {
+      return data.keys().hasOnly(['data', 'createdAt'])
+        && data.data is bytes && data.data.size() <= 300000;
+    }
+
+    // Profile photo, public to signed-in users.
+    match /avatars/{uid} {
+      allow read: if signedIn();
+      allow write: if isOwner(uid) && validPhoto(request.resource.data);
+      allow delete: if isOwner(uid);
+    }
+
+    // ID photo for the provider review: only the owner and admins see it.
+    match /idDocs/{uid} {
+      allow read: if isOwner(uid) || isAdmin();
+      allow write: if isOwner(uid) && validPhoto(request.resource.data);
+      allow delete: if isOwner(uid);
+    }
+
     match /admins/{uid} {
       // Each user may only check whether they themselves are an admin.
       allow read: if isOwner(uid);
@@ -145,6 +166,13 @@ service cloud.firestore {
                   + getAfter(/databases/$(database)/documents/reviews/$(request.resource.data.lastReviewId)).data.stars)) < 0.01);
 
       allow delete: if isOwner(uid);
+
+      // «أعمالي»: photos of past work, public like the profile.
+      match /portfolio/{photoId} {
+        allow read: if signedIn();
+        allow create: if isOwner(uid) && validPhoto(request.resource.data);
+        allow delete: if isOwner(uid);
+      }
     }
 
     // ---------------------------------------------------------------
@@ -269,16 +297,29 @@ service cloud.firestore {
         allow delete: if request.auth.uid == providerId && canOfferOn(parent());
       }
 
+      // Photos of the problem, added by the customer with the request.
+      // Readable by whoever can read the request.
+      match /photos/{photoId} {
+        allow read: if isParty(parent()) || (signedIn() && parent().status == 'open');
+        allow create: if signedIn() && request.auth.uid == parentAfter().customerId
+          && validPhoto(request.resource.data);
+        allow delete: if false;
+      }
+
       // Chat between the customer and the chosen provider, after booking.
       // Messages cannot be edited or deleted (a fair record for disputes).
       match /messages/{messageId} {
         allow read: if isParty(parent());
         allow create: if isParty(parent()) && booked(parent().status)
-          && request.resource.data.keys().hasOnly(['senderId', 'text', 'createdAt'])
+          && request.resource.data.keys().hasOnly(['senderId', 'text', 'image', 'createdAt'])
           && request.resource.data.senderId == request.auth.uid
           && request.resource.data.text is string
-          && request.resource.data.text.size() >= 1
-          && request.resource.data.text.size() <= 1000;
+          && request.resource.data.text.size() <= 1000
+          // Text, a photo, or both.
+          && (request.resource.data.text.size() >= 1 || 'image' in request.resource.data)
+          && (!('image' in request.resource.data)
+              || (request.resource.data.image is bytes
+                  && request.resource.data.image.size() <= 300000));
       }
 
       // Private details of each party (document id = their uid).

@@ -5,6 +5,7 @@ import '../../../core/constants/app_strings.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/app_text_styles.dart';
+import '../../../core/widgets/photo_widgets.dart';
 import '../../requests/domain/service_request.dart';
 import '../data/chat_repository.dart';
 
@@ -36,6 +37,14 @@ class _ChatScreenState extends State<ChatScreen> {
     AppServices.chatSeen.markSeen(widget.request.id);
     _text.dispose();
     super.dispose();
+  }
+
+  /// Figma «+»: send a photo (e.g. of the problem or the finished work).
+  Future<void> _sendPhoto() async {
+    final bytes = await pickPhoto(context);
+    if (bytes == null) return;
+    AppServices.chat.send(widget.request.id, widget.myUid, _text.text.trim(), image: bytes);
+    _text.clear();
   }
 
   void _send() {
@@ -104,6 +113,12 @@ class _ChatScreenState extends State<ChatScreen> {
               padding: const EdgeInsets.all(AppSpacing.md),
               child: Row(
                 children: [
+                  IconButton.outlined(
+                    onPressed: _sendPhoto,
+                    icon: const Icon(Icons.add),
+                    tooltip: AppStrings.addPhoto,
+                  ),
+                  const SizedBox(width: AppSpacing.xs),
                   Expanded(
                     child: TextField(
                       controller: _text,
@@ -166,12 +181,18 @@ class _Bubble extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
-              message.text,
-              style: AppTextStyles.body.copyWith(
-                color: mine ? AppColors.onPrimary : AppColors.textPrimary,
+            if (message.image != null)
+              Padding(
+                padding: const EdgeInsets.only(bottom: AppSpacing.xs),
+                child: PhotoThumb(bytes: message.image!, size: 180),
               ),
-            ),
+            if (message.text.isNotEmpty)
+              Text(
+                message.text,
+                style: AppTextStyles.body.copyWith(
+                  color: mine ? AppColors.onPrimary : AppColors.textPrimary,
+                ),
+              ),
             // A clock means: saved on the phone, not on the server yet.
             time == null
                 ? Icon(

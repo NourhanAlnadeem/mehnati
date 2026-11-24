@@ -5,6 +5,7 @@ import '../../../core/constants/app_strings.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/app_text_styles.dart';
+import '../../../core/widgets/photo_widgets.dart';
 import '../../location/data/gaza_locations.dart';
 import '../../profile/domain/user_profile.dart';
 import '../../providers/data/specializations.dart';
@@ -140,6 +141,20 @@ class _Approvals extends StatelessWidget {
                   Text(
                     '${AppStrings.adminRegions}: ${p.coverageAreaIds.length}',
                     style: AppTextStyles.caption,
+                  ),
+                  const SizedBox(height: AppSpacing.sm),
+                  // ID photo: only admins (and the owner) can read it.
+                  StreamBuilder(
+                    stream: AppServices.photos.watchIdPhoto(p.uid),
+                    builder: (context, snap) => snap.data == null
+                        ? Text(AppStrings.noIdPhoto, style: AppTextStyles.caption)
+                        : Row(
+                            children: [
+                              PhotoThumb(bytes: snap.data!, size: 64),
+                              const SizedBox(width: AppSpacing.sm),
+                              Text(AppStrings.viewId, style: AppTextStyles.caption),
+                            ],
+                          ),
                   ),
                   const SizedBox(height: AppSpacing.sm),
                   Row(

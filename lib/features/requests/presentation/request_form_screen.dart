@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import '../../../app/services.dart';
@@ -7,6 +8,7 @@ import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/app_text_styles.dart';
 import '../../../core/widgets/app_button.dart';
 import '../../../core/widgets/app_text_field.dart';
+import '../../../core/widgets/photo_widgets.dart';
 import '../../../core/widgets/picker_field.dart';
 import '../../location/presentation/location_picker_screen.dart';
 import '../../notifications/data/notification_repository.dart';
@@ -62,6 +64,9 @@ class _RequestFormScreenState extends State<RequestFormScreen> {
   late bool _toSeveral = widget.provider == null;
   late String? _specializationId = widget.provider?.specializationId;
   String? _problemError;
+
+  /// Photos of the problem (Figma «الصور»), up to 3, compressed.
+  final List<Uint8List> _photos = [];
   String? _typeError;
 
   /// One draft per target, so two drafts never overwrite each other.
@@ -153,6 +158,7 @@ class _RequestFormScreenState extends State<RequestFormScreen> {
       landmark: _location.landmark,
     );
     _drafts.remove(_draftKey);
+    if (_photos.isNotEmpty) AppServices.photos.addRequestPhotos(id, _photos);
 
     final body = '${customer.name}: $problem';
     if (direct) {
@@ -278,6 +284,27 @@ class _RequestFormScreenState extends State<RequestFormScreen> {
                         setState(() => _problemError = null);
                       }
                     },
+                  ),
+                  const SizedBox(height: AppSpacing.md),
+                  const _Label(AppStrings.requestPhotos),
+                  Wrap(
+                    spacing: AppSpacing.sm,
+                    runSpacing: AppSpacing.sm,
+                    children: [
+                      for (var i = 0; i < _photos.length; i++)
+                        PhotoThumb(
+                          bytes: _photos[i],
+                          onDelete: () => setState(() => _photos.removeAt(i)),
+                        ),
+                      if (_photos.length < 3)
+                        AddPhotoTile(
+                          label: AppStrings.addPhoto,
+                          onTap: () async {
+                            final bytes = await pickPhoto(context);
+                            if (bytes != null) setState(() => _photos.add(bytes));
+                          },
+                        ),
+                    ],
                   ),
                   const SizedBox(height: AppSpacing.lg),
                   const _Label(AppStrings.requestLocationLabel),

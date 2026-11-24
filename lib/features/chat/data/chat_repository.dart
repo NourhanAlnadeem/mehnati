@@ -1,12 +1,25 @@
+import 'dart:typed_data';
+
 import 'package:cloud_firestore/cloud_firestore.dart';
+
+import '../../../core/constants/app_strings.dart';
 
 /// One chat message: `requests/{id}/messages/{messageId}`.
 class ChatMessage {
-  const ChatMessage({required this.id, required this.senderId, required this.text, this.createdAt});
+  const ChatMessage({
+    required this.id,
+    required this.senderId,
+    required this.text,
+    this.image,
+    this.createdAt,
+  });
 
   final String id;
   final String senderId;
   final String text;
+
+  /// An optional photo (compressed JPEG bytes).
+  final Uint8List? image;
 
   /// Null while the message waits on the phone to reach the server.
   final DateTime? createdAt;
@@ -15,6 +28,7 @@ class ChatMessage {
     id: id,
     senderId: d['senderId'] as String? ?? '',
     text: d['text'] as String? ?? '',
+    image: (d['image'] as Blob?)?.bytes,
     createdAt: (d['createdAt'] as Timestamp?)?.toDate(),
   );
 }
@@ -51,16 +65,18 @@ class ChatRepository {
 
   /// Sends a message. Not awaited: works offline and syncs later.
   /// The request also keeps the last message, for the messages list.
-  void send(String requestId, String senderId, String text) {
+  void send(String requestId, String senderId, String text, {Uint8List? image}) {
+    final summary = text.isEmpty ? AppStrings.photoMessage : text;
     final request = _request(requestId);
     _db.batch()
       ..set(request.collection('messages').doc(), {
         'senderId': senderId,
         'text': text,
+        if (image != null) 'image': Blob(image),
         'createdAt': FieldValue.serverTimestamp(),
       })
       ..update(request, {
-        'lastMessage': text.length > 200 ? '${text.substring(0, 200)}…' : text,
+        'lastMessage': summary.length > 200 ? '${summary.substring(0, 200)}…' : summary,
         'lastMessageAt': FieldValue.serverTimestamp(),
         'lastSenderId': senderId,
       })

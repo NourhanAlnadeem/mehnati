@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 
 import '../../../app/services.dart';
 import '../../../core/constants/app_strings.dart';
+import '../../../core/widgets/photo_widgets.dart';
+import '../../photos/data/photo_repository.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/app_text_styles.dart';
@@ -76,7 +78,7 @@ class ProviderDetailsScreen extends StatelessWidget {
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              ProviderAvatar(name: provider.name, radius: 36),
+              ProviderAvatar(uid: provider.uid, name: provider.name, radius: 36),
               const SizedBox(width: AppSpacing.md),
               Expanded(
                 child: Column(
@@ -98,6 +100,11 @@ class ProviderDetailsScreen extends StatelessWidget {
             const SizedBox(height: AppSpacing.lg),
             Text(provider.bio!, style: AppTextStyles.body),
           ],
+          const SizedBox(height: AppSpacing.xl),
+          _Portfolio(
+            providerUid: provider.uid,
+            isOwner: AppServices.auth.currentUser?.uid == provider.uid,
+          ),
           const SizedBox(height: AppSpacing.xl),
           Text(AppStrings.latestReviews, style: AppTextStyles.title),
           const SizedBox(height: AppSpacing.sm),
@@ -164,6 +171,52 @@ class ProviderDetailsScreen extends StatelessWidget {
                       ),
               ),
             ),
+    );
+  }
+}
+
+/// «أعمالي»: photos of past work. The owner can add (up to 12) and delete.
+class _Portfolio extends StatelessWidget {
+  const _Portfolio({required this.providerUid, required this.isOwner});
+
+  final String providerUid;
+  final bool isOwner;
+
+  Future<void> _add(BuildContext context) async {
+    final bytes = await pickPhoto(context);
+    if (bytes != null) AppServices.photos.addPortfolio(providerUid, bytes);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return StreamBuilder<List<StoredPhoto>>(
+      stream: AppServices.photos.watchPortfolio(providerUid),
+      builder: (context, snap) {
+        final photos = snap.data ?? const <StoredPhoto>[];
+        if (photos.isEmpty && !isOwner) return const SizedBox.shrink();
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(AppStrings.portfolio, style: AppTextStyles.title),
+            const SizedBox(height: AppSpacing.sm),
+            Wrap(
+              spacing: AppSpacing.sm,
+              runSpacing: AppSpacing.sm,
+              children: [
+                for (final p in photos)
+                  PhotoThumb(
+                    bytes: p.bytes,
+                    onDelete: isOwner
+                        ? () => AppServices.photos.deletePortfolio(providerUid, p.id)
+                        : null,
+                  ),
+                if (isOwner && photos.length < 12)
+                  AddPhotoTile(label: AppStrings.addWorkPhoto, onTap: () => _add(context)),
+              ],
+            ),
+          ],
+        );
+      },
     );
   }
 }

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/constants/app_strings.dart';
+import '../../../core/widgets/photo_widgets.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/app_text_styles.dart';
@@ -55,7 +56,7 @@ class ProviderCard extends StatelessWidget {
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              ProviderAvatar(name: provider.name),
+              ProviderAvatar(uid: provider.uid, name: provider.name),
               const SizedBox(width: AppSpacing.md),
               Expanded(
                 child: Column(
@@ -85,24 +86,16 @@ class ProviderCard extends StatelessWidget {
   }
 }
 
-/// Round avatar with the first letter of the name (photos come after v1).
+/// Round profile photo, or the first letter of the name.
 class ProviderAvatar extends StatelessWidget {
-  const ProviderAvatar({super.key, required this.name, this.radius = 24});
+  const ProviderAvatar({super.key, required this.uid, required this.name, this.radius = 24});
 
+  final String uid;
   final String name;
   final double radius;
 
   @override
-  Widget build(BuildContext context) {
-    return CircleAvatar(
-      radius: radius,
-      backgroundColor: AppColors.surfaceMuted,
-      child: Text(
-        name.isEmpty ? '؟' : name.characters.first,
-        style: AppTextStyles.title.copyWith(color: AppColors.primary, fontSize: radius * 0.8),
-      ),
-    );
-  }
+  Widget build(BuildContext context) => AppAvatar(uid: uid, name: name, radius: radius);
 }
 
 /// Small fully rounded tag (Figma DS 03: tags are pill-shaped).

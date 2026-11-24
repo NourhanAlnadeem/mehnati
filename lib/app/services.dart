@@ -3,6 +3,7 @@ import '../features/auth/data/auth_service.dart';
 import '../features/chat/data/chat_repository.dart';
 import '../features/chat/data/chat_seen_store.dart';
 import '../features/notifications/data/notification_repository.dart';
+import '../features/photos/data/photo_repository.dart';
 import '../features/profile/data/profile_repository.dart';
 import '../features/providers/data/provider_repository.dart';
 import '../features/reports/data/report_repository.dart';
@@ -26,4 +27,5 @@ abstract final class AppServices {
   static final chatSeen = ChatSeenStore();
   static final reports = ReportRepository();
   static final admin = AdminRepository();
+  static final photos = PhotoRepository();
 }

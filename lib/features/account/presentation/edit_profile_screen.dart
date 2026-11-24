@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../app/services.dart';
 import '../../../core/constants/app_strings.dart';
+import '../../../core/widgets/photo_widgets.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/app_text_styles.dart';
 import '../../../core/widgets/app_button.dart';
@@ -78,6 +79,25 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
               child: ListView(
                 padding: const EdgeInsets.all(AppSpacing.screenPadding),
                 children: [
+                  // Profile photo: saved at once (separate from «حفظ»).
+                  Center(
+                    child: Column(
+                      children: [
+                        AppAvatar(uid: widget.profile.uid, name: widget.profile.name, radius: 44),
+                        TextButton.icon(
+                          onPressed: () async {
+                            final bytes = await pickPhoto(context);
+                            if (bytes != null) {
+                              AppServices.photos.setAvatar(widget.profile.uid, bytes);
+                            }
+                          },
+                          icon: const Icon(Icons.photo_camera_outlined),
+                          label: const Text(AppStrings.changePhoto),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: AppSpacing.md),
                   AppTextField(
                     label: AppStrings.nameLabel,
                     controller: _name,

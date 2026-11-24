@@ -414,4 +414,33 @@ abstract final class AppStrings {
   static const String notifReportUpdate = "تحديث على بلاغك";
   static const String against = "ضد";
   static const String back = "تراجع";
+
+  // Photos and payment (29/11)
+  static const String takePhoto = "التقاط صورة";
+  static const String fromGallery = "من المعرض";
+  static const String photoTooBig = "الصورة كبيرة جدًا. جرّب صورة أخرى.";
+  static const String changePhoto = "تغيير الصورة";
+  static const String idPhoto = "صورة الهوية (للتحقق)";
+  static const String uploadId = "رفع الهوية";
+  static const String idPhotoNote = "تراها الإدارة فقط، ولا تظهر للعملاء.";
+  static const String viewId = "عرض الهوية";
+  static const String noIdPhoto = "لم تُرفع صورة هوية.";
+  static const String portfolio = "أعمالي";
+  static const String addWorkPhoto = "إضافة صورة";
+  static const String noPortfolio = "لا صور أعمال بعد.";
+  static const String requestPhotos = "صور المشكلة (اختياري)";
+  static const String addPhoto = "صور أو لقطات";
+  static const String photos = "الصور";
+  static const String photoMessage = "📷 صورة";
+  static const String payment = "الدفع";
+  static const String paymentMethods = "وسائل الدفع";
+  static const String payCash = "نقدًا للحرفي";
+  static const String payCashSub = "تدفع المبلغ المتفق عليه يدًا بيد بعد إنجاز العمل";
+  static const String payCard = "بطاقة بنكية";
+  static const String payWallet = "محفظة إلكترونية";
+  static const String amountDue = "المبلغ المستحق";
+  static const String paidAndConfirm = "دفعت نقدًا · تأكيد الإنجاز";
+  static const String paymentNote =
+      "لا تدفع قبل التأكد من إنجاز العمل. إن وجدت مشكلة، أبلغ قبل الدفع.";
+  static const String paymentMethodsNote = "الدفع حاليًا نقدًا فقط. الدفع الإلكتروني قريبًا.";
 }

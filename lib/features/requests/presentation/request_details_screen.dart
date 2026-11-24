@@ -9,9 +9,12 @@ import '../../../core/theme/app_text_styles.dart';
 import '../../../core/utils/phone_number.dart';
 import '../../../core/widgets/app_button.dart';
 import '../../../core/widgets/app_text_field.dart';
+import '../../../core/widgets/photo_widgets.dart';
 import '../../chat/presentation/chat_screen.dart';
 import '../../location/data/gaza_locations.dart';
 import '../../notifications/data/notification_repository.dart';
+import '../../payment/presentation/payment_screens.dart';
+import '../../photos/data/photo_repository.dart';
 import '../../profile/domain/user_profile.dart';
 import '../../providers/data/specializations.dart';
 import '../../reports/data/report_repository.dart';
@@ -136,6 +139,20 @@ class _Body extends StatelessWidget {
         else
           _Info(AppStrings.customerLabel, r.customerName),
         _Info(AppStrings.problemLabel, r.description),
+        StreamBuilder<List<StoredPhoto>>(
+          stream: AppServices.photos.watchRequestPhotos(r.id),
+          builder: (context, snap) {
+            final photos = snap.data ?? const <StoredPhoto>[];
+            if (photos.isEmpty) return const SizedBox.shrink();
+            return Padding(
+              padding: const EdgeInsets.only(bottom: AppSpacing.md),
+              child: Wrap(
+                spacing: AppSpacing.sm,
+                children: [for (final p in photos) PhotoThumb(bytes: p.bytes)],
+              ),
+            );
+          },
+        ),
         _Info(AppStrings.requestLocationLabel, '$area، $governorate'),
         _Info(AppStrings.preferredTimeLabel, preferredTimeLabel(r)),
         if (r.price != null) _Info(AppStrings.agreedPrice, '${r.price} ₪'),
@@ -263,6 +280,12 @@ class _Body extends StatelessWidget {
           variant: AppButtonVariant.danger,
           onPressed: () => _confirmCancel(context),
         ),
+        const SizedBox(height: AppSpacing.sm),
+        AppButton(
+          label: AppStrings.changeTime,
+          variant: AppButtonVariant.secondary,
+          onPressed: () => _proposeTime(context),
+        ),
         _reportButton(context),
       ];
     }
@@ -272,9 +295,28 @@ class _Body extends StatelessWidget {
         const SizedBox(height: AppSpacing.sm),
         AppButton(
           label: AppStrings.confirmCompletion,
-          onPressed: () => _move(RequestStatus.completed, AppStrings.notifCompletedByCustomer),
+          // Payment first (cash), then the request is completed.
+          onPressed: () => Navigator.of(context).push(
+            MaterialPageRoute(
+              builder: (_) => PaymentScreen(
+                providerName: r.providerName,
+                amount: r.price,
+                onPaid: () => _move(RequestStatus.completed, AppStrings.notifCompletedByCustomer),
+              ),
+            ),
+          ),
         ),
         // Figma: «أو تبلّغ عن مشكلة قبل الدفع».
+        _reportButton(context),
+      ];
+    }
+    if (r.status == RequestStatus.onTheWay) {
+      return [
+        AppButton(
+          label: AppStrings.changeTime,
+          variant: AppButtonVariant.secondary,
+          onPressed: () => _proposeTime(context),
+        ),
         _reportButton(context),
       ];
     }

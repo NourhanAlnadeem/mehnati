@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../../../app/services.dart';
 import '../../../core/constants/app_strings.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
@@ -8,6 +9,7 @@ import '../../../core/theme/app_text_styles.dart';
 import '../../../core/utils/arabic_text.dart';
 import '../../../core/widgets/app_button.dart';
 import '../../../core/widgets/app_text_field.dart';
+import '../../../core/widgets/photo_widgets.dart';
 import '../../../core/widgets/picker_field.dart';
 import '../../../core/widgets/selection_tile.dart';
 import '../../location/data/gaza_locations.dart';
@@ -49,6 +51,12 @@ class _ProviderSetupFlowState extends State<ProviderSetupFlow> {
   late final _years = TextEditingController(text: widget.existing?.yearsExperience?.toString());
   late final _bio = TextEditingController(text: widget.existing?.bio);
   bool _showErrors = false;
+
+  /// ID photo for the admin review (Figma «صورة الهوية»).
+  Uint8List? _idPhoto;
+
+  /// A new provider must add it; a resubmitted profile already has one.
+  bool get _needsId => widget.existing == null && _idPhoto == null;
 
   @override
   void dispose() {
@@ -103,7 +111,8 @@ class _ProviderSetupFlowState extends State<ProviderSetupFlow> {
 
   void _save() {
     setState(() => _showErrors = true);
-    if (_specializationId == null || _coverage.isEmpty) return;
+    if (_specializationId == null || _coverage.isEmpty || _needsId) return;
+    if (_idPhoto != null) AppServices.photos.setIdPhoto(widget.profile.uid, _idPhoto!);
 
     widget.repository.saveProvider(
       ProviderProfile(
@@ -181,6 +190,33 @@ class _ProviderSetupFlowState extends State<ProviderSetupFlow> {
                     hint: AppStrings.bioHint,
                     maxLines: 4,
                   ),
+                  const SizedBox(height: AppSpacing.lg),
+                  Text(
+                    AppStrings.idPhoto,
+                    style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w700),
+                  ),
+                  Text(AppStrings.idPhotoNote, style: AppTextStyles.caption),
+                  const SizedBox(height: AppSpacing.sm),
+                  Align(
+                    alignment: AlignmentDirectional.centerStart,
+                    child: _idPhoto == null
+                        ? AddPhotoTile(
+                            label: AppStrings.uploadId,
+                            onTap: () async {
+                              final bytes = await pickPhoto(context);
+                              if (bytes != null) setState(() => _idPhoto = bytes);
+                            },
+                          )
+                        : PhotoThumb(
+                            bytes: _idPhoto!,
+                            onDelete: () => setState(() => _idPhoto = null),
+                          ),
+                  ),
+                  if (_showErrors && _needsId)
+                    Text(
+                      AppStrings.requiredField,
+                      style: AppTextStyles.caption.copyWith(color: AppColors.error),
+                    ),
                   const SizedBox(height: AppSpacing.lg),
                   // Figma: tells the provider about the review before sending.
                   Container(
