@@ -7,6 +7,9 @@ import '../../../core/theme/app_text_styles.dart';
 import '../../../core/utils/phone_number.dart';
 import '../../../core/widgets/app_button.dart';
 import '../../../core/widgets/app_text_field.dart';
+import '../../../core/widgets/consent_checkbox.dart';
+import '../../legal/data/legal_texts.dart';
+import '../../legal/presentation/legal_page_screen.dart';
 import '../data/auth_service.dart';
 import 'otp_screen.dart';
 import 'splash_screen.dart';
@@ -28,6 +31,15 @@ class _PhoneScreenState extends State<PhoneScreen> {
   final _phoneController = TextEditingController();
   String? _error;
   bool _isLoading = false;
+
+  /// The user must tick the consent box before we send any SMS.
+  bool _accepted = false;
+
+  void _openLegal(LegalDocument document) {
+    Navigator.of(context).push(
+      MaterialPageRoute(builder: (_) => LegalPageScreen(document: document)),
+    );
+  }
 
   @override
   void dispose() {
@@ -99,14 +111,20 @@ class _PhoneScreenState extends State<PhoneScreen> {
               ],
               onSubmitted: (_) => _sendCode(),
             ),
-            const SizedBox(height: AppSpacing.lg),
+            const SizedBox(height: AppSpacing.md),
+            ConsentCheckbox(
+              value: _accepted,
+              onChanged: (value) => setState(() => _accepted = value),
+              onOpenTerms: () => _openLegal(LegalTexts.terms),
+              onOpenPrivacy: () => _openLegal(LegalTexts.privacy),
+            ),
+            const SizedBox(height: AppSpacing.md),
             AppButton(
               label: _isLoading ? AppStrings.sendingCode : AppStrings.sendCode,
               isLoading: _isLoading,
-              onPressed: _sendCode,
+              // Disabled (grey) until the user accepts the terms.
+              onPressed: _accepted ? _sendCode : null,
             ),
-            const SizedBox(height: AppSpacing.lg),
-            Text(AppStrings.termsNote, style: AppTextStyles.caption, textAlign: TextAlign.center),
           ],
         ),
       ),

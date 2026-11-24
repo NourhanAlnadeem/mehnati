@@ -40,9 +40,13 @@ class AuthFailure implements Exception {
 /// Screens never talk to Firebase directly: they call this service.
 /// This makes the screens easier to read and to change later.
 class AuthService {
-  AuthService({FirebaseAuth? auth}) : _auth = auth ?? FirebaseAuth.instance;
+  AuthService({FirebaseAuth? auth}) : _authOverride = auth;
 
-  final FirebaseAuth _auth;
+  final FirebaseAuth? _authOverride;
+
+  // Read FirebaseAuth only when first needed, so screens using this service
+  // can be built in widget tests where Firebase is not started.
+  FirebaseAuth get _auth => _authOverride ?? FirebaseAuth.instance;
 
   /// Emits the current user when the app starts and every time the user
   /// signs in or out. `null` means "not signed in".

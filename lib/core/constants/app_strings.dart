@@ -14,7 +14,6 @@ abstract final class AppStrings {
   static const String phoneInvalid = 'أدخل رقم جوال صحيح يبدأ بـ 059 أو 056';
   static const String sendCode = 'إرسال رمز التحقق';
   static const String sendingCode = 'جارٍ الإرسال...';
-  static const String termsNote = 'بالمتابعة أنت توافق على الشروط وسياسة الخصوصية';
 
   // OTP screen (Figma Common 4)
   static const String otpTitle = 'رمز التحقق';
