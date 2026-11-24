@@ -3,56 +3,96 @@
 /// Version 1 is Arabic only, so we keep strings here instead of a full
 /// translation system. Moving to .arb files later is easy from here.
 abstract final class AppStrings {
-  static const String appName = 'مِهنتي';
-  static const String appTagline = 'سوق المهارات المحلي في قطاع غزة';
+  // Same spelling as Figma and the phone launcher (no diacritic).
+  static const String appName = 'مهنتي';
+  static const String appTagline = 'حرفيّك القريب، بضغطة زر';
+
+  // Onboarding (Figma Common 2). Texts describe version 1 features only.
+  static const String skip = 'تخطي';
+  static const String next = 'التالي';
+  static const String start = 'ابدأ';
+  static const String onboarding1Title = 'حرفيّون قريبون منك';
+  static const String onboarding1Body = 'ابحث حسب التخصص والمنطقة في كل محافظات قطاع غزة.';
+  static const String onboarding2Title = 'اطلب أي خدمة بسهولة';
+  static const String onboarding2Body =
+      'صف مشكلتك وأرسل طلبك لحرفي يغطي منطقتك، وتابع حالته خطوة بخطوة.';
+  static const String onboarding3Title = 'يعمل مع ضعف الإنترنت';
+  static const String onboarding3Body = 'نحفظ بياناتك على جهازك ونرسلها تلقائيًا عند عودة الاتصال.';
 
   // Phone screen (Figma Common 3)
   static const String phoneTitle = 'أدخل رقم هاتفك';
-  static const String phoneSubtitle = 'سنرسل لك رمز تحقق لتسجيل الدخول أو إنشاء حساب';
+  static const String phoneSubtitle = 'سنرسل لك رمز تحقق لتسجيل الدخول';
   static const String phoneLabel = 'رقم الهاتف';
-  static const String phoneHint = '59 123 4567';
+  static const String phoneHint = '59 000 0000';
   static const String phoneInvalid = 'أدخل رقم جوال صحيح يبدأ بـ 059 أو 056';
   static const String sendCode = 'إرسال رمز التحقق';
   static const String sendingCode = 'جارٍ الإرسال...';
 
   // OTP screen (Figma Common 4)
   static const String otpTitle = 'رمز التحقق';
-  static const String otpSubtitle = 'أدخل الرمز المكوّن من 6 أرقام المرسل إلى';
+  // Figma said "أدخلنا ... 4 أرقام": fixed to "أرسلنا" and 6 digits.
+  static const String otpSubtitle = 'أرسلنا رمزًا مكوّنًا من 6 أرقام إلى الرقم:';
   static const String verify = 'تحقق';
   static const String verifying = 'جارٍ التحقق...';
-  static const String resendIn = 'إعادة الإرسال خلال';
-  static const String resend = 'إعادة إرسال الرمز';
-  static const String changeNumber = 'تغيير الرقم';
+  static const String resendIn = 'إعادة الإرسال بعد';
+  static const String resend = 'إعادة الإرسال';
+  static const String changeNumber = 'تعديل الرقم';
+  static const String otpNetworkNote =
+      'قد تتأخر الرسالة عند ضعف الشبكة. انتظر قليلًا قبل طلب رمز جديد؛ آخر رمز يصلك هو الصالح.';
 
   // Choose role (Figma Common 5)
   static const String roleTitle = 'اختر نقطة البداية';
-  static const String roleSubtitle = 'يمكنك التبديل لاحقًا من حسابك';
+  static const String roleSubtitle = 'حساب واحد بوضعين. يمكنك التبديل بينهما في أي وقت من حسابي.';
   static const String roleCustomer = 'أحتاج خدمة';
-  static const String roleCustomerDesc = 'اطلب حرفيًا موثوقًا قريبًا منك';
+  static const String roleCustomerDesc = 'تصفّح الحرفيين، اطلب الخدمة، وتابع طلباتك.';
   static const String roleProvider = 'أقدّم خدمة';
-  static const String roleProviderDesc = 'استقبل طلبات العمل في منطقتك';
+  static const String roleProviderDesc = 'استقبل الطلبات في منطقتك وابنِ سمعتك بالتقييمات.';
   static const String continueLabel = 'متابعة';
 
-  // Onboarding: name and location (Figma Location 73–74)
-  static const String nameTitle = 'اسمك';
-  static const String nameSubtitle = 'يظهر اسمك للطرف الآخر عند الطلب';
+  // Complete profile (Figma Customer 2)
+  static const String completeProfileTitle = 'أكمل ملفك الشخصي';
   static const String nameLabel = 'الاسم الكامل';
-  static const String nameHint = 'مثال: محمد الأسطل';
+  static const String nameHint = 'اكتب اسمك';
   static const String nameInvalid = 'اكتب اسمك (حرفان على الأقل)';
-  static const String governorateTitle = 'المحافظة';
-  static const String governorateSubtitle = 'اختر المحافظة التي تسكن فيها';
-  static const String areaTitle = 'المنطقة';
-  static const String finishSetup = 'إنهاء الإعداد';
+  static const String locationLabel = 'موقعك';
+  static const String locationHint = 'المحافظة ← المنطقة ← الحي';
+  static const String locationRequired = 'اختر موقعك';
+  static const String locationHelp = 'اختر موقعك من القائمة؛ لا نحتاج إلى تحديد موقعك تلقائيًا.';
+  static const String saveAndContinue = 'حفظ ومتابعة';
 
-  // Provider setup (Figma DS 06 + Location 78)
-  static const String specializationTitle = 'تخصصك';
-  static const String specializationSubtitle = 'اختر تخصصًا واحدًا يظهر للعملاء';
-  static const String coverageTitle = 'مناطق عملك';
-  static const String coverageSubtitle = 'اختر كل المناطق التي تستطيع الوصول إليها';
-  static const String bioTitle = 'نبذة عنك';
-  static const String bioSubtitle = 'اختياري: سطر يساعد العملاء على اختيارك';
-  static const String bioLabel = 'النبذة';
-  static const String bioHint = 'مثال: خبرة 10 سنوات في تمديدات المياه';
+  // Location picker (Figma Location 73–75)
+  static const String pickLocationTitle = 'اختر موقعك';
+  static const String stepGovernorate = 'المحافظة';
+  static const String stepArea = 'المنطقة';
+  static const String stepNeighborhood = 'الحي';
+  static const String stepNow = 'الآن';
+  static const String governorateQuestion = 'في أي محافظة أنت؟';
+  static const String governorateHelp = 'اختر من القائمة؛ لا نحتاج إلى تحديد موقعك تلقائيًا.';
+  static const String areaSearchHint = 'ابحث عن منطقة في';
+  static const String areasOf = 'مناطق محافظة';
+  static const String neighborhoodQuestion = 'الحي والمَعلم (اختياري)';
+  static const String neighborhoodHelp = 'يساعد الحرفي على الوصول إليك. يمكنك تخطيه الآن.';
+  static const String neighborhoodLabel = 'الحي أو الشارع';
+  static const String neighborhoodHint = 'مثال: شارع عمر المختار';
+  static const String landmarkLabel = 'معلم قريب';
+  static const String landmarkHint = 'مثال: قرب مسجد الشفاء';
+  static const String confirmLocation = 'تأكيد الموقع';
+
+  // Provider setup (Figma Provider 1)
+  static const String providerSetupTitle = 'إكمال ملف المزوّد';
+  static const String providerMode = 'وضع المزوّد';
+  static const String specializationLabel = 'التخصص (واحد فقط)';
+  static const String specializationHint = 'اختر تخصصك';
+  static const String experienceLabel = 'سنوات الخبرة';
+  static const String experienceHint = 'مثال: 5';
+  static const String coverageLabel = 'مناطق التغطية (يمكن اختيار أكثر من منطقة)';
+  static const String coverageHint = 'اختر مناطق عملك';
+  static const String coverageTitle = 'مناطق التغطية';
+  static const String bioLabel = 'نبذة تعريفية';
+  static const String bioHint = 'عرّف بنفسك وبخبرتك...';
+  static const String requiredField = 'هذا الحقل مطلوب';
+  static const String save = 'حفظ';
+  static const String done = 'تم';
 
   // Home tabs (Figma DS 07, without «الرسائل» in version 1)
   static const String tabExplore = 'استكشاف';

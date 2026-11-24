@@ -6,8 +6,8 @@ import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/app_text_styles.dart';
 import '../../../core/widgets/app_logo.dart';
 
-/// Teal splash (Figma Common 1). Shown while Firebase tells us whether the
-/// user is already signed in — usually a fraction of a second.
+/// Teal splash (Figma Common 1): logo, name, tagline and a thin
+/// progress line at the bottom. Shown while Firebase checks sign-in.
 class SplashScreen extends StatelessWidget {
   const SplashScreen({super.key});
 
@@ -15,21 +15,31 @@ class SplashScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.primary,
-      body: Center(
+      body: SafeArea(
         child: Column(
-          mainAxisSize: MainAxisSize.min,
           children: [
-            const AppLogo(size: 96, onDarkBackground: true),
+            const Spacer(),
+            const AppLogo(size: 104, onDarkBackground: true),
             const SizedBox(height: AppSpacing.lg),
             Text(
               AppStrings.appName,
-              style: AppTextStyles.display.copyWith(color: AppColors.onPrimary),
+              style: AppTextStyles.display.copyWith(color: AppColors.onPrimary, fontSize: 32),
             ),
-            const SizedBox(height: AppSpacing.xs),
             Text(
               AppStrings.appTagline,
-              style: AppTextStyles.secondary.copyWith(color: AppColors.surfaceMuted),
+              style: AppTextStyles.body.copyWith(color: AppColors.surfaceMuted),
             ),
+            const Spacer(),
+            // Thin progress line, like Figma.
+            const SizedBox(
+              width: 110,
+              child: LinearProgressIndicator(
+                minHeight: 3,
+                color: AppColors.onPrimary,
+                backgroundColor: AppColors.primaryDark,
+              ),
+            ),
+            const SizedBox(height: AppSpacing.xxl),
           ],
         ),
       ),

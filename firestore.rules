@@ -53,7 +53,7 @@ service cloud.firestore {
     // Checks the shape of a provider work profile.
     function validProvider(data) {
       return data.keys().hasOnly(['name', 'specializationId', 'governorateId', 'areaId',
-                                  'coverageAreaIds', 'bio', 'ratingAverage', 'ratingCount',
+                                  'coverageAreaIds', 'bio', 'yearsExperience', 'ratingAverage', 'ratingCount',
                                   'updatedAt'])
         && data.keys().hasAll(['name', 'specializationId', 'governorateId', 'areaId',
                                'coverageAreaIds'])
@@ -61,7 +61,9 @@ service cloud.firestore {
         && data.specializationId is string && data.specializationId.size() <= 40
         && data.coverageAreaIds is list
         && data.coverageAreaIds.size() >= 1 && data.coverageAreaIds.size() <= 40
-        && (!('bio' in data) || (data.bio is string && data.bio.size() <= 300));
+        && (!('bio' in data) || (data.bio is string && data.bio.size() <= 300))
+        && (!('yearsExperience' in data)
+            || (data.yearsExperience is int && data.yearsExperience >= 0 && data.yearsExperience <= 60));
     }
 
     // providers/{uid}: public work profiles.

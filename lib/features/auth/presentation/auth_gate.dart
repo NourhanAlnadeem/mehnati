@@ -2,6 +2,8 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 
 import '../../home/presentation/home_shell.dart';
+import '../../onboarding/data/onboarding_store.dart';
+import '../../onboarding/presentation/onboarding_screen.dart';
 import '../../profile/data/profile_repository.dart';
 import '../../profile/domain/user_profile.dart';
 import '../../profile/presentation/onboarding_flow.dart';
@@ -32,6 +34,18 @@ class _AuthGateState extends State<AuthGate> {
   final _authService = AuthService();
   final _profiles = ProfileRepository();
   final _providers = ProviderRepository();
+  final _onboardingStore = OnboardingStore();
+
+  /// null = still reading the flag from the phone.
+  bool? _onboardingSeen;
+
+  @override
+  void initState() {
+    super.initState();
+    _onboardingStore.hasSeen().then((seen) {
+      if (mounted) setState(() => _onboardingSeen = seen);
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -43,6 +57,16 @@ class _AuthGateState extends State<AuthGate> {
         }
         final user = authSnapshot.data;
         if (user == null) {
+          if (_onboardingSeen == null) return const SplashScreen();
+          if (_onboardingSeen == false) {
+            // First launch only: the three intro pages.
+            return OnboardingScreen(
+              onDone: () {
+                _onboardingStore.markSeen();
+                setState(() => _onboardingSeen = true);
+              },
+            );
+          }
           return PhoneScreen(authService: _authService);
         }
 

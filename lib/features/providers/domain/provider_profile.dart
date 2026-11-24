@@ -14,6 +14,7 @@ class ProviderProfile {
     required this.areaId,
     required this.coverageAreaIds,
     this.bio,
+    this.yearsExperience,
     this.ratingAverage = 0,
     this.ratingCount = 0,
   });
@@ -34,6 +35,9 @@ class ProviderProfile {
   /// Short description, e.g. "خبرة 10 سنوات في تمديدات المياه".
   final String? bio;
 
+  /// Years of experience (optional, shown to customers).
+  final int? yearsExperience;
+
   final double ratingAverage;
   final int ratingCount;
 
@@ -46,6 +50,7 @@ class ProviderProfile {
       areaId: data['areaId'] as String? ?? '',
       coverageAreaIds: List<String>.from(data['coverageAreaIds'] as List? ?? const []),
       bio: data['bio'] as String?,
+      yearsExperience: (data['yearsExperience'] as num?)?.toInt(),
       ratingAverage: (data['ratingAverage'] as num?)?.toDouble() ?? 0,
       ratingCount: (data['ratingCount'] as num?)?.toInt() ?? 0,
     );
@@ -58,6 +63,7 @@ class ProviderProfile {
     'areaId': areaId,
     'coverageAreaIds': coverageAreaIds,
     if (bio != null && bio!.isNotEmpty) 'bio': bio,
+    if (yearsExperience != null) 'yearsExperience': yearsExperience,
     'ratingAverage': ratingAverage,
     'ratingCount': ratingCount,
     'updatedAt': FieldValue.serverTimestamp(),

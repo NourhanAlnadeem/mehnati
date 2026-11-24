@@ -1,21 +1,26 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../../../core/constants/app_strings.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/app_text_styles.dart';
+import '../../../core/utils/arabic_text.dart';
 import '../../../core/widgets/app_button.dart';
 import '../../../core/widgets/app_text_field.dart';
+import '../../../core/widgets/picker_field.dart';
 import '../../../core/widgets/selection_tile.dart';
 import '../../location/data/gaza_locations.dart';
 import '../../profile/domain/user_profile.dart';
 import '../data/provider_repository.dart';
 import '../data/specializations.dart';
 import '../domain/provider_profile.dart';
+import 'provider_card.dart';
 
-enum _Step { specialization, coverage, bio }
-
-/// Work-profile setup for providers (Figma DS 06 + Location 78):
-/// one specialization (radio) -> coverage areas (checkboxes) -> short bio.
+/// "إكمال ملف المزوّد" (Figma Provider 1) as ONE form:
+/// specialization (one only), years of experience, coverage areas, bio.
+///
+/// Not in version 1: ID photo upload and admin review (there is no admin
+/// panel yet), so the provider is active right after saving.
 class ProviderSetupFlow extends StatefulWidget {
   const ProviderSetupFlow({super.key, required this.profile, required this.repository});
 
@@ -27,24 +32,69 @@ class ProviderSetupFlow extends StatefulWidget {
 }
 
 class _ProviderSetupFlowState extends State<ProviderSetupFlow> {
-  _Step _step = _Step.specialization;
   String? _specializationId;
 
-  /// A Set cannot hold the same area twice, which fits multi-select.
-  /// We start with the provider's own area already selected.
-  late final Set<String> _coverage = {widget.profile.areaId};
-
-  final _bioController = TextEditingController();
+  /// Starts with the provider's own area already selected.
+  late Set<String> _coverage = {widget.profile.areaId};
+  final _years = TextEditingController();
+  final _bio = TextEditingController();
+  bool _showErrors = false;
 
   @override
   void dispose() {
-    _bioController.dispose();
+    _years.dispose();
+    _bio.dispose();
     super.dispose();
   }
 
-  void _goTo(_Step step) => setState(() => _step = step);
+  /// Bottom sheet with the specializations (single choice).
+  Future<void> _pickSpecialization() async {
+    final picked = await showModalBottomSheet<String>(
+      context: context,
+      isScrollControlled: true,
+      showDragHandle: true,
+      builder: (context) => SafeArea(
+        child: ListView(
+          shrinkWrap: true,
+          padding: const EdgeInsets.all(AppSpacing.screenPadding),
+          children: [
+            for (final s in Specializations.all) ...[
+              SelectionTile(
+                title: s.name,
+                selected: _specializationId == s.id,
+                onTap: () => Navigator.of(context).pop(s.id),
+              ),
+              const SizedBox(height: AppSpacing.sm),
+            ],
+          ],
+        ),
+      ),
+    );
+    if (picked != null) setState(() => _specializationId = picked);
+  }
+
+  Future<void> _pickCoverage() async {
+    final picked = await Navigator.of(context).push<Set<String>>(
+      MaterialPageRoute(builder: (_) => _CoveragePickerScreen(initial: _coverage)),
+    );
+    if (picked != null) setState(() => _coverage = picked);
+  }
+
+  String? _coverageLabel() {
+    if (_coverage.isEmpty) return null;
+    final names = <String>[];
+    for (final g in GazaLocations.governorates) {
+      for (final a in g.areas) {
+        if (_coverage.contains(a.id)) names.add(a.name);
+      }
+    }
+    return names.join('، ');
+  }
 
   void _save() {
+    setState(() => _showErrors = true);
+    if (_specializationId == null || _coverage.isEmpty) return;
+
     widget.repository.saveProvider(
       ProviderProfile(
         uid: widget.profile.uid,
@@ -53,7 +103,8 @@ class _ProviderSetupFlowState extends State<ProviderSetupFlow> {
         governorateId: widget.profile.governorateId,
         areaId: widget.profile.areaId,
         coverageAreaIds: _coverage.toList(),
-        bio: _bioController.text.trim(),
+        bio: _bio.text.trim(),
+        yearsExperience: int.tryParse(_years.text.trim()),
       ),
     );
     // AuthGate listens to providers/{uid} and moves on by itself.
@@ -61,111 +112,158 @@ class _ProviderSetupFlowState extends State<ProviderSetupFlow> {
 
   @override
   Widget build(BuildContext context) {
-    final (String title, Widget body, Widget button) = switch (_step) {
-      _Step.specialization => (
-        AppStrings.specializationTitle,
-        _specializationList(),
-        AppButton(
-          label: AppStrings.continueLabel,
-          onPressed: _specializationId == null ? null : () => _goTo(_Step.coverage),
-        ),
-      ),
-      _Step.coverage => (
-        AppStrings.coverageTitle,
-        _coverageList(),
-        AppButton(
-          label: AppStrings.continueLabel,
-          onPressed: _coverage.isEmpty ? null : () => _goTo(_Step.bio),
-        ),
-      ),
-      _Step.bio => (
-        AppStrings.bioTitle,
-        _bioForm(),
-        AppButton(label: AppStrings.finishSetup, onPressed: _save),
-      ),
-    };
-
-    return PopScope(
-      canPop: false,
-      onPopInvokedWithResult: (didPop, _) {
-        if (!didPop && _step != _Step.specialization) _goTo(_Step.values[_step.index - 1]);
-      },
-      child: Scaffold(
-        appBar: AppBar(
-          title: Text(title),
-          leading: _step == _Step.specialization
-              ? null
-              : BackButton(onPressed: () => _goTo(_Step.values[_step.index - 1])),
-          automaticallyImplyLeading: false,
-        ),
-        body: SafeArea(
-          child: Column(
-            children: [
-              Expanded(child: body),
-              Padding(padding: const EdgeInsets.all(AppSpacing.screenPadding), child: button),
-            ],
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text(AppStrings.providerSetupTitle),
+        automaticallyImplyLeading: false,
+        actions: const [
+          Padding(
+            padding: EdgeInsetsDirectional.only(end: AppSpacing.screenPadding),
+            child: PillTag(AppStrings.providerMode),
           ),
-        ),
-      ),
-    );
-  }
-
-  Widget _specializationList() {
-    return ListView(
-      padding: const EdgeInsets.all(AppSpacing.screenPadding),
-      children: [
-        Text(AppStrings.specializationSubtitle, style: AppTextStyles.secondary),
-        const SizedBox(height: AppSpacing.lg),
-        for (final s in Specializations.all) ...[
-          SelectionTile(
-            title: s.name,
-            selected: _specializationId == s.id,
-            onTap: () => setState(() => _specializationId = s.id),
-          ),
-          const SizedBox(height: AppSpacing.sm),
         ],
-      ],
-    );
-  }
-
-  Widget _coverageList() {
-    return ListView(
-      padding: const EdgeInsets.all(AppSpacing.screenPadding),
-      children: [
-        Text(AppStrings.coverageSubtitle, style: AppTextStyles.secondary),
-        // Areas grouped under their governorate.
-        for (final g in GazaLocations.governorates) ...[
-          const SizedBox(height: AppSpacing.lg),
-          Text(g.name, style: AppTextStyles.title),
-          const SizedBox(height: AppSpacing.sm),
-          for (final a in g.areas) ...[
-            SelectionTile(
-              title: a.name,
-              multiSelect: true,
-              selected: _coverage.contains(a.id),
-              onTap: () => setState(() {
-                _coverage.contains(a.id) ? _coverage.remove(a.id) : _coverage.add(a.id);
-              }),
+      ),
+      body: SafeArea(
+        child: Column(
+          children: [
+            Expanded(
+              child: ListView(
+                padding: const EdgeInsets.all(AppSpacing.screenPadding),
+                children: [
+                  _Label(AppStrings.specializationLabel),
+                  PickerField(
+                    text: Specializations.byId(_specializationId)?.name,
+                    hint: AppStrings.specializationHint,
+                    error: _showErrors && _specializationId == null
+                        ? AppStrings.requiredField
+                        : null,
+                    onTap: _pickSpecialization,
+                  ),
+                  const SizedBox(height: AppSpacing.lg),
+                  AppTextField(
+                    label: AppStrings.experienceLabel,
+                    controller: _years,
+                    hint: AppStrings.experienceHint,
+                    keyboardType: TextInputType.number,
+                    inputFormatters: [
+                      FilteringTextInputFormatter.digitsOnly,
+                      LengthLimitingTextInputFormatter(2),
+                    ],
+                  ),
+                  const SizedBox(height: AppSpacing.lg),
+                  _Label(AppStrings.coverageLabel),
+                  PickerField(
+                    text: _coverageLabel(),
+                    hint: AppStrings.coverageHint,
+                    error: _showErrors && _coverage.isEmpty ? AppStrings.requiredField : null,
+                    onTap: _pickCoverage,
+                  ),
+                  const SizedBox(height: AppSpacing.lg),
+                  AppTextField(
+                    label: AppStrings.bioLabel,
+                    controller: _bio,
+                    hint: AppStrings.bioHint,
+                    maxLines: 4,
+                  ),
+                ],
+              ),
             ),
-            const SizedBox(height: AppSpacing.sm),
+            Padding(
+              padding: const EdgeInsets.all(AppSpacing.screenPadding),
+              child: AppButton(label: AppStrings.save, onPressed: _save),
+            ),
           ],
-        ],
-      ],
+        ),
+      ),
     );
   }
+}
 
-  Widget _bioForm() {
-    return ListView(
-      padding: const EdgeInsets.all(AppSpacing.screenPadding),
-      children: [
-        Text(AppStrings.bioSubtitle, style: AppTextStyles.secondary),
-        const SizedBox(height: AppSpacing.lg),
-        AppTextField(
-          label: AppStrings.bioLabel,
-          controller: _bioController,
-          hint: AppStrings.bioHint,
+class _Label extends StatelessWidget {
+  const _Label(this.text);
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+      child: Text(text, style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w700)),
+    );
+  }
+}
+
+/// Multi-select of coverage areas, grouped by governorate, with search.
+class _CoveragePickerScreen extends StatefulWidget {
+  const _CoveragePickerScreen({required this.initial});
+
+  final Set<String> initial;
+
+  @override
+  State<_CoveragePickerScreen> createState() => _CoveragePickerScreenState();
+}
+
+class _CoveragePickerScreenState extends State<_CoveragePickerScreen> {
+  late final Set<String> _selected = {...widget.initial};
+  final _search = TextEditingController();
+
+  @override
+  void dispose() {
+    _search.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: const Text(AppStrings.coverageTitle)),
+      body: SafeArea(
+        child: Column(
+          children: [
+            Expanded(
+              child: ListView(
+                padding: const EdgeInsets.all(AppSpacing.screenPadding),
+                children: [
+                  TextField(
+                    controller: _search,
+                    onChanged: (_) => setState(() {}),
+                    decoration: const InputDecoration(
+                      hintText: AppStrings.areaSearchHint,
+                      prefixIcon: Icon(Icons.search),
+                    ),
+                  ),
+                  for (final g in GazaLocations.governorates)
+                    if (g.areas.any((a) => arabicContains(a.name, _search.text))) ...[
+                      const SizedBox(height: AppSpacing.lg),
+                      Text(g.name, style: AppTextStyles.title),
+                      const SizedBox(height: AppSpacing.sm),
+                      for (final a in g.areas.where(
+                        (a) => arabicContains(a.name, _search.text),
+                      )) ...[
+                        SelectionTile(
+                          title: a.name,
+                          multiSelect: true,
+                          selected: _selected.contains(a.id),
+                          onTap: () => setState(() {
+                            _selected.contains(a.id) ? _selected.remove(a.id) : _selected.add(a.id);
+                          }),
+                        ),
+                        const SizedBox(height: AppSpacing.sm),
+                      ],
+                    ],
+                ],
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.all(AppSpacing.screenPadding),
+              child: AppButton(
+                label: '${AppStrings.done} (${_selected.length})',
+                onPressed: _selected.isEmpty ? null : () => Navigator.of(context).pop(_selected),
+              ),
+            ),
+          ],
         ),
-      ],
+      ),
     );
   }
 }

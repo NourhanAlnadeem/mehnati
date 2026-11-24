@@ -20,7 +20,11 @@ class AppTextField extends StatelessWidget {
     this.autofocus = false,
     this.onChanged,
     this.onSubmitted,
+    this.maxLines = 1,
   });
+
+  /// More than 1 makes a multi-line box (e.g. a bio or a description).
+  final int maxLines;
 
   final String label;
   final TextEditingController? controller;
@@ -53,6 +57,7 @@ class AppTextField extends StatelessWidget {
           autofocus: autofocus,
           onChanged: onChanged,
           onSubmitted: onSubmitted,
+          maxLines: maxLines,
           style: AppTextStyles.body,
           decoration: InputDecoration(hintText: hint, errorText: errorText, prefixText: prefixText),
         ),
