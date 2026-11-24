@@ -51,7 +51,8 @@ class OffersScreen extends StatelessWidget {
           if (!snap.hasData) {
             return const Center(child: CircularProgressIndicator());
           }
-          final offers = snap.data!;
+          // Expired offers are hidden, so nobody books a stale price.
+          final offers = snap.data!.where((o) => !o.isExpired).toList();
           return ListView(
             padding: const EdgeInsets.all(AppSpacing.screenPadding),
             children: [
@@ -141,6 +142,11 @@ class _OfferCard extends StatelessWidget {
               Expanded(child: Text(offer.arrival, style: AppTextStyles.caption)),
             ],
           ),
+          if (offer.laborPrice != null && (offer.materialsPrice ?? 0) > 0)
+            Text(
+              '${AppStrings.labor} ${offer.laborPrice} ₪ + ${AppStrings.materials} ${offer.materialsPrice} ₪',
+              style: AppTextStyles.caption,
+            ),
           if ((offer.note ?? '').isNotEmpty) ...[
             const SizedBox(height: AppSpacing.xs),
             Text(offer.note!, style: AppTextStyles.secondary),

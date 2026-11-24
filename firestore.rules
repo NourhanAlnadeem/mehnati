@@ -192,7 +192,14 @@ service cloud.firestore {
           && (resource.data.mode == 'broadcast'
               || request.resource.data.providerId == resource.data.providerId)
           && get(/databases/$(database)/documents/requests/$(requestId)/offers/$(request.resource.data.providerId)).data.price
-             == request.resource.data.price);
+             == request.resource.data.price)
+        // Chat: either party stores the last message (for the messages list).
+        || (isParty(resource.data) && booked(resource.data.status)
+          && request.resource.data.diff(resource.data).affectedKeys()
+               .hasOnly(['lastMessage', 'lastMessageAt', 'lastSenderId'])
+          && request.resource.data.lastSenderId == request.auth.uid
+          && request.resource.data.lastMessage is string
+          && request.resource.data.lastMessage.size() <= 1000);
 
       allow delete: if false;
 
@@ -211,12 +218,27 @@ service cloud.firestore {
           && (request.auth.uid == providerId || request.auth.uid == parent().customerId);
         allow create, update: if request.auth.uid == providerId
           && canOfferOn(parent())
-          && request.resource.data.keys().hasOnly(['providerName', 'price', 'arrival', 'note',
+          && request.resource.data.keys().hasOnly(['providerName', 'price', 'laborPrice',
+               'materialsPrice', 'arrival', 'validHours', 'note',
                'ratingAverage', 'ratingCount', 'createdAt'])
+          && (!('validHours' in request.resource.data)
+              || request.resource.data.validHours in [24, 48, 72])
           && request.resource.data.price is int
           && request.resource.data.price >= 1 && request.resource.data.price <= 100000
           && request.resource.data.arrival is string && request.resource.data.arrival.size() <= 60;
         allow delete: if request.auth.uid == providerId && canOfferOn(parent());
+      }
+
+      // Chat between the customer and the chosen provider, after booking.
+      // Messages cannot be edited or deleted (a fair record for disputes).
+      match /messages/{messageId} {
+        allow read: if isParty(parent());
+        allow create: if isParty(parent()) && booked(parent().status)
+          && request.resource.data.keys().hasOnly(['senderId', 'text', 'createdAt'])
+          && request.resource.data.senderId == request.auth.uid
+          && request.resource.data.text is string
+          && request.resource.data.text.size() >= 1
+          && request.resource.data.text.size() <= 1000;
       }
 
       // Private details of each party (document id = their uid).

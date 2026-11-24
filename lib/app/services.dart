@@ -1,4 +1,6 @@
 import '../features/auth/data/auth_service.dart';
+import '../features/chat/data/chat_repository.dart';
+import '../features/chat/data/chat_seen_store.dart';
 import '../features/notifications/data/notification_repository.dart';
 import '../features/profile/data/profile_repository.dart';
 import '../features/providers/data/provider_repository.dart';
@@ -18,4 +20,6 @@ abstract final class AppServices {
   static final requests = RequestRepository();
   static final notifications = NotificationRepository();
   static final reviews = ReviewRepository();
+  static final chat = ChatRepository();
+  static final chatSeen = ChatSeenStore();
 }

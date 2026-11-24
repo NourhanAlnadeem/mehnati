@@ -55,6 +55,10 @@ class ServiceRequest {
     required this.status,
     this.price,
     this.createdAt,
+    this.updatedAt,
+    this.lastMessage,
+    this.lastMessageAt,
+    this.lastSenderId,
   });
 
   final String id;
@@ -76,6 +80,17 @@ class ServiceRequest {
   /// Agreed price in shekels (₪), set when an offer is chosen.
   final int? price;
   final DateTime? createdAt;
+
+  /// Last change (e.g. when the work was confirmed as completed).
+  final DateTime? updatedAt;
+
+  /// Chat summary, for the messages list (Figma «الرسائل»).
+  final String? lastMessage;
+  final DateTime? lastMessageAt;
+  final String? lastSenderId;
+
+  /// Short number shown to people, e.g. «طلب #A1B2».
+  String get shortId => id.length < 4 ? id : id.substring(id.length - 4).toUpperCase();
 
   /// Still waiting for offers / a choice.
   bool get isWaitingForOffers => status == RequestStatus.open || status == RequestStatus.pending;
@@ -111,6 +126,10 @@ class ServiceRequest {
       price: (d['price'] as num?)?.toInt(),
       // A just-created request has no server time yet (pending write).
       createdAt: (d['createdAt'] as Timestamp?)?.toDate(),
+      updatedAt: (d['updatedAt'] as Timestamp?)?.toDate(),
+      lastMessage: d['lastMessage'] as String?,
+      lastMessageAt: (d['lastMessageAt'] as Timestamp?)?.toDate(),
+      lastSenderId: d['lastSenderId'] as String?,
     );
   }
 
@@ -139,7 +158,10 @@ class Offer {
     required this.providerId,
     required this.providerName,
     required this.price,
+    this.laborPrice,
+    this.materialsPrice,
     required this.arrival,
+    this.validHours = 24,
     this.note,
     this.ratingAverage = 0,
     this.ratingCount = 0,
@@ -148,7 +170,18 @@ class Offer {
 
   final String providerId;
   final String providerName;
+
+  /// Total for the customer = labor + materials (Figma «سعر العرض للعميل»).
   final int price;
+  final int? laborPrice;
+  final int? materialsPrice;
+
+  /// How long the offer stays valid (Figma «صلاحية العرض»): 24, 48 or 72.
+  final int validHours;
+
+  /// An old offer is hidden, so the customer never books a stale price.
+  bool get isExpired =>
+      createdAt != null && DateTime.now().isAfter(createdAt!.add(Duration(hours: validHours)));
 
   /// e.g. "اليوم خلال ساعتين" or "غدًا صباحًا".
   final String arrival;
@@ -161,6 +194,9 @@ class Offer {
     providerId: id,
     providerName: d['providerName'] as String? ?? '',
     price: (d['price'] as num?)?.toInt() ?? 0,
+    laborPrice: (d['laborPrice'] as num?)?.toInt(),
+    materialsPrice: (d['materialsPrice'] as num?)?.toInt(),
+    validHours: (d['validHours'] as num?)?.toInt() ?? 24,
     arrival: d['arrival'] as String? ?? '',
     note: d['note'] as String?,
     ratingAverage: (d['ratingAverage'] as num?)?.toDouble() ?? 0,
@@ -171,7 +207,10 @@ class Offer {
   Map<String, dynamic> toDocument() => {
     'providerName': providerName,
     'price': price,
+    if (laborPrice != null) 'laborPrice': laborPrice,
+    if (materialsPrice != null) 'materialsPrice': materialsPrice,
     'arrival': arrival,
+    'validHours': validHours,
     if ((note ?? '').isNotEmpty) 'note': note,
     'ratingAverage': ratingAverage,
     'ratingCount': ratingCount,

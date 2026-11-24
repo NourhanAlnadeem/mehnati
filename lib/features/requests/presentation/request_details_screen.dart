@@ -9,6 +9,7 @@ import '../../../core/theme/app_text_styles.dart';
 import '../../../core/utils/phone_number.dart';
 import '../../../core/widgets/app_button.dart';
 import '../../../core/widgets/app_text_field.dart';
+import '../../chat/presentation/chat_screen.dart';
 import '../../location/data/gaza_locations.dart';
 import '../../notifications/data/notification_repository.dart';
 import '../../profile/domain/user_profile.dart';
@@ -139,6 +140,20 @@ class _Body extends StatelessWidget {
 
         _ContactSection(request: r, isCustomer: _isCustomer, requests: requests),
 
+        // Chat with the other party, once booked (Figma «محادثة»).
+        if (r.isBooked && (_isCustomer || _isChosenProvider)) ...[
+          const SizedBox(height: AppSpacing.md),
+          AppButton(
+            label: AppStrings.chat,
+            variant: AppButtonVariant.secondary,
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute(
+                builder: (_) => ChatScreen(request: r, myUid: viewer.uid),
+              ),
+            ),
+          ),
+        ],
+
         if (!finished) ...[
           const SizedBox(height: AppSpacing.xl),
           StepsTimeline(
@@ -214,7 +229,7 @@ class _Body extends StatelessWidget {
         StreamBuilder<List<Offer>>(
           stream: requests.watchOffers(r.id),
           builder: (context, snap) {
-            final count = snap.data?.length ?? 0;
+            final count = (snap.data ?? const <Offer>[]).where((o) => !o.isExpired).length;
             return AppButton(
               label: count == 0 ? AppStrings.viewOffers : '${AppStrings.viewOffers} ($count)',
               onPressed: () => Navigator.of(context).push(
@@ -334,7 +349,8 @@ class _ContactSection extends StatelessWidget {
   }
 }
 
-/// Provider: send or update an offer (price ₪, arrival time, note).
+/// Provider: send or update an offer (Figma «إرسال عرض»): labor + materials
+/// = the price the customer sees, arrival time, validity, note.
 class _OfferForm extends StatefulWidget {
   const _OfferForm({
     required this.request,
@@ -353,32 +369,39 @@ class _OfferForm extends StatefulWidget {
 }
 
 class _OfferFormState extends State<_OfferForm> {
-  final _price = TextEditingController();
+  final _labor = TextEditingController();
+  final _materials = TextEditingController();
   final _arrival = TextEditingController();
   final _note = TextEditingController();
   late final Stream<Offer?> _mine = widget.requests.watchMyOffer(
     widget.request.id,
     widget.viewer.uid,
   );
+  int _validHours = 24;
   bool _filled = false;
   bool _editing = false;
   bool _sending = false;
   String? _priceError;
   String? _arrivalError;
 
+  int get _laborValue => int.tryParse(_labor.text.trim()) ?? 0;
+  int get _materialsValue => int.tryParse(_materials.text.trim()) ?? 0;
+  int get _total => _laborValue + _materialsValue;
+
   @override
   void dispose() {
-    _price.dispose();
+    _labor.dispose();
+    _materials.dispose();
     _arrival.dispose();
     _note.dispose();
     super.dispose();
   }
 
   Future<void> _send(bool isUpdate) async {
-    final price = int.tryParse(_price.text.trim());
     final arrival = _arrival.text.trim();
+    final total = _total;
     setState(() {
-      _priceError = (price == null || price < 1 || price > 100000) ? AppStrings.priceHint : null;
+      _priceError = (_laborValue < 1 || total > 100000) ? AppStrings.priceHint : null;
       // The rules accept up to 60 characters (keep the screen in step).
       _arrivalError = (arrival.isEmpty || arrival.length > 60) ? AppStrings.arrivalHint : null;
     });
@@ -393,8 +416,11 @@ class _OfferFormState extends State<_OfferForm> {
       Offer(
         providerId: widget.viewer.uid,
         providerName: me?.name ?? widget.viewer.name,
-        price: price!,
+        price: total,
+        laborPrice: _laborValue,
+        materialsPrice: _materialsValue,
         arrival: arrival,
+        validHours: _validHours,
         note: _note.text.trim(),
         ratingAverage: me?.ratingAverage ?? 0,
         ratingCount: me?.ratingCount ?? 0,
@@ -406,7 +432,7 @@ class _OfferFormState extends State<_OfferForm> {
         toUid: r.customerId,
         fromUid: widget.viewer.uid,
         title: AppStrings.newOffer,
-        body: '${me?.name ?? widget.viewer.name}: $price ₪',
+        body: '${me?.name ?? widget.viewer.name}: $total ₪',
         requestId: r.id,
       );
     }
@@ -426,9 +452,11 @@ class _OfferFormState extends State<_OfferForm> {
         final offer = snap.data;
         if (offer != null && !_filled) {
           _filled = true;
-          _price.text = '${offer.price}';
+          _labor.text = '${offer.laborPrice ?? offer.price}';
+          _materials.text = '${offer.materialsPrice ?? 0}';
           _arrival.text = offer.arrival;
           _note.text = offer.note ?? '';
+          _validHours = offer.validHours;
         }
 
         // Already sent: show it, with "update".
@@ -469,12 +497,48 @@ class _OfferFormState extends State<_OfferForm> {
             ),
             const SizedBox(height: AppSpacing.sm),
             AppTextField(
-              label: AppStrings.priceLabel,
-              controller: _price,
+              label: AppStrings.laborPrice,
+              controller: _labor,
               hint: AppStrings.priceHint,
               errorText: _priceError,
               keyboardType: TextInputType.number,
               inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+              onChanged: (_) => setState(() {}),
+            ),
+            const SizedBox(height: AppSpacing.md),
+            AppTextField(
+              label: AppStrings.materialsPrice,
+              controller: _materials,
+              hint: '0',
+              keyboardType: TextInputType.number,
+              inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+              onChanged: (_) => setState(() {}),
+            ),
+            const SizedBox(height: AppSpacing.md),
+            // Figma: the total the customer will see.
+            Container(
+              padding: const EdgeInsets.all(AppSpacing.cardPadding),
+              decoration: BoxDecoration(
+                color: AppColors.surfaceMuted,
+                borderRadius: BorderRadius.circular(AppRadius.lg),
+              ),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          AppStrings.offerTotal,
+                          style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w700),
+                        ),
+                        Text(AppStrings.offerTotalNote, style: AppTextStyles.caption),
+                      ],
+                    ),
+                  ),
+                  Text('$_total ₪', style: AppTextStyles.title),
+                ],
+              ),
             ),
             const SizedBox(height: AppSpacing.md),
             AppTextField(
@@ -482,6 +546,42 @@ class _OfferFormState extends State<_OfferForm> {
               controller: _arrival,
               hint: AppStrings.arrivalHint,
               errorText: _arrivalError,
+            ),
+            const SizedBox(height: AppSpacing.sm),
+            // Quick choices fill the field (Figma chips); free text still works.
+            Wrap(
+              spacing: AppSpacing.sm,
+              children: [
+                for (final a in const [
+                  AppStrings.arrivalIn2h,
+                  AppStrings.arrivalToday,
+                  AppStrings.arrivalTomorrow,
+                ])
+                  ChoiceChip(
+                    label: Text(a),
+                    selected: _arrival.text == a,
+                    shape: const StadiumBorder(),
+                    onSelected: (_) => setState(() => _arrival.text = a),
+                  ),
+              ],
+            ),
+            const SizedBox(height: AppSpacing.md),
+            Text(
+              AppStrings.offerValidity,
+              style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w700),
+            ),
+            const SizedBox(height: AppSpacing.sm),
+            Wrap(
+              spacing: AppSpacing.sm,
+              children: [
+                for (final h in const [24, 48, 72])
+                  ChoiceChip(
+                    label: Text('$h ${AppStrings.hours}'),
+                    selected: _validHours == h,
+                    shape: const StadiumBorder(),
+                    onSelected: (_) => setState(() => _validHours = h),
+                  ),
+              ],
             ),
             const SizedBox(height: AppSpacing.md),
             AppTextField(label: AppStrings.offerNoteLabel, controller: _note, maxLines: 2),

@@ -12,7 +12,9 @@ import '../../legal/presentation/legal_page_screen.dart';
 import '../../location/data/gaza_locations.dart';
 import '../../profile/data/profile_repository.dart';
 import '../../profile/domain/user_profile.dart';
+import '../../providers/domain/provider_profile.dart';
 import '../../providers/presentation/provider_card.dart';
+import '../../providers/presentation/provider_details_screen.dart';
 import 'addresses_screen.dart';
 import 'edit_profile_screen.dart';
 import 'favorites_screen.dart';
@@ -25,11 +27,15 @@ class AccountScreen extends StatefulWidget {
   const AccountScreen({
     super.key,
     required this.profile,
+    this.provider,
     required this.profiles,
     required this.authService,
   });
 
   final UserProfile profile;
+
+  /// Only for providers: their public work profile («ملفي المهني»).
+  final ProviderProfile? provider;
   final ProfileRepository profiles;
   final AuthService authService;
 
@@ -154,6 +160,13 @@ class _AccountScreenState extends State<AccountScreen> {
                 ),
                 const Divider(height: 1),
                 _Row(AppStrings.favorites, () => _push(FavoritesScreen(profile: widget.profile))),
+                if (widget.provider != null) ...[
+                  const Divider(height: 1),
+                  _Row(
+                    AppStrings.myWorkProfile,
+                    () => _push(ProviderDetailsScreen(provider: widget.provider!)),
+                  ),
+                ],
               ],
             ),
           ),

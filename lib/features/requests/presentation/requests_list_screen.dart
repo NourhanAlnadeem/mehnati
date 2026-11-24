@@ -27,10 +27,14 @@ class RequestsListScreen extends StatefulWidget {
     required this.requests,
     required this.notifications,
     this.provider,
+    this.initialTab = 0,
   });
 
-  /// Only for providers: their work profile (for the availability switch).
+  /// Only for providers: their work profile (specialization and areas).
   final ProviderProfile? provider;
+
+  /// Which tab opens first (from the provider home tiles).
+  final int initialTab;
 
   final UserProfile viewer;
   final bool asProvider;
@@ -42,7 +46,7 @@ class RequestsListScreen extends StatefulWidget {
 }
 
 class _RequestsListScreenState extends State<RequestsListScreen> {
-  int _tab = 0;
+  late int _tab = widget.initialTab;
   late final Stream<List<ServiceRequest>> _stream = widget.requests.watchMine(
     widget.viewer.uid,
     asProvider: widget.asProvider,
@@ -120,33 +124,6 @@ class _RequestsListScreenState extends State<RequestsListScreen> {
             return ListView(
               padding: const EdgeInsets.all(AppSpacing.screenPadding),
               children: [
-                // Figma provider home: «متاح لاستقبال الطلبات» switch.
-                if (widget.asProvider && widget.provider != null) ...[
-                  Container(
-                    decoration: BoxDecoration(
-                      color: AppColors.surface,
-                      borderRadius: BorderRadius.circular(AppRadius.lg),
-                      border: Border.all(color: AppColors.divider),
-                    ),
-                    child: SwitchListTile(
-                      title: Text(
-                        AppStrings.availableForRequests,
-                        style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w700),
-                      ),
-                      subtitle: Text(
-                        widget.provider!.isAvailable
-                            ? AppStrings.availableOn
-                            : AppStrings.availableOff,
-                        style: AppTextStyles.caption,
-                      ),
-                      value: widget.provider!.isAvailable,
-                      activeThumbColor: AppColors.onPrimary,
-                      activeTrackColor: AppColors.primary,
-                      onChanged: (v) => AppServices.providers.setAvailability(widget.viewer.uid, v),
-                    ),
-                  ),
-                  const SizedBox(height: AppSpacing.lg),
-                ],
                 _Segmented(
                   labels: widget.asProvider
                       ? ['${AppStrings.tabNewRequests} ($newCount)', AppStrings.tabOngoing]

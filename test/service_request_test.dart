@@ -61,4 +61,23 @@ void main() {
       expect(r.isActive, isFalse);
     }
   });
+
+  test('an offer expires after its validity hours', () {
+    Offer made(Duration ago, int hours) => Offer(
+      providerId: 'p',
+      providerName: '',
+      price: 120,
+      arrival: 'اليوم',
+      validHours: hours,
+      createdAt: DateTime.now().subtract(ago),
+    );
+    expect(made(const Duration(hours: 2), 24).isExpired, isFalse);
+    expect(made(const Duration(hours: 25), 24).isExpired, isTrue);
+    expect(made(const Duration(hours: 25), 48).isExpired, isFalse);
+  });
+
+  test('short request number uses the last 4 characters', () {
+    final r = ServiceRequest.fromFirestore('abcdef12x9', const {});
+    expect(r.shortId, '12X9');
+  });
 }

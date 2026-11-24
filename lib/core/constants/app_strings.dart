@@ -299,4 +299,38 @@ abstract final class AppStrings {
   static const String exactAddress = "العنوان التفصيلي";
   static const String addressAfterBooking = "يظهر بعد تأكيد الحجز";
   static const String sentToSeveralShort = "أُرسل لعدة حرفيين";
+
+  // Chat, provider home and schedule (Figma Common chat, Provider home)
+  static const String tabMessages = "الرسائل";
+  static const String tabSchedule = "الجدول";
+  static const String tabHome = "الرئيسية";
+  static const String chat = "محادثة";
+  static const String requestNo = "طلب #";
+  static const String writeMessage = "اكتب رسالة...";
+  static const String noChats = "لا توجد محادثات بعد. تبدأ المحادثة بعد تأكيد الحجز.";
+  static const String chatEmpty = "ابدأ المحادثة: اتفقا على الموعد وتفاصيل العمل.";
+  static const String chatClosedNote = "المحادثة متاحة بعد تأكيد الحجز فقط.";
+  static const String todaySummary = "ملخص اليوم";
+  static const String ongoingJobs = "أعمال جارية";
+  static const String earningsToday = "أرباح اليوم";
+  static const String earningsMonth = "أرباح هذا الشهر";
+  static const String earningsCashNote = "نقدًا من العملاء بعد الإنجاز";
+  static const String todayJobs = "أعمال اليوم";
+  static const String noJobsToday = "لا أعمال محجوزة اليوم.";
+  static const String scheduleNow = "جارية الآن";
+  static const String scheduleBooked = "محجوزة";
+  static const String scheduleAwaiting = "بانتظار تأكيد العميل";
+  static const String scheduleDone = "منجزة مؤخرًا";
+  static const String noSchedule = "لا أعمال محجوزة بعد. تظهر هنا بعد أن يختار العميل عرضك.";
+  static const String laborPrice = "أجرة العمل (₪)";
+  static const String materialsPrice = "المواد والرسوم (₪)";
+  static const String offerTotal = "سعر العرض للعميل";
+  static const String offerTotalNote = "بدون عمولة · يصلك المبلغ كاملًا";
+  static const String arrivalIn2h = "خلال ساعتين";
+  static const String arrivalToday = "اليوم";
+  static const String arrivalTomorrow = "غدًا";
+  static const String offerValidity = "صلاحية العرض";
+  static const String hours = "ساعة";
+  static const String labor = "أجرة";
+  static const String materials = "مواد";
 }
