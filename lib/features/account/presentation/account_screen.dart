@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
 
+import '../../../app/services.dart';
 import '../../../core/constants/app_strings.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/app_text_styles.dart';
 import '../../../core/utils/phone_number.dart';
 import '../../../core/widgets/app_button.dart';
+import '../../admin/presentation/admin_screen.dart';
 import '../../auth/data/auth_service.dart';
 import '../../legal/data/legal_texts.dart';
 import '../../legal/presentation/legal_page_screen.dart';
@@ -15,14 +17,14 @@ import '../../profile/domain/user_profile.dart';
 import '../../providers/domain/provider_profile.dart';
 import '../../providers/presentation/provider_card.dart';
 import '../../providers/presentation/provider_details_screen.dart';
+import '../../reports/presentation/report_screens.dart';
 import 'addresses_screen.dart';
 import 'edit_profile_screen.dart';
 import 'favorites_screen.dart';
 
 /// "حسابي" (Figma Common 11).
 ///
-/// Version 1 shows only items that work. Postponed rows from Figma:
-/// saved addresses, payment methods, favorites, my reports, language.
+/// Admins also see «لوحة الإدارة».
 class AccountScreen extends StatefulWidget {
   const AccountScreen({
     super.key,
@@ -160,6 +162,8 @@ class _AccountScreenState extends State<AccountScreen> {
                 ),
                 const Divider(height: 1),
                 _Row(AppStrings.favorites, () => _push(FavoritesScreen(profile: widget.profile))),
+                const Divider(height: 1),
+                _Row(AppStrings.myReports, () => _push(MyReportsScreen(viewer: widget.profile))),
                 if (widget.provider != null) ...[
                   const Divider(height: 1),
                   _Row(
@@ -169,6 +173,23 @@ class _AccountScreenState extends State<AccountScreen> {
                 ],
               ],
             ),
+          ),
+          // Only for users listed in admins/{uid} (checked by the rules too).
+          StreamBuilder<bool>(
+            stream: AppServices.admin.watchIsAdmin(widget.profile.uid),
+            builder: (context, snap) {
+              if (snap.data != true) return const SizedBox.shrink();
+              return Padding(
+                padding: const EdgeInsets.only(top: AppSpacing.md),
+                child: _Card(
+                  padding: EdgeInsets.zero,
+                  child: _Row(
+                    AppStrings.adminPanel,
+                    () => _push(AdminScreen(admin: widget.profile)),
+                  ),
+                ),
+              );
+            },
           ),
           const SizedBox(height: AppSpacing.xl),
           Text(

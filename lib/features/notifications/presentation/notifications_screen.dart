@@ -60,6 +60,8 @@ class NotificationsScreen extends StatelessWidget {
                   borderRadius: BorderRadius.circular(AppRadius.lg),
                   onTap: () {
                     if (!n.read) notifications.markRead(viewer.uid, n.id);
+                    // Account notices (e.g. profile approved) have no request.
+                    if (n.requestId.isEmpty) return;
                     Navigator.of(context).push(
                       MaterialPageRoute(
                         builder: (_) => RequestDetailsScreen(

@@ -12,6 +12,7 @@ import '../../requests/domain/service_request.dart';
 import '../../requests/presentation/request_details_screen.dart';
 import '../../requests/presentation/request_widgets.dart';
 import '../../requests/presentation/requests_list_screen.dart';
+import 'approval_status_view.dart';
 
 /// Provider «الرئيسية» (Figma Provider home): availability switch,
 /// today's summary, earnings, and booked jobs.
@@ -52,6 +53,8 @@ class ProviderHomeScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Until the admin approves the profile, show «حالة الاعتماد».
+    if (!provider.isApproved) return ApprovalStatusView(viewer: viewer, provider: provider);
     return Scaffold(
       appBar: AppBar(
         title: const Text(AppStrings.tabHome),

@@ -56,7 +56,8 @@ class ProviderRepository {
         byId[doc.id] = ProviderProfile.fromFirestore(doc.id, doc.data());
       }
     }
-    return byId.values.toList();
+    // Customers see approved providers only.
+    return byId.values.where((p) => p.isApproved).toList();
   }
 
   /// Providers of [specializationId] who cover [areaId].
@@ -74,9 +75,10 @@ class ProviderRepository {
         .limit(50)
         .snapshots()
         .map(
-          (query) => [
-            for (final doc in query.docs) ProviderProfile.fromFirestore(doc.id, doc.data()),
-          ],
+          (query) =>
+              [for (final doc in query.docs) ProviderProfile.fromFirestore(doc.id, doc.data())]
+                  .where((p) => p.isApproved)
+                  .toList(),
         );
   }
 }

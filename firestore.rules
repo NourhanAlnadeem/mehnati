@@ -15,6 +15,24 @@ service cloud.firestore {
       return signedIn() && request.auth.uid == uid;
     }
 
+    // Admins are listed in admins/{uid}. Only the project owner can add
+    // one, by hand in the Firebase Console (no rule allows writing there).
+    function isAdmin() {
+      return signedIn() && exists(/databases/$(database)/documents/admins/$(request.auth.uid));
+    }
+
+    // A provider approved by the admin (old profiles without the field are not).
+    function isApproved(uid) {
+      return get(/databases/$(database)/documents/providers/$(uid)).data
+        .get('verificationStatus', '') == 'approved';
+    }
+
+    match /admins/{uid} {
+      // Each user may only check whether they themselves are an admin.
+      allow read: if isOwner(uid);
+      allow write: if false;
+    }
+
     // Checks the shape of a user profile before it is saved.
     function validProfile(data) {
       return data.keys().hasOnly(['phone', 'name', 'role', 'governorateId', 'areaId',
@@ -65,7 +83,8 @@ service cloud.firestore {
     function validProvider(data) {
       return data.keys().hasOnly(['name', 'specializationId', 'governorateId', 'areaId',
                                   'coverageAreaIds', 'bio', 'yearsExperience', 'ratingAverage', 'ratingCount',
-                                  'lastReviewId', 'isAvailable', 'updatedAt'])
+                                  'lastReviewId', 'isAvailable', 'verificationStatus',
+                                  'rejectReason', 'reviewedAt', 'updatedAt'])
         && (!('isAvailable' in data) || data.isAvailable is bool)
         && data.keys().hasAll(['name', 'specializationId', 'governorateId', 'areaId',
                                'coverageAreaIds'])
@@ -89,7 +108,10 @@ service cloud.firestore {
         && validProvider(request.resource.data)
         && get(/databases/$(database)/documents/users/$(uid)).data.role == 'provider'
         && request.resource.data.ratingAverage == 0
-        && request.resource.data.ratingCount == 0;
+        && request.resource.data.ratingCount == 0
+        // Every new provider waits for the admin's review.
+        && request.resource.data.verificationStatus == 'pending'
+        && !('rejectReason' in request.resource.data);
 
       // 1) The provider edits their own profile (not the rating).
       // 2) A customer adds ONE rating, in the same batch as a new review:
@@ -97,7 +119,20 @@ service cloud.firestore {
       allow update: if (isOwner(uid)
           && validProvider(request.resource.data)
           && request.resource.data.ratingAverage == resource.data.ratingAverage
-          && request.resource.data.ratingCount == resource.data.ratingCount)
+          && request.resource.data.ratingCount == resource.data.ratingCount
+          // The provider cannot approve themselves. They may only send a
+          // rejected (or old, unreviewed) profile back for review.
+          && (request.resource.data.get('verificationStatus', '')
+                == resource.data.get('verificationStatus', '')
+              || (resource.data.get('verificationStatus', 'rejected') == 'rejected'
+                  && request.resource.data.verificationStatus == 'pending'))
+          && request.resource.data.get('rejectReason', '') in
+               [resource.data.get('rejectReason', ''), ''])
+        // The admin approves or rejects (with a reason).
+        || (isAdmin()
+          && request.resource.data.diff(resource.data).affectedKeys()
+               .hasOnly(['verificationStatus', 'rejectReason', 'reviewedAt'])
+          && request.resource.data.verificationStatus in ['approved', 'rejected'])
         || (signedIn()
           && request.resource.data.diff(resource.data).affectedKeys()
                .hasOnly(['ratingAverage', 'ratingCount', 'lastReviewId'])
@@ -138,6 +173,7 @@ service cloud.firestore {
     function canOfferOn(data) {
       return signedIn()
         && exists(/databases/$(database)/documents/providers/$(request.auth.uid))
+        && isApproved(request.auth.uid)
         && ((data.mode == 'broadcast' && data.status == 'open'
               && get(/databases/$(database)/documents/providers/$(request.auth.uid)).data.specializationId
                  == data.specializationId)
@@ -160,7 +196,8 @@ service cloud.firestore {
         && ((request.resource.data.mode == 'direct'
               && request.resource.data.status == 'pending'
               && request.resource.data.providerId != request.auth.uid
-              && exists(/databases/$(database)/documents/providers/$(request.resource.data.providerId)))
+              && exists(/databases/$(database)/documents/providers/$(request.resource.data.providerId))
+              && isApproved(request.resource.data.providerId))
           || (request.resource.data.mode == 'broadcast'
               && request.resource.data.status == 'open'
               && request.resource.data.providerId == ''))
@@ -177,11 +214,14 @@ service cloud.firestore {
               || statusMove('confirmed', 'onTheWay')
               || statusMove('confirmed', 'inProgress')
               || statusMove('onTheWay', 'inProgress')
-              || statusMove('inProgress', 'done')))
+              || statusMove('inProgress', 'done')
+              || statusMove('confirmed', 'cancelled')
+              || statusMove('onTheWay', 'cancelled')))
         // Customer (status only): cancel before booking, confirm completion.
         || (onlyStatusChanges() && request.auth.uid == resource.data.customerId
           && (statusMove('open', 'cancelled')
               || statusMove('pending', 'cancelled')
+              || statusMove('confirmed', 'cancelled')
               || statusMove('done', 'completed')))
         // Customer chooses an offer: provider and price must match that offer.
         || (request.auth.uid == resource.data.customerId
@@ -260,6 +300,35 @@ service cloud.firestore {
     // ---------------------------------------------------------------
     // notifications/{uid}/items/{id}: in-app notifications.
     // ---------------------------------------------------------------
+    // reports/{id}: «إبلاغ أو نزاع» about a request, from one of its parties.
+    match /reports/{reportId} {
+      allow read: if signedIn()
+        && (resource.data.reporterId == request.auth.uid || isAdmin());
+      allow create: if signedIn()
+        && request.resource.data.reporterId == request.auth.uid
+        && request.resource.data.keys().hasOnly(['reporterId', 'reporterName', 'requestId',
+             'requestTitle', 'againstUid', 'type', 'reason', 'details', 'status',
+             'createdAt', 'updatedAt'])
+        && request.resource.data.status == 'received'
+        && request.resource.data.type in ['dispute', 'behavior', 'fraud', 'other']
+        && request.resource.data.reason is string && request.resource.data.reason.size() <= 100
+        && request.resource.data.details is string
+        && request.resource.data.details.size() >= 5 && request.resource.data.details.size() <= 1000
+        // Only a party of the request, and only about the other party.
+        && isParty(get(/databases/$(database)/documents/requests/$(request.resource.data.requestId)).data)
+        && request.resource.data.againstUid in [
+             get(/databases/$(database)/documents/requests/$(request.resource.data.requestId)).data.customerId,
+             get(/databases/$(database)/documents/requests/$(request.resource.data.requestId)).data.providerId]
+        && request.resource.data.againstUid != request.auth.uid;
+      // Only the admin moves it on: received -> reviewing -> resolved.
+      allow update: if isAdmin()
+        && request.resource.data.diff(resource.data).affectedKeys()
+             .hasOnly(['status', 'adminNote', 'updatedAt'])
+        && request.resource.data.status in ['received', 'reviewing', 'resolved']
+        && request.resource.data.get('adminNote', '').size() <= 500;
+      allow delete: if false;
+    }
+
     match /notifications/{uid}/items/{itemId} {
       allow read, delete: if isOwner(uid);
       // The receiver may only mark it as read.

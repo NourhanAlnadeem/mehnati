@@ -1,5 +1,8 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 
+/// Admin review of a provider (Figma «حالة الاعتماد»).
+enum VerificationStatus { pending, approved, rejected }
+
 /// The public "work profile" of a service provider: `providers/{uid}`.
 ///
 /// It is separate from `users/{uid}` on purpose: users/{uid} is private
@@ -18,6 +21,8 @@ class ProviderProfile {
     this.isAvailable = true,
     this.ratingAverage = 0,
     this.ratingCount = 0,
+    this.verificationStatus = VerificationStatus.pending,
+    this.rejectReason,
   });
 
   final String uid;
@@ -45,6 +50,14 @@ class ProviderProfile {
   final double ratingAverage;
   final int ratingCount;
 
+  /// Only approved providers appear to customers and receive requests.
+  final VerificationStatus verificationStatus;
+
+  /// Why the admin rejected the profile (shown to the provider).
+  final String? rejectReason;
+
+  bool get isApproved => verificationStatus == VerificationStatus.approved;
+
   factory ProviderProfile.fromFirestore(String uid, Map<String, dynamic> data) {
     return ProviderProfile(
       uid: uid,
@@ -58,6 +71,10 @@ class ProviderProfile {
       isAvailable: data['isAvailable'] as bool? ?? true,
       ratingAverage: (data['ratingAverage'] as num?)?.toDouble() ?? 0,
       ratingCount: (data['ratingCount'] as num?)?.toInt() ?? 0,
+      verificationStatus:
+          VerificationStatus.values.asNameMap()[data['verificationStatus']] ??
+          VerificationStatus.pending,
+      rejectReason: data['rejectReason'] as String?,
     );
   }
 
@@ -72,6 +89,7 @@ class ProviderProfile {
     'isAvailable': isAvailable,
     'ratingAverage': ratingAverage,
     'ratingCount': ratingCount,
+    'verificationStatus': verificationStatus.name,
     'updatedAt': FieldValue.serverTimestamp(),
   };
 }

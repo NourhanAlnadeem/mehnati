@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../../core/constants/app_strings.dart';
+import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/app_text_styles.dart';
 import '../../../core/utils/arabic_text.dart';
@@ -19,12 +20,21 @@ import 'provider_card.dart';
 /// "إكمال ملف المزوّد" (Figma Provider 1) as ONE form:
 /// specialization (one only), years of experience, coverage areas, bio.
 ///
-/// Not in version 1: ID photo upload and admin review (there is no admin
-/// panel yet), so the provider is active right after saving.
+/// After saving, the profile waits for the admin's review (Figma
+/// «إرسال للمراجعة»). A rejected provider comes back here with [existing]
+/// to fix the profile and send it again.
 class ProviderSetupFlow extends StatefulWidget {
-  const ProviderSetupFlow({super.key, required this.profile, required this.repository});
+  const ProviderSetupFlow({
+    super.key,
+    required this.profile,
+    required this.repository,
+    this.existing,
+  });
 
   final UserProfile profile;
+
+  /// The rejected profile being corrected (null for a new provider).
+  final ProviderProfile? existing;
   final ProviderRepository repository;
 
   @override
@@ -32,12 +42,12 @@ class ProviderSetupFlow extends StatefulWidget {
 }
 
 class _ProviderSetupFlowState extends State<ProviderSetupFlow> {
-  String? _specializationId;
+  late String? _specializationId = widget.existing?.specializationId;
 
   /// Starts with the provider's own area already selected.
-  late Set<String> _coverage = {widget.profile.areaId};
-  final _years = TextEditingController();
-  final _bio = TextEditingController();
+  late Set<String> _coverage = widget.existing?.coverageAreaIds.toSet() ?? {widget.profile.areaId};
+  late final _years = TextEditingController(text: widget.existing?.yearsExperience?.toString());
+  late final _bio = TextEditingController(text: widget.existing?.bio);
   bool _showErrors = false;
 
   @override
@@ -105,8 +115,14 @@ class _ProviderSetupFlowState extends State<ProviderSetupFlow> {
         coverageAreaIds: _coverage.toList(),
         bio: _bio.text.trim(),
         yearsExperience: int.tryParse(_years.text.trim()),
+        // Keep what the provider cannot change themselves.
+        isAvailable: widget.existing?.isAvailable ?? true,
+        ratingAverage: widget.existing?.ratingAverage ?? 0,
+        ratingCount: widget.existing?.ratingCount ?? 0,
+        verificationStatus: VerificationStatus.pending,
       ),
     );
+    if (widget.existing != null && mounted) Navigator.of(context).pop();
     // AuthGate listens to providers/{uid} and moves on by itself.
   }
 
@@ -165,12 +181,30 @@ class _ProviderSetupFlowState extends State<ProviderSetupFlow> {
                     hint: AppStrings.bioHint,
                     maxLines: 4,
                   ),
+                  const SizedBox(height: AppSpacing.lg),
+                  // Figma: tells the provider about the review before sending.
+                  Container(
+                    padding: const EdgeInsets.all(AppSpacing.cardPadding),
+                    decoration: BoxDecoration(
+                      color: AppColors.surfaceMuted,
+                      borderRadius: BorderRadius.circular(AppRadius.lg),
+                    ),
+                    child: Row(
+                      children: [
+                        const Icon(Icons.verified_user_outlined, color: AppColors.primary),
+                        const SizedBox(width: AppSpacing.sm),
+                        Expanded(
+                          child: Text(AppStrings.reviewNote, style: AppTextStyles.secondary),
+                        ),
+                      ],
+                    ),
+                  ),
                 ],
               ),
             ),
             Padding(
               padding: const EdgeInsets.all(AppSpacing.screenPadding),
-              child: AppButton(label: AppStrings.save, onPressed: _save),
+              child: AppButton(label: AppStrings.sendForReview, onPressed: _save),
             ),
           ],
         ),

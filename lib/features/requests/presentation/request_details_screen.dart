@@ -14,6 +14,8 @@ import '../../location/data/gaza_locations.dart';
 import '../../notifications/data/notification_repository.dart';
 import '../../profile/domain/user_profile.dart';
 import '../../providers/data/specializations.dart';
+import '../../reports/data/report_repository.dart';
+import '../../reports/presentation/report_screens.dart';
 import '../../reviews/presentation/rate_screen.dart';
 import '../data/request_repository.dart';
 import '../domain/service_request.dart';
@@ -194,7 +196,7 @@ class _Body extends StatelessWidget {
         ];
       }
       if (!_isChosenProvider) return const [];
-      return switch (r.status) {
+      final stage = switch (r.status) {
         RequestStatus.confirmed => [
           AppButton(
             label: AppStrings.imOnTheWay,
@@ -219,8 +221,9 @@ class _Body extends StatelessWidget {
             onPressed: () => _move(RequestStatus.done, AppStrings.notifDone),
           ),
         ],
-        _ => const [],
+        _ => const <Widget>[],
       };
+      return [...stage, ..._providerJobActions(context)];
     }
 
     // ----- Customer -----
@@ -253,6 +256,16 @@ class _Body extends StatelessWidget {
         ),
       ];
     }
+    if (r.status == RequestStatus.confirmed) {
+      return [
+        AppButton(
+          label: AppStrings.cancelBooking,
+          variant: AppButtonVariant.danger,
+          onPressed: () => _confirmCancel(context),
+        ),
+        _reportButton(context),
+      ];
+    }
     if (r.status == RequestStatus.done) {
       return [
         Text(AppStrings.payCashNote, style: AppTextStyles.secondary, textAlign: TextAlign.center),
@@ -261,11 +274,15 @@ class _Body extends StatelessWidget {
           label: AppStrings.confirmCompletion,
           onPressed: () => _move(RequestStatus.completed, AppStrings.notifCompletedByCustomer),
         ),
+        // Figma: «أو تبلّغ عن مشكلة قبل الدفع».
+        _reportButton(context),
       ];
     }
+    if (r.isOngoing) return [_reportButton(context)];
     if (r.status == RequestStatus.completed) {
       // Rate once: the button disappears after the review exists.
       return [
+        _reportButton(context),
         StreamBuilder<bool>(
           stream: AppServices.reviews.watchExists(r.id),
           builder: (context, snap) {
@@ -283,6 +300,141 @@ class _Body extends StatelessWidget {
       ];
     }
     return const [];
+  }
+}
+
+extension on _Body {
+  /// «إبلاغ عن مشكلة» → the report form for this request.
+  Widget _reportButton(
+    BuildContext context, {
+    ReportType type = ReportType.dispute,
+    String? reason,
+  }) {
+    return Padding(
+      padding: const EdgeInsets.only(top: AppSpacing.sm),
+      child: TextButton.icon(
+        onPressed: () => Navigator.of(context).push(
+          MaterialPageRoute(
+            builder: (_) => ReportFormScreen(
+              request: request,
+              viewer: viewer,
+              initialType: type,
+              initialReason: reason,
+            ),
+          ),
+        ),
+        icon: const Icon(Icons.flag_outlined, color: AppColors.error),
+        label: Text(
+          AppStrings.reportProblem,
+          style: AppTextStyles.body.copyWith(color: AppColors.error),
+        ),
+      ),
+    );
+  }
+
+  /// Cancelling a booking cannot be undone, so we always ask first.
+  Future<void> _confirmCancel(BuildContext context) async {
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        content: const Text(AppStrings.cancelBookingConfirm),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(false),
+            child: const Text(AppStrings.back),
+          ),
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(true),
+            child: const Text(AppStrings.cancelBooking, style: TextStyle(color: AppColors.error)),
+          ),
+        ],
+      ),
+    );
+    if (ok == true) _move(RequestStatus.cancelled, AppStrings.notifBookingCancelled);
+  }
+
+  /// «تغيير الموعد»: the new time goes to the customer as a chat message.
+  Future<void> _proposeTime(BuildContext context) async {
+    final controller = TextEditingController();
+    final time = await showDialog<String>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text(AppStrings.proposeTime),
+        content: TextField(
+          controller: controller,
+          autofocus: true,
+          decoration: const InputDecoration(hintText: AppStrings.newTimeHint),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(),
+            child: const Text(AppStrings.back),
+          ),
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(controller.text.trim()),
+            child: const Text(AppStrings.sendRequest),
+          ),
+        ],
+      ),
+    );
+    controller.dispose();
+    if (time == null || time.isEmpty) return;
+    AppServices.chat.send(request.id, viewer.uid, '${AppStrings.proposeTimeMsg} $time');
+    if (context.mounted) {
+      Navigator.of(context).push(
+        MaterialPageRoute(
+          builder: (_) => ChatScreen(request: request, myUid: viewer.uid),
+        ),
+      );
+    }
+  }
+
+  /// Figma «تفاصيل العمل»: تغيير الموعد · العميل غير موجود · إلغاء.
+  List<Widget> _providerJobActions(BuildContext context) {
+    final r = request;
+    if (!(r.status == RequestStatus.confirmed ||
+        r.status == RequestStatus.onTheWay ||
+        r.status == RequestStatus.inProgress)) {
+      return const [];
+    }
+    final canCancel = r.status != RequestStatus.inProgress;
+    return [
+      const SizedBox(height: AppSpacing.sm),
+      Row(
+        children: [
+          Expanded(
+            child: OutlinedButton(
+              onPressed: () => _proposeTime(context),
+              child: const Text(AppStrings.changeTime),
+            ),
+          ),
+          const SizedBox(width: AppSpacing.sm),
+          Expanded(
+            child: OutlinedButton(
+              onPressed: () => Navigator.of(context).push(
+                MaterialPageRoute(
+                  builder: (_) => ReportFormScreen(
+                    request: r,
+                    viewer: viewer,
+                    initialReason: AppStrings.reasonCustomerAbsent,
+                  ),
+                ),
+              ),
+              child: const Text(AppStrings.customerAbsent),
+            ),
+          ),
+          if (canCancel) ...[
+            const SizedBox(width: AppSpacing.sm),
+            OutlinedButton(
+              onPressed: () => _confirmCancel(context),
+              style: OutlinedButton.styleFrom(foregroundColor: AppColors.error),
+              child: const Text(AppStrings.cancelBooking),
+            ),
+          ],
+        ],
+      ),
+      _reportButton(context),
+    ];
   }
 }
 

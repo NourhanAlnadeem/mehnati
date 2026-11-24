@@ -1,9 +1,11 @@
+import '../features/admin/data/admin_repository.dart';
 import '../features/auth/data/auth_service.dart';
 import '../features/chat/data/chat_repository.dart';
 import '../features/chat/data/chat_seen_store.dart';
 import '../features/notifications/data/notification_repository.dart';
 import '../features/profile/data/profile_repository.dart';
 import '../features/providers/data/provider_repository.dart';
+import '../features/reports/data/report_repository.dart';
 import '../features/requests/data/request_repository.dart';
 import '../features/reviews/data/review_repository.dart';
 
@@ -22,4 +24,6 @@ abstract final class AppServices {
   static final reviews = ReviewRepository();
   static final chat = ChatRepository();
   static final chatSeen = ChatSeenStore();
+  static final reports = ReportRepository();
+  static final admin = AdminRepository();
 }

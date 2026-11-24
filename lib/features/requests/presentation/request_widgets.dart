@@ -200,7 +200,7 @@ class StepsTimeline extends StatelessWidget {
                             color: i <= current ? AppColors.textPrimary : AppColors.textMuted,
                           ),
                         ),
-                        Text(steps[i].$2, style: AppTextStyles.caption),
+                        if (steps[i].$2.isNotEmpty) Text(steps[i].$2, style: AppTextStyles.caption),
                       ],
                     ),
                   ),
