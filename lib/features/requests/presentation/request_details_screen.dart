@@ -120,11 +120,18 @@ class _Body extends StatelessWidget {
         _Info(AppStrings.requestLocationLabel, place),
         _Info(AppStrings.preferredTimeLabel, preferredTimeLabel(r)),
 
-        // Phone: readable only after acceptance (protected by the rules).
+        // Phone: shown only after acceptance.
+        // Two locks: the server rules refuse to send it before acceptance,
+        // AND the screen does not even ask for it before acceptance.
+        // The second lock matters when two accounts use the same phone:
+        // Firestore's local cache may still hold the number written by the
+        // other account, and the server's refusal does not erase that copy.
         const SizedBox(height: AppSpacing.sm),
         Text(AppStrings.contactPhone, style: AppTextStyles.caption),
         StreamBuilder<String?>(
-          stream: requests.watchContactPhone(r.id, ofProvider: !isProvider),
+          stream: (r.status == RequestStatus.accepted || r.status == RequestStatus.completed)
+              ? requests.watchContactPhone(r.id, ofProvider: !isProvider)
+              : Stream<String?>.value(null),
           builder: (context, snap) {
             final phone = snap.data;
             if (phone == null) {
