@@ -54,7 +54,8 @@ service cloud.firestore {
     function validProvider(data) {
       return data.keys().hasOnly(['name', 'specializationId', 'governorateId', 'areaId',
                                   'coverageAreaIds', 'bio', 'yearsExperience', 'ratingAverage', 'ratingCount',
-                                  'updatedAt'])
+                                  'lastReviewId', 'isAvailable', 'updatedAt'])
+        && (!('isAvailable' in data) || data.isAvailable is bool)
         && data.keys().hasAll(['name', 'specializationId', 'governorateId', 'areaId',
                                'coverageAreaIds'])
         && data.name is string && data.name.size() >= 2 && data.name.size() <= 60
@@ -79,10 +80,23 @@ service cloud.firestore {
         && request.resource.data.ratingAverage == 0
         && request.resource.data.ratingCount == 0;
 
-      allow update: if isOwner(uid)
-        && validProvider(request.resource.data)
-        && request.resource.data.ratingAverage == resource.data.ratingAverage
-        && request.resource.data.ratingCount == resource.data.ratingCount;
+      // 1) The provider edits their own profile (not the rating).
+      // 2) A customer adds ONE rating, in the same batch as a new review:
+      //    count goes up by exactly 1 and the average matches the math.
+      allow update: if (isOwner(uid)
+          && validProvider(request.resource.data)
+          && request.resource.data.ratingAverage == resource.data.ratingAverage
+          && request.resource.data.ratingCount == resource.data.ratingCount)
+        || (signedIn()
+          && request.resource.data.diff(resource.data).affectedKeys()
+               .hasOnly(['ratingAverage', 'ratingCount', 'lastReviewId'])
+          && request.resource.data.ratingCount == resource.data.ratingCount + 1
+          && !exists(/databases/$(database)/documents/reviews/$(request.resource.data.lastReviewId))
+          && getAfter(/databases/$(database)/documents/reviews/$(request.resource.data.lastReviewId)).data.providerId == uid
+          && getAfter(/databases/$(database)/documents/reviews/$(request.resource.data.lastReviewId)).data.customerId == request.auth.uid
+          && math.abs(request.resource.data.ratingAverage * request.resource.data.ratingCount
+               - (resource.data.ratingAverage * resource.data.ratingCount
+                  + getAfter(/databases/$(database)/documents/reviews/$(request.resource.data.lastReviewId)).data.stars)) < 0.01);
 
       allow delete: if isOwner(uid);
     }
@@ -172,6 +186,26 @@ service cloud.firestore {
         && request.resource.data.title is string && request.resource.data.title.size() <= 100
         && request.resource.data.body is string && request.resource.data.body.size() <= 300
         && request.resource.data.read == false;
+    }
+
+    // ---------------------------------------------------------------
+    // reviews/{requestId}: one rating per finished request.
+    // ---------------------------------------------------------------
+    match /reviews/{requestId} {
+      function req() {
+        return get(/databases/$(database)/documents/requests/$(requestId)).data;
+      }
+      allow read: if signedIn();
+      allow create: if signedIn()
+        && request.resource.data.customerId == request.auth.uid
+        && req().customerId == request.auth.uid
+        && req().status == 'completed'
+        && request.resource.data.providerId == req().providerId
+        && request.resource.data.keys().hasOnly(['providerId', 'customerId', 'customerName', 'stars', 'comment', 'createdAt'])
+        && request.resource.data.stars is int
+        && request.resource.data.stars >= 1 && request.resource.data.stars <= 5
+        && request.resource.data.comment is string && request.resource.data.comment.size() <= 300;
+      allow update, delete: if false;
     }
   }
 }

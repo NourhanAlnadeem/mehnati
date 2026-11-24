@@ -63,7 +63,17 @@ class ProviderCard extends StatelessWidget {
                   children: [
                     Text(provider.name, style: AppTextStyles.title),
                     Text('$specialization · $rating', style: AppTextStyles.secondary),
-                    if (tag != null) ...[const SizedBox(height: AppSpacing.sm), PillTag(tag)],
+                    if (tag != null || !provider.isAvailable) ...[
+                      const SizedBox(height: AppSpacing.sm),
+                      Wrap(
+                        spacing: AppSpacing.sm,
+                        runSpacing: AppSpacing.xs,
+                        children: [
+                          if (tag != null) PillTag(tag),
+                          if (!provider.isAvailable) const PillTag(AppStrings.notAvailableNow),
+                        ],
+                      ),
+                    ],
                   ],
                 ),
               ),

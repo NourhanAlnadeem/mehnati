@@ -49,6 +49,7 @@ class _SearchResultsScreenState extends State<SearchResultsScreen> {
 
   bool _onlyMyArea = false;
   bool _byRating = false;
+  bool _onlyAvailable = false;
 
   @override
   void dispose() {
@@ -65,7 +66,7 @@ class _SearchResultsScreenState extends State<SearchResultsScreen> {
       final specialization = Specializations.byId(p.specializationId)?.name ?? '';
       final matchesText = arabicContains('${p.name} $specialization ${p.bio ?? ''}', query);
       final coversMe = p.coverageAreaIds.contains(myArea);
-      return matchesText && (!_onlyMyArea || coversMe);
+      return matchesText && (!_onlyMyArea || coversMe) && (!_onlyAvailable || p.isAvailable);
     }).toList();
 
     list.sort((a, b) {
@@ -123,6 +124,11 @@ class _SearchResultsScreenState extends State<SearchResultsScreen> {
                     label: AppStrings.filterRating,
                     selected: _byRating,
                     onTap: () => setState(() => _byRating = !_byRating),
+                  ),
+                  _FilterPill(
+                    label: AppStrings.filterAvailable,
+                    selected: _onlyAvailable,
+                    onTap: () => setState(() => _onlyAvailable = !_onlyAvailable),
                   ),
                 ],
               ),

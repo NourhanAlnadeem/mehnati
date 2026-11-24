@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../../../app/services.dart';
 import '../../../core/constants/app_strings.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
@@ -11,6 +12,7 @@ import '../../location/data/gaza_locations.dart';
 import '../../notifications/data/notification_repository.dart';
 import '../../profile/domain/user_profile.dart';
 import '../../providers/data/specializations.dart';
+import '../../reviews/presentation/rate_screen.dart';
 import '../data/request_repository.dart';
 import '../domain/service_request.dart';
 import 'request_widgets.dart';
@@ -171,13 +173,13 @@ class _Body extends StatelessWidget {
         ],
 
         const SizedBox(height: AppSpacing.lg),
-        ..._actions(),
+        ..._actions(context),
       ],
     );
   }
 
   /// Buttons allowed for this viewer and status (the rules enforce the same).
-  List<Widget> _actions() {
+  List<Widget> _actions(BuildContext context) {
     final r = request;
     if (isProvider && r.status == RequestStatus.pending) {
       return [
@@ -207,6 +209,25 @@ class _Body extends StatelessWidget {
           label: AppStrings.cancelRequest,
           variant: AppButtonVariant.danger,
           onPressed: () => _move(RequestStatus.cancelled, AppStrings.notifCancelled),
+        ),
+      ];
+    }
+    if (!isProvider && r.status == RequestStatus.completed) {
+      // Rate once: the button disappears after the review exists.
+      return [
+        StreamBuilder<bool>(
+          stream: AppServices.reviews.watchExists(r.id),
+          builder: (context, snap) {
+            if (snap.data != false) return const SizedBox.shrink();
+            return AppButton(
+              label: 'قيّم الحرفي',
+              onPressed: () => Navigator.of(context).push(
+                MaterialPageRoute(
+                  builder: (_) => RateScreen(request: r, customer: viewer),
+                ),
+              ),
+            );
+          },
         ),
       ];
     }

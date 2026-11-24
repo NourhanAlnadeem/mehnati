@@ -15,6 +15,7 @@ class ProviderProfile {
     required this.coverageAreaIds,
     this.bio,
     this.yearsExperience,
+    this.isAvailable = true,
     this.ratingAverage = 0,
     this.ratingCount = 0,
   });
@@ -38,6 +39,9 @@ class ProviderProfile {
   /// Years of experience (optional, shown to customers).
   final int? yearsExperience;
 
+  /// «متاح لاستقبال الطلبات» (Figma provider home). Customers can filter by it.
+  final bool isAvailable;
+
   final double ratingAverage;
   final int ratingCount;
 
@@ -51,6 +55,7 @@ class ProviderProfile {
       coverageAreaIds: List<String>.from(data['coverageAreaIds'] as List? ?? const []),
       bio: data['bio'] as String?,
       yearsExperience: (data['yearsExperience'] as num?)?.toInt(),
+      isAvailable: data['isAvailable'] as bool? ?? true,
       ratingAverage: (data['ratingAverage'] as num?)?.toDouble() ?? 0,
       ratingCount: (data['ratingCount'] as num?)?.toInt() ?? 0,
     );
@@ -64,6 +69,7 @@ class ProviderProfile {
     'coverageAreaIds': coverageAreaIds,
     if (bio != null && bio!.isNotEmpty) 'bio': bio,
     if (yearsExperience != null) 'yearsExperience': yearsExperience,
+    'isAvailable': isAvailable,
     'ratingAverage': ratingAverage,
     'ratingCount': ratingCount,
     'updatedAt': FieldValue.serverTimestamp(),

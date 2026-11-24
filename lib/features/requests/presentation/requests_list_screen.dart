@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
 
+import '../../../app/services.dart';
 import '../../../core/constants/app_strings.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/app_text_styles.dart';
 import '../../notifications/data/notification_repository.dart';
 import '../../profile/domain/user_profile.dart';
+import '../../providers/domain/provider_profile.dart';
 import '../../providers/presentation/provider_card.dart';
 import '../data/request_repository.dart';
 import '../domain/service_request.dart';
@@ -21,7 +23,11 @@ class RequestsListScreen extends StatefulWidget {
     required this.asProvider,
     required this.requests,
     required this.notifications,
+    this.provider,
   });
+
+  /// Only for providers: their work profile (for the availability switch).
+  final ProviderProfile? provider;
 
   final UserProfile viewer;
   final bool asProvider;
@@ -70,6 +76,33 @@ class _RequestsListScreenState extends State<RequestsListScreen> {
           return ListView(
             padding: const EdgeInsets.all(AppSpacing.screenPadding),
             children: [
+              // Figma provider home: «متاح لاستقبال الطلبات» switch.
+              if (widget.asProvider && widget.provider != null) ...[
+                Container(
+                  decoration: BoxDecoration(
+                    color: AppColors.surface,
+                    borderRadius: BorderRadius.circular(AppRadius.lg),
+                    border: Border.all(color: AppColors.divider),
+                  ),
+                  child: SwitchListTile(
+                    title: Text(
+                      AppStrings.availableForRequests,
+                      style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w700),
+                    ),
+                    subtitle: Text(
+                      widget.provider!.isAvailable
+                          ? AppStrings.availableOn
+                          : AppStrings.availableOff,
+                      style: AppTextStyles.caption,
+                    ),
+                    value: widget.provider!.isAvailable,
+                    activeThumbColor: AppColors.onPrimary,
+                    activeTrackColor: AppColors.primary,
+                    onChanged: (v) => AppServices.providers.setAvailability(widget.viewer.uid, v),
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.lg),
+              ],
               _Segmented(
                 labels: widget.asProvider
                     ? ['${AppStrings.tabNewRequests} ($newCount)', AppStrings.tabOngoing]

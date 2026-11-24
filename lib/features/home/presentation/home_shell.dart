@@ -58,6 +58,7 @@ class _HomeShellState extends State<HomeShell> {
     final requestsTab = RequestsListScreen(
       viewer: widget.profile,
       asProvider: isProvider,
+      provider: widget.provider,
       requests: AppServices.requests,
       notifications: AppServices.notifications,
     );

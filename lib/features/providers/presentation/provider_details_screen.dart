@@ -2,12 +2,14 @@ import 'package:flutter/material.dart';
 
 import '../../../app/services.dart';
 import '../../../core/constants/app_strings.dart';
+import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/app_text_styles.dart';
 import '../../../core/widgets/app_button.dart';
 import '../../location/data/gaza_locations.dart';
 import '../../profile/domain/user_profile.dart';
 import '../../requests/presentation/request_form_screen.dart';
+import '../../reviews/data/review_repository.dart';
 import '../data/specializations.dart';
 import '../domain/provider_profile.dart';
 import 'provider_card.dart';
@@ -78,7 +80,40 @@ class ProviderDetailsScreen extends StatelessWidget {
           const SizedBox(height: AppSpacing.xl),
           Text(AppStrings.latestReviews, style: AppTextStyles.title),
           const SizedBox(height: AppSpacing.sm),
-          Text(AppStrings.noReviewsYet, style: AppTextStyles.secondary),
+          StreamBuilder<List<Review>>(
+            stream: AppServices.reviews.watchForProvider(provider.uid),
+            builder: (context, snap) {
+              final reviews = snap.data ?? const <Review>[];
+              if (reviews.isEmpty) {
+                return Text(AppStrings.noReviewsYet, style: AppTextStyles.secondary);
+              }
+              return Column(
+                children: [
+                  for (final r in reviews.take(5))
+                    Container(
+                      width: double.infinity,
+                      margin: const EdgeInsets.only(bottom: AppSpacing.sm),
+                      padding: const EdgeInsets.all(AppSpacing.md),
+                      decoration: BoxDecoration(
+                        color: AppColors.surface,
+                        borderRadius: BorderRadius.circular(AppRadius.lg),
+                        border: Border.all(color: AppColors.divider),
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            '${r.customerName} · ${'★' * r.stars}',
+                            style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w700),
+                          ),
+                          if (r.comment.isNotEmpty) Text(r.comment, style: AppTextStyles.secondary),
+                        ],
+                      ),
+                    ),
+                ],
+              );
+            },
+          ),
         ],
       ),
       bottomNavigationBar: customer == null || customer!.uid == provider.uid
@@ -86,19 +121,26 @@ class ProviderDetailsScreen extends StatelessWidget {
           : SafeArea(
               child: Padding(
                 padding: const EdgeInsets.all(AppSpacing.screenPadding),
-                child: AppButton(
-                  label: AppStrings.requestService,
-                  onPressed: () => Navigator.of(context).push(
-                    MaterialPageRoute(
-                      builder: (_) => RequestFormScreen(
-                        customer: customer!,
-                        provider: provider,
-                        requests: AppServices.requests,
-                        notifications: AppServices.notifications,
+                child: !provider.isAvailable
+                    // Explain WHY the action is not possible (design principle).
+                    ? Text(
+                        AppStrings.providerUnavailableNote,
+                        style: AppTextStyles.secondary,
+                        textAlign: TextAlign.center,
+                      )
+                    : AppButton(
+                        label: AppStrings.requestService,
+                        onPressed: () => Navigator.of(context).push(
+                          MaterialPageRoute(
+                            builder: (_) => RequestFormScreen(
+                              customer: customer!,
+                              provider: provider,
+                              requests: AppServices.requests,
+                              notifications: AppServices.notifications,
+                            ),
+                          ),
+                        ),
                       ),
-                    ),
-                  ),
-                ),
               ),
             ),
     );

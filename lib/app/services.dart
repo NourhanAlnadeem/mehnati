@@ -3,6 +3,7 @@ import '../features/notifications/data/notification_repository.dart';
 import '../features/profile/data/profile_repository.dart';
 import '../features/providers/data/provider_repository.dart';
 import '../features/requests/data/request_repository.dart';
+import '../features/reviews/data/review_repository.dart';
 
 /// One shared instance of each service for the whole app.
 ///
@@ -16,4 +17,5 @@ abstract final class AppServices {
   static final providers = ProviderRepository();
   static final requests = RequestRepository();
   static final notifications = NotificationRepository();
+  static final reviews = ReviewRepository();
 }

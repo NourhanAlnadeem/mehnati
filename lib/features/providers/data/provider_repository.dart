@@ -28,6 +28,14 @@ class ProviderRepository {
     });
   }
 
+  /// «متاح لاستقبال الطلبات» on/off.
+  void setAvailability(String uid, bool available) {
+    _providers.doc(uid).update({
+      'isAvailable': available,
+      'updatedAt': FieldValue.serverTimestamp(),
+    });
+  }
+
   /// Providers near the customer: everyone who covers [areaId], plus
   /// providers who live in the same governorate (neighboring areas).
   ///

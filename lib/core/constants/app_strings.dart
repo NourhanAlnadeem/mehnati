@@ -204,4 +204,12 @@ abstract final class AppStrings {
   static const String notifCompleted = 'أنهى الحرفي العمل';
   static const String notifCancelled = 'ألغى العميل الطلب';
   static const String noNotifications = 'لا توجد إشعارات بعد';
+
+  // Availability (Figma provider home)
+  static const String availableForRequests = "متاح لاستقبال الطلبات";
+  static const String availableOn = "يظهر للعملاء أنك متاح الآن";
+  static const String availableOff = "لن تصلك طلبات جديدة حتى تفعّله";
+  static const String filterAvailable = "متاح الآن";
+  static const String notAvailableNow = "غير متاح حاليًا";
+  static const String providerUnavailableNote = "هذا الحرفي غير متاح حاليًا لاستقبال طلبات جديدة.";
 }
