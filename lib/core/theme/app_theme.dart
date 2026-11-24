@@ -44,9 +44,11 @@ abstract final class AppTheme {
         labelLarge: AppTextStyles.button,
         labelSmall: AppTextStyles.caption,
       ),
+      // Figma DS 07: white app bar, title 17, back arrow on the right (RTL).
       appBarTheme: AppBarTheme(
-        backgroundColor: AppColors.background,
+        backgroundColor: AppColors.surface,
         foregroundColor: AppColors.textPrimary,
+        surfaceTintColor: AppColors.surface,
         elevation: 0,
         centerTitle: false,
         titleTextStyle: AppTextStyles.title,
