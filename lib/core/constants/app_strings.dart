@@ -5,4 +5,36 @@
 abstract final class AppStrings {
   static const String appName = 'مِهنتي';
   static const String appTagline = 'سوق المهارات المحلي في قطاع غزة';
+
+  // Phone screen (Figma Common 3)
+  static const String phoneTitle = 'أدخل رقم هاتفك';
+  static const String phoneSubtitle = 'سنرسل لك رمز تحقق لتسجيل الدخول أو إنشاء حساب';
+  static const String phoneLabel = 'رقم الهاتف';
+  static const String phoneHint = '59 123 4567';
+  static const String phoneInvalid = 'أدخل رقم جوال صحيح يبدأ بـ 059 أو 056';
+  static const String sendCode = 'إرسال رمز التحقق';
+  static const String sendingCode = 'جارٍ الإرسال...';
+  static const String termsNote = 'بالمتابعة أنت توافق على الشروط وسياسة الخصوصية';
+
+  // OTP screen (Figma Common 4)
+  static const String otpTitle = 'رمز التحقق';
+  static const String otpSubtitle = 'أدخل الرمز المكوّن من 6 أرقام المرسل إلى';
+  static const String verify = 'تحقق';
+  static const String verifying = 'جارٍ التحقق...';
+  static const String resendIn = 'إعادة الإرسال خلال';
+  static const String resend = 'إعادة إرسال الرمز';
+  static const String changeNumber = 'تغيير الرقم';
+
+  // Choose role (Figma Common 5)
+  static const String roleTitle = 'اختر نقطة البداية';
+  static const String roleSubtitle = 'يمكنك التبديل لاحقًا من حسابك';
+  static const String roleCustomer = 'أحتاج خدمة';
+  static const String roleCustomerDesc = 'اطلب حرفيًا موثوقًا قريبًا منك';
+  static const String roleProvider = 'أقدّم خدمة';
+  static const String roleProviderDesc = 'استقبل طلبات العمل في منطقتك';
+  static const String continueLabel = 'متابعة';
+
+  // Temporary home
+  static const String welcome = 'أهلًا بك في مِهنتي';
+  static const String signOut = 'تسجيل الخروج';
 }

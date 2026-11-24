@@ -3,7 +3,7 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 
 import '../core/constants/app_strings.dart';
 import '../core/theme/app_theme.dart';
-import '../features/theme_preview/theme_preview_screen.dart';
+import '../features/auth/presentation/auth_gate.dart';
 
 /// The root widget of Mehnati.
 ///
@@ -29,9 +29,8 @@ class MehnatiApp extends StatelessWidget {
         GlobalCupertinoLocalizations.delegate,
       ],
 
-      // Temporary first screen for Day 1: shows the theme so we can compare
-      // it with Figma. Replaced by the Splash / login flow on Day 2.
-      home: const ThemePreviewScreen(),
+      // AuthGate picks the first screen: splash, phone sign-in, or the app.
+      home: const AuthGate(),
     );
   }
 }
