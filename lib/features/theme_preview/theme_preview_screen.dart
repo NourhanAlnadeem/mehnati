@@ -64,6 +64,16 @@ class ThemePreviewScreen extends StatelessWidget {
             onPressed: () {},
             child: const Text('زر رئيسي'),
           ),
+          const SizedBox(height: AppSpacing.md),
+          OutlinedButton(
+            onPressed: () {},
+            child: const Text('زر ثانوي'),
+          ),
+          const SizedBox(height: AppSpacing.md),
+          const ElevatedButton(
+            onPressed: null, // null = disabled
+            child: Text('زر معطّل'),
+          ),
         ],
       ),
     );

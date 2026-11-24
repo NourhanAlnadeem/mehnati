@@ -55,8 +55,25 @@ abstract final class AppTheme {
         style: ElevatedButton.styleFrom(
           backgroundColor: AppColors.primary,
           foregroundColor: AppColors.onPrimary,
+          // Disabled: grey with muted text (Figma DS 04 "معطّل").
           disabledBackgroundColor: AppColors.divider,
-          minimumSize: const Size.fromHeight(52),
+          disabledForegroundColor: AppColors.textMuted,
+          elevation: 0,
+          // Figma DS 04: height 48, text 15 bold.
+          minimumSize: const Size.fromHeight(48),
+          textStyle: AppTextStyles.button,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(AppRadius.md),
+          ),
+        ),
+      ),
+      // Secondary button (Figma "ثانوي"): white with a teal border.
+      outlinedButtonTheme: OutlinedButtonThemeData(
+        style: OutlinedButton.styleFrom(
+          backgroundColor: AppColors.surface,
+          foregroundColor: AppColors.primary,
+          side: const BorderSide(color: AppColors.primary),
+          minimumSize: const Size.fromHeight(48),
           textStyle: AppTextStyles.button,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(AppRadius.md),
