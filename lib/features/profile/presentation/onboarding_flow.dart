@@ -4,6 +4,7 @@ import '../../../core/constants/app_strings.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/app_text_styles.dart';
 import '../../../core/widgets/app_button.dart';
+import '../../../core/widgets/app_text_field.dart';
 import '../../../core/widgets/selection_tile.dart';
 import '../../auth/presentation/choose_role_screen.dart';
 import '../../legal/data/legal_texts.dart';
@@ -13,10 +14,10 @@ import '../domain/user_profile.dart';
 
 /// Steps of the first-time setup after sign-in.
 ///
-/// Only 3 steps: we ask for the minimum needed to show nearby providers.
-/// The exact neighborhood is asked later, when the user sends a request
-/// ("collect only what you need, when you need it").
-enum _Step { roleAndName, governorate, area }
+/// One task per step. We ask only for what is needed to show nearby
+/// providers; the exact neighborhood is asked later, when the user sends
+/// a request ("collect only what you need, when you need it").
+enum _Step { role, name, governorate, area }
 
 /// Collects role, name, governorate and area, then creates the profile.
 ///
@@ -39,14 +40,29 @@ class OnboardingFlow extends StatefulWidget {
 }
 
 class _OnboardingFlowState extends State<OnboardingFlow> {
-  _Step _step = _Step.roleAndName;
+  _Step _step = _Step.role;
 
   UserRole? _role;
-  String _name = '';
+  final _nameController = TextEditingController();
+  String? _nameError;
   String? _governorateId;
   String? _areaId;
 
+  @override
+  void dispose() {
+    _nameController.dispose();
+    super.dispose();
+  }
+
   void _goTo(_Step step) => setState(() => _step = step);
+
+  void _submitName() {
+    if (_nameController.text.trim().length < 2) {
+      setState(() => _nameError = AppStrings.nameInvalid);
+      return;
+    }
+    _goTo(_Step.governorate);
+  }
 
   void _back() => _goTo(_Step.values[_step.index - 1]);
 
@@ -55,7 +71,7 @@ class _OnboardingFlowState extends State<OnboardingFlow> {
       UserProfile(
         uid: widget.uid,
         phone: widget.phone,
-        name: _name,
+        name: _nameController.text.trim(),
         role: _role!,
         governorateId: _governorateId!,
         areaId: _areaId!,
@@ -68,16 +84,21 @@ class _OnboardingFlowState extends State<OnboardingFlow> {
 
   @override
   Widget build(BuildContext context) {
-    if (_step == _Step.roleAndName) {
+    if (_step == _Step.role) {
       return ChooseRoleScreen(
-        initialName: _name, // keep the name if the user comes back
-        onContinue: (role, name) {
+        initialRole: _role, // keep the choice if the user comes back
+        onContinue: (role) {
           _role = role;
-          _name = name;
-          _goTo(_Step.governorate);
+          _goTo(_Step.name);
         },
       );
     }
+
+    final (String title, Widget page) = switch (_step) {
+      _Step.name => (AppStrings.nameTitle, _namePage()),
+      _Step.governorate => (AppStrings.governorateTitle, _governoratePage()),
+      _ => (AppStrings.areaTitle, _areaPage()),
+    };
 
     // PopScope: the Android back button goes to the previous step
     // instead of closing the app.
@@ -88,11 +109,31 @@ class _OnboardingFlowState extends State<OnboardingFlow> {
       },
       child: Scaffold(
         appBar: AppBar(
-          title: Text(_step == _Step.governorate ? AppStrings.governorateTitle : AppStrings.areaTitle),
+          title: Text(title),
           leading: BackButton(onPressed: _back),
         ),
-        body: SafeArea(child: _step == _Step.governorate ? _governoratePage() : _areaPage()),
+        body: SafeArea(child: page),
       ),
+    );
+  }
+
+  Widget _namePage() {
+    return _Page(
+      subtitle: AppStrings.nameSubtitle,
+      button: AppButton(label: AppStrings.continueLabel, onPressed: _submitName),
+      content: [
+        AppTextField(
+          label: AppStrings.nameLabel,
+          controller: _nameController,
+          hint: AppStrings.nameHint,
+          errorText: _nameError,
+          autofocus: true,
+          onChanged: (_) {
+            if (_nameError != null) setState(() => _nameError = null);
+          },
+          onSubmitted: (_) => _submitName(),
+        ),
+      ],
     );
   }
 

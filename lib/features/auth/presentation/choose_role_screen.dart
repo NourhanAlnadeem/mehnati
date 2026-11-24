@@ -5,42 +5,26 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/app_text_styles.dart';
 import '../../../core/widgets/app_button.dart';
-import '../../../core/widgets/app_text_field.dart';
 import '../../profile/domain/user_profile.dart';
 
-/// "Choose your starting point" (Figma Common 5) + the user's name.
+/// "Choose your starting point" (Figma Common 5): the role only.
 ///
-/// The name was a separate screen; it is merged here so sign-up has
-/// fewer steps (fewer steps = fewer people giving up).
+/// One screen = one task. The name has its own screen next, as a
+/// decision (role) and typing (name) are different kinds of tasks.
 class ChooseRoleScreen extends StatefulWidget {
-  const ChooseRoleScreen({super.key, required this.onContinue, this.initialName = ''});
+  const ChooseRoleScreen({super.key, required this.onContinue, this.initialRole});
 
-  final void Function(UserRole role, String name) onContinue;
-  final String initialName;
+  final ValueChanged<UserRole> onContinue;
+
+  /// Keeps the previous choice when the user comes back to this step.
+  final UserRole? initialRole;
 
   @override
   State<ChooseRoleScreen> createState() => _ChooseRoleScreenState();
 }
 
 class _ChooseRoleScreenState extends State<ChooseRoleScreen> {
-  UserRole? _selected;
-  late final _nameController = TextEditingController(text: widget.initialName);
-  String? _nameError;
-
-  @override
-  void dispose() {
-    _nameController.dispose();
-    super.dispose();
-  }
-
-  void _continue() {
-    final name = _nameController.text.trim();
-    if (name.length < 2) {
-      setState(() => _nameError = AppStrings.nameInvalid);
-      return;
-    }
-    widget.onContinue(_selected!, name);
-  }
+  late UserRole? _selected = widget.initialRole;
 
   @override
   Widget build(BuildContext context) {
@@ -53,16 +37,6 @@ class _ChooseRoleScreenState extends State<ChooseRoleScreen> {
             Text(AppStrings.roleTitle, style: AppTextStyles.headline),
             const SizedBox(height: AppSpacing.xs),
             Text(AppStrings.roleSubtitle, style: AppTextStyles.secondary),
-            const SizedBox(height: AppSpacing.xl),
-            AppTextField(
-              label: AppStrings.nameLabel,
-              controller: _nameController,
-              hint: AppStrings.nameHint,
-              errorText: _nameError,
-              onChanged: (_) {
-                if (_nameError != null) setState(() => _nameError = null);
-              },
-            ),
             const SizedBox(height: AppSpacing.xl),
             _RoleCard(
               icon: Icons.search,
@@ -83,7 +57,7 @@ class _ChooseRoleScreenState extends State<ChooseRoleScreen> {
             AppButton(
               label: AppStrings.continueLabel,
               // Disabled until the user picks a role.
-              onPressed: _selected == null ? null : _continue,
+              onPressed: _selected == null ? null : () => widget.onContinue(_selected!),
             ),
           ],
         ),

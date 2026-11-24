@@ -34,6 +34,8 @@ abstract final class AppStrings {
   static const String continueLabel = 'متابعة';
 
   // Onboarding: name and location (Figma Location 73–74)
+  static const String nameTitle = 'اسمك';
+  static const String nameSubtitle = 'يظهر اسمك للطرف الآخر عند الطلب';
   static const String nameLabel = 'الاسم الكامل';
   static const String nameHint = 'مثال: محمد الأسطل';
   static const String nameInvalid = 'اكتب اسمك (حرفان على الأقل)';
