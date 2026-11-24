@@ -165,10 +165,7 @@ class _OnboardingFlowState extends State<OnboardingFlow> {
     final governorate = GazaLocations.governorateById(_governorateId)!;
     return _Page(
       subtitle: governorate.name,
-      button: AppButton(
-        label: AppStrings.finishSetup,
-        onPressed: _areaId == null ? null : _finish,
-      ),
+      button: AppButton(label: AppStrings.finishSetup, onPressed: _areaId == null ? null : _finish),
       content: [
         for (final a in governorate.areas) ...[
           SelectionTile(
@@ -207,10 +204,7 @@ class _Page extends StatelessWidget {
             ],
           ),
         ),
-        Padding(
-          padding: const EdgeInsets.all(AppSpacing.screenPadding),
-          child: button,
-        ),
+        Padding(padding: const EdgeInsets.all(AppSpacing.screenPadding), child: button),
       ],
     );
   }

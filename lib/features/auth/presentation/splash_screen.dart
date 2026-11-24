@@ -21,11 +21,15 @@ class SplashScreen extends StatelessWidget {
           children: [
             const AppLogo(size: 96, onDarkBackground: true),
             const SizedBox(height: AppSpacing.lg),
-            Text(AppStrings.appName,
-                style: AppTextStyles.display.copyWith(color: AppColors.onPrimary)),
+            Text(
+              AppStrings.appName,
+              style: AppTextStyles.display.copyWith(color: AppColors.onPrimary),
+            ),
             const SizedBox(height: AppSpacing.xs),
-            Text(AppStrings.appTagline,
-                style: AppTextStyles.secondary.copyWith(color: AppColors.surfaceMuted)),
+            Text(
+              AppStrings.appTagline,
+              style: AppTextStyles.secondary.copyWith(color: AppColors.surfaceMuted),
+            ),
           ],
         ),
       ),

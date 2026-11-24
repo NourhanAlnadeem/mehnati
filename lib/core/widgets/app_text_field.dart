@@ -54,11 +54,7 @@ class AppTextField extends StatelessWidget {
           onChanged: onChanged,
           onSubmitted: onSubmitted,
           style: AppTextStyles.body,
-          decoration: InputDecoration(
-            hintText: hint,
-            errorText: errorText,
-            prefixText: prefixText,
-          ),
+          decoration: InputDecoration(hintText: hint, errorText: errorText, prefixText: prefixText),
         ),
       ],
     );

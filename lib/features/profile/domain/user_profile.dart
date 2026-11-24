@@ -58,15 +58,15 @@ class UserProfile {
   /// `FieldValue.serverTimestamp()` asks Firestore to fill in the
   /// server's time, which cannot be faked by the phone's clock.
   Map<String, dynamic> toNewDocument() => {
-        'phone': phone,
-        'name': name,
-        'role': role.name, // "customer" or "provider"
-        'governorateId': governorateId,
-        'areaId': areaId,
-        if (neighborhood != null && neighborhood!.isNotEmpty) 'neighborhood': neighborhood,
-        if (landmark != null && landmark!.isNotEmpty) 'landmark': landmark,
-        'termsVersion': termsVersion,
-        'termsAcceptedAt': FieldValue.serverTimestamp(),
-        'createdAt': FieldValue.serverTimestamp(),
-      };
+    'phone': phone,
+    'name': name,
+    'role': role.name, // "customer" or "provider"
+    'governorateId': governorateId,
+    'areaId': areaId,
+    if (neighborhood != null && neighborhood!.isNotEmpty) 'neighborhood': neighborhood,
+    if (landmark != null && landmark!.isNotEmpty) 'landmark': landmark,
+    'termsVersion': termsVersion,
+    'termsAcceptedAt': FieldValue.serverTimestamp(),
+    'createdAt': FieldValue.serverTimestamp(),
+  };
 }

@@ -23,6 +23,19 @@ class ProfileRepository {
     });
   }
 
+  /// Switches between customer and provider mode
+  /// ("one account, two modes" in Figma Common 5 and Account).
+  Future<void> switchRole(String uid, UserRole role) {
+    return _doc(uid).update({'role': role.name, 'updatedAt': FieldValue.serverTimestamp()});
+  }
+
+  /// Deletes the user's data (private profile and public work profile).
+  /// The sign-in account itself is deleted by AuthService afterwards.
+  Future<void> deleteUserData(String uid) async {
+    await _db.collection('providers').doc(uid).delete();
+    await _doc(uid).delete();
+  }
+
   /// Creates the profile.
   ///
   /// We do NOT wait for the server here. With a weak connection that could

@@ -64,9 +64,7 @@ abstract final class AppTheme {
           // Figma DS 04: height 48, text 15 bold.
           minimumSize: const Size.fromHeight(48),
           textStyle: AppTextStyles.button,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(AppRadius.md),
-          ),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.md)),
         ),
       ),
       // Secondary button (Figma "ثانوي"): white with a teal border.
@@ -77,9 +75,7 @@ abstract final class AppTheme {
           side: const BorderSide(color: AppColors.primary),
           minimumSize: const Size.fromHeight(48),
           textStyle: AppTextStyles.button,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(AppRadius.md),
-          ),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.md)),
         ),
       ),
       inputDecorationTheme: InputDecorationTheme(
@@ -95,9 +91,7 @@ abstract final class AppTheme {
         focusedBorder: inputBorder.copyWith(
           borderSide: const BorderSide(color: AppColors.primary, width: 2),
         ),
-        errorBorder: inputBorder.copyWith(
-          borderSide: const BorderSide(color: AppColors.error),
-        ),
+        errorBorder: inputBorder.copyWith(borderSide: const BorderSide(color: AppColors.error)),
       ),
     );
   }

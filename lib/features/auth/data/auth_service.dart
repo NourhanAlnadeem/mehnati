@@ -92,10 +92,7 @@ class AuthService {
 
   /// Checks the 6-digit [code] the user typed.
   Future<void> verifyCode({required String verificationId, required String code}) async {
-    final credential = PhoneAuthProvider.credential(
-      verificationId: verificationId,
-      smsCode: code,
-    );
+    final credential = PhoneAuthProvider.credential(verificationId: verificationId, smsCode: code);
     try {
       await _auth.signInWithCredential(credential);
     } on FirebaseAuthException catch (e) {
@@ -104,6 +101,20 @@ class AuthService {
   }
 
   Future<void> signOut() => _auth.signOut();
+
+  /// Deletes the sign-in account. Firebase may ask for a recent sign-in
+  /// for safety; then we sign out and the user signs in again to finish.
+  Future<void> deleteAccount() async {
+    try {
+      await _auth.currentUser?.delete();
+    } on FirebaseAuthException catch (e) {
+      if (e.code == 'requires-recent-login') {
+        await _auth.signOut();
+        throw const AuthFailure('لأمانك، سجّل الدخول مرة أخرى ثم أعد حذف الحساب.');
+      }
+      throw _toFailure(e);
+    }
+  }
 
   /// Translates Firebase error codes into short Arabic messages.
   AuthFailure _toFailure(FirebaseAuthException e) {

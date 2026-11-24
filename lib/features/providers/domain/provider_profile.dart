@@ -52,14 +52,14 @@ class ProviderProfile {
   }
 
   Map<String, dynamic> toDocument() => {
-        'name': name,
-        'specializationId': specializationId,
-        'governorateId': governorateId,
-        'areaId': areaId,
-        'coverageAreaIds': coverageAreaIds,
-        if (bio != null && bio!.isNotEmpty) 'bio': bio,
-        'ratingAverage': ratingAverage,
-        'ratingCount': ratingCount,
-        'updatedAt': FieldValue.serverTimestamp(),
-      };
+    'name': name,
+    'specializationId': specializationId,
+    'governorateId': governorateId,
+    'areaId': areaId,
+    'coverageAreaIds': coverageAreaIds,
+    if (bio != null && bio!.isNotEmpty) 'bio': bio,
+    'ratingAverage': ratingAverage,
+    'ratingCount': ratingCount,
+    'updatedAt': FieldValue.serverTimestamp(),
+  };
 }

@@ -46,26 +46,26 @@ class AppButton extends StatelessWidget {
 
     return switch (variant) {
       AppButtonVariant.primary => ElevatedButton(
-          onPressed: action,
-          // While loading keep the teal color instead of the grey "disabled".
-          style: isLoading
-              ? ElevatedButton.styleFrom(
-                  disabledBackgroundColor: AppColors.primary,
-                  disabledForegroundColor: AppColors.onPrimary,
-                )
-              : null,
-          child: child,
-        ),
+        onPressed: action,
+        // While loading keep the teal color instead of the grey "disabled".
+        style: isLoading
+            ? ElevatedButton.styleFrom(
+                disabledBackgroundColor: AppColors.primary,
+                disabledForegroundColor: AppColors.onPrimary,
+              )
+            : null,
+        child: child,
+      ),
       AppButtonVariant.secondary => OutlinedButton(onPressed: action, child: child),
       AppButtonVariant.danger => OutlinedButton(
-          onPressed: action,
-          style: OutlinedButton.styleFrom(
-            foregroundColor: AppColors.error,
-            side: const BorderSide(color: AppColors.error),
-            textStyle: AppTextStyles.button,
-          ),
-          child: child,
+        onPressed: action,
+        style: OutlinedButton.styleFrom(
+          foregroundColor: AppColors.error,
+          side: const BorderSide(color: AppColors.error),
+          textStyle: AppTextStyles.button,
         ),
+        child: child,
+      ),
     };
   }
 }

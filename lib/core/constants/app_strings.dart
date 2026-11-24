@@ -61,17 +61,45 @@ abstract final class AppStrings {
   static const String tabAccount = 'حسابي';
   static const String comingSoon = 'قريبًا';
 
-  // Explore
-  static const String exploreTitle = 'ماذا تحتاج اليوم؟';
-  static const String providersInArea = 'حِرفيون يغطون منطقتك';
-  static const String noProviders = 'لا يوجد حِرفيون لهذا التخصص في منطقتك بعد';
+  // Explore (Figma Customer 13) and search results (Customer 14)
+  static const String searchHint = 'ابحث عن خدمة أو حرفي...';
+  static const String categories = 'التصنيفات';
+  static const String showAll = 'عرض الكل';
+  static const String providersInArea = 'حِرفيون في منطقتك';
+  static const String noProvidersYet = 'لا يوجد حِرفيون في منطقتك بعد';
+  static const String loadError = 'تعذّر التحميل. تحقّق من الاتصال وحاول مجددًا.';
+  static const String retry = 'إعادة المحاولة';
   static const String newProvider = 'جديد';
+  static const String ratingsWord = 'تقييم';
   static const String coversYourArea = 'يغطي منطقتك';
+  static const String nearbyArea = 'منطقة مجاورة';
+  static const String searchResults = 'نتائج البحث';
+  static const String filterRating = 'الأعلى تقييمًا';
+  static const String resultsWord = 'نتيجة';
+  static const String sortMyAreaFirst = 'الترتيب: منطقتك أولًا';
+  static const String sortRating = 'الترتيب: الأعلى تقييمًا';
+  static const String noResults = 'لا توجد نتائج. جرّب كلمة أخرى.';
+
+  // Provider profile seen by customers
+  static const String providerProfileTitle = 'ملف الحرفي';
+  static const String covers = 'يغطي';
+  static const String latestReviews = 'آخر التقييمات';
+  static const String noReviewsYet = 'لا توجد تقييمات بعد';
+  static const String requestService = 'اطلب الخدمة';
+  static const String requestsComingSoon = 'إرسال الطلبات قريبًا';
 
   // Provider home
   static const String myWorkProfile = 'ملفي المهني';
   static const String requestsWillAppear = 'ستظهر هنا طلبات العملاء في منطقتك';
 
-  // Account
+  // Account (Figma Common 11)
   static const String signOut = 'تسجيل الخروج';
+  static const String generalSection = 'عام';
+  static const String helpAndLegal = 'المساعدة والشروط والخصوصية';
+  static const String switchToProvider = 'التبديل إلى وضع المزوّد';
+  static const String switchToCustomer = 'التبديل إلى وضع العميل';
+  static const String deleteAccount = 'حذف الحساب';
+  static const String deleteAccountTitle = 'حذف الحساب نهائيًا؟';
+  static const String deleteAccountBody = 'سيتم حذف ملفك وبياناتك ولا يمكن التراجع عن ذلك.';
+  static const String cancel = 'إلغاء';
 }

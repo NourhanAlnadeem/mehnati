@@ -28,6 +28,29 @@ class ProviderRepository {
     });
   }
 
+  /// Providers near the customer: everyone who covers [areaId], plus
+  /// providers who live in the same governorate (neighboring areas).
+  ///
+  /// Two simple queries are merged by provider id (a Map removes
+  /// duplicates). `get()` reads from the server, or from the phone's
+  /// cache when there is no internet.
+  Future<List<ProviderProfile>> fetchNearby({
+    required String areaId,
+    required String governorateId,
+  }) async {
+    final results = await Future.wait([
+      _providers.where('coverageAreaIds', arrayContains: areaId).limit(100).get(),
+      _providers.where('governorateId', isEqualTo: governorateId).limit(100).get(),
+    ]);
+    final byId = <String, ProviderProfile>{};
+    for (final query in results) {
+      for (final doc in query.docs) {
+        byId[doc.id] = ProviderProfile.fromFirestore(doc.id, doc.data());
+      }
+    }
+    return byId.values.toList();
+  }
+
   /// Providers of [specializationId] who cover [areaId].
   ///
   /// `arrayContains` finds documents whose list contains the value.
@@ -42,8 +65,10 @@ class ProviderRepository {
         .where('coverageAreaIds', arrayContains: areaId)
         .limit(50)
         .snapshots()
-        .map((query) => [
-              for (final doc in query.docs) ProviderProfile.fromFirestore(doc.id, doc.data()),
-            ]);
+        .map(
+          (query) => [
+            for (final doc in query.docs) ProviderProfile.fromFirestore(doc.id, doc.data()),
+          ],
+        );
   }
 }

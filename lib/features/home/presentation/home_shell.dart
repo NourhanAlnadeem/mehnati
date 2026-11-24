@@ -4,12 +4,10 @@ import '../../../core/constants/app_strings.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/app_text_styles.dart';
-import '../../../core/utils/phone_number.dart';
-import '../../../core/widgets/app_button.dart';
+import '../../account/presentation/account_screen.dart';
+import '../../auth/data/auth_service.dart';
 import '../../explore/presentation/explore_screen.dart';
-import '../../legal/data/legal_texts.dart';
-import '../../legal/presentation/legal_page_screen.dart';
-import '../../location/data/gaza_locations.dart';
+import '../../profile/data/profile_repository.dart';
 import '../../profile/domain/user_profile.dart';
 import '../../providers/data/provider_repository.dart';
 import '../../providers/domain/provider_profile.dart';
@@ -23,7 +21,8 @@ class HomeShell extends StatefulWidget {
     super.key,
     required this.profile,
     required this.providers,
-    required this.onSignOut,
+    required this.profiles,
+    required this.authService,
     this.provider,
   });
 
@@ -32,7 +31,8 @@ class HomeShell extends StatefulWidget {
   /// Only for providers: their own work profile.
   final ProviderProfile? provider;
   final ProviderRepository providers;
-  final VoidCallback onSignOut;
+  final ProfileRepository profiles;
+  final AuthService authService;
 
   @override
   State<HomeShell> createState() => _HomeShellState();
@@ -51,7 +51,11 @@ class _HomeShellState extends State<HomeShell> {
           : ExploreScreen(profile: widget.profile, providers: widget.providers),
       const _ComingSoon(title: AppStrings.tabRequests),
       const _ComingSoon(title: AppStrings.tabNotifications),
-      _AccountScreen(profile: widget.profile, onSignOut: widget.onSignOut),
+      AccountScreen(
+        profile: widget.profile,
+        profiles: widget.profiles,
+        authService: widget.authService,
+      ),
     ];
 
     return Scaffold(
@@ -104,8 +108,11 @@ class _ProviderHome extends StatelessWidget {
         children: [
           ProviderCard(provider: provider),
           const SizedBox(height: AppSpacing.xl),
-          Text(AppStrings.requestsWillAppear,
-              style: AppTextStyles.secondary, textAlign: TextAlign.center),
+          Text(
+            AppStrings.requestsWillAppear,
+            style: AppTextStyles.secondary,
+            textAlign: TextAlign.center,
+          ),
         ],
       ),
     );
@@ -122,65 +129,6 @@ class _ComingSoon extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(title: Text(title)),
       body: Center(child: Text(AppStrings.comingSoon, style: AppTextStyles.secondary)),
-    );
-  }
-}
-
-class _AccountScreen extends StatelessWidget {
-  const _AccountScreen({required this.profile, required this.onSignOut});
-
-  final UserProfile profile;
-  final VoidCallback onSignOut;
-
-  void _open(BuildContext context, LegalDocument document) {
-    Navigator.of(context).push(
-      MaterialPageRoute(builder: (_) => LegalPageScreen(document: document)),
-    );
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final roleText =
-        profile.role == UserRole.customer ? AppStrings.roleCustomer : AppStrings.roleProvider;
-    final governorate = GazaLocations.governorateById(profile.governorateId)?.name ?? '';
-    final area = GazaLocations.areaById(profile.governorateId, profile.areaId)?.name ?? '';
-
-    return Scaffold(
-      appBar: AppBar(title: const Text(AppStrings.tabAccount)),
-      body: ListView(
-        padding: const EdgeInsets.all(AppSpacing.screenPadding),
-        children: [
-          Text(profile.name, style: AppTextStyles.headline),
-          Text(roleText, style: AppTextStyles.secondary),
-          const SizedBox(height: AppSpacing.sm),
-          Text('$governorate · $area', style: AppTextStyles.body),
-          Text(
-            PhoneNumber.format(profile.phone),
-            style: AppTextStyles.body,
-            textDirection: TextDirection.ltr,
-            textAlign: TextAlign.right,
-          ),
-          const SizedBox(height: AppSpacing.xl),
-          ListTile(
-            contentPadding: EdgeInsets.zero,
-            title: Text(LegalTexts.terms.title, style: AppTextStyles.body),
-            trailing: const Icon(Icons.chevron_left),
-            onTap: () => _open(context, LegalTexts.terms),
-          ),
-          ListTile(
-            contentPadding: EdgeInsets.zero,
-            title: Text(LegalTexts.privacy.title, style: AppTextStyles.body),
-            trailing: const Icon(Icons.chevron_left),
-            onTap: () => _open(context, LegalTexts.privacy),
-          ),
-          const SizedBox(height: AppSpacing.xl),
-          AppButton(
-            label: AppStrings.signOut,
-            variant: AppButtonVariant.danger,
-            onPressed: onSignOut,
-          ),
-        ],
-      ),
     );
   }
 }

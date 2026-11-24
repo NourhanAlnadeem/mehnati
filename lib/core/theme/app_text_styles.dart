@@ -44,14 +44,11 @@ abstract final class AppTextStyles {
   static final TextStyle body = _cairo(15, 22, FontWeight.w400);
 
   /// secondary 14/20: second line in cards and paragraphs.
-  static final TextStyle secondary =
-      _cairo(14, 20, FontWeight.w400, color: AppColors.textMuted);
+  static final TextStyle secondary = _cairo(14, 20, FontWeight.w400, color: AppColors.textMuted);
 
   /// caption 13/19: labels, times and small notes.
-  static final TextStyle caption =
-      _cairo(13, 19, FontWeight.w400, color: AppColors.textMuted);
+  static final TextStyle caption = _cairo(13, 19, FontWeight.w400, color: AppColors.textMuted);
 
   /// Buttons use the body size with the bold weight.
-  static final TextStyle button =
-      _cairo(15, 22, FontWeight.w700, color: AppColors.onPrimary);
+  static final TextStyle button = _cairo(15, 22, FontWeight.w700, color: AppColors.onPrimary);
 }

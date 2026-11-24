@@ -9,10 +9,7 @@ void main() {
     await tester.pumpWidget(
       MaterialApp(
         theme: AppTheme.light,
-        home: const Directionality(
-          textDirection: TextDirection.rtl,
-          child: ThemePreviewScreen(),
-        ),
+        home: const Directionality(textDirection: TextDirection.rtl, child: ThemePreviewScreen()),
       ),
     );
 

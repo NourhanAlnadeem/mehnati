@@ -67,7 +67,8 @@ class _AuthGateState extends State<AuthGate> {
               return HomeShell(
                 profile: profile,
                 providers: _providers,
-                onSignOut: _authService.signOut,
+                profiles: _profiles,
+                authService: _authService,
               );
             }
 
@@ -87,7 +88,8 @@ class _AuthGateState extends State<AuthGate> {
                   profile: profile,
                   provider: provider,
                   providers: _providers,
-                  onSignOut: _authService.signOut,
+                  profiles: _profiles,
+                  authService: _authService,
                 );
               },
             );

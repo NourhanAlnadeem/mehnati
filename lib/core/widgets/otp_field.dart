@@ -12,12 +12,7 @@ import '../theme/app_text_styles.dart';
 /// the typing. The six boxes only *draw* its text. This keeps paste and
 /// Android SMS auto-fill working, which is hard with six separate fields.
 class OtpField extends StatefulWidget {
-  const OtpField({
-    super.key,
-    required this.onChanged,
-    this.length = 6,
-    this.hasError = false,
-  });
+  const OtpField({super.key, required this.onChanged, this.length = 6, this.hasError = false});
 
   final ValueChanged<String> onChanged;
   final int length;
@@ -74,9 +69,7 @@ class _OtpFieldState extends State<OtpField> {
             textDirection: TextDirection.ltr,
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                for (var i = 0; i < widget.length; i++) _box(i, code),
-              ],
+              children: [for (var i = 0; i < widget.length; i++) _box(i, code)],
             ),
           ),
         ],
@@ -91,8 +84,8 @@ class _OtpFieldState extends State<OtpField> {
     final borderColor = widget.hasError
         ? AppColors.error
         : isCurrent
-            ? AppColors.primary
-            : AppColors.inputBorder;
+        ? AppColors.primary
+        : AppColors.inputBorder;
 
     return Container(
       width: 46,

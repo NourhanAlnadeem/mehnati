@@ -10,9 +10,15 @@ import '../../providers/data/provider_repository.dart';
 import '../../providers/data/specializations.dart';
 import '../../providers/domain/provider_profile.dart';
 import '../../providers/presentation/provider_card.dart';
+import '../../providers/presentation/provider_details_screen.dart';
+import 'category_tile.dart';
+import 'search_results_screen.dart';
 
-/// Customer "Explore" tab: pick a specialization, see providers who
-/// cover the customer's area.
+/// Customer home "استكشاف" (Figma Customer 13):
+/// location pill, search, 4 categories + "show all", providers in the area.
+///
+/// Not shown in version 1: the "describe your problem and get offers"
+/// banner (offers are postponed).
 class ExploreScreen extends StatefulWidget {
   const ExploreScreen({super.key, required this.profile, required this.providers});
 
@@ -24,84 +30,212 @@ class ExploreScreen extends StatefulWidget {
 }
 
 class _ExploreScreenState extends State<ExploreScreen> {
-  String _specializationId = Specializations.all.first.id;
+  late Future<List<ProviderProfile>> _nearby = _load();
+
+  Future<List<ProviderProfile>> _load() => widget.providers.fetchNearby(
+    areaId: widget.profile.areaId,
+    governorateId: widget.profile.governorateId,
+  );
+
+  Future<void> _refresh() async {
+    setState(() => _nearby = _load());
+    await _nearby;
+  }
+
+  void _openSearch({String query = '', String? specializationId}) {
+    Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (_) => SearchResultsScreen(
+          profile: widget.profile,
+          providers: widget.providers,
+          initialQuery: query,
+          specializationId: specializationId,
+        ),
+      ),
+    );
+  }
+
+  void _openProvider(ProviderProfile provider) {
+    Navigator.of(context)
+        .push(MaterialPageRoute(builder: (_) => ProviderDetailsScreen(provider: provider)));
+  }
 
   @override
   Widget build(BuildContext context) {
-    final areaName =
+    final governorate = GazaLocations.governorateById(widget.profile.governorateId)?.name ?? '';
+    final area =
         GazaLocations.areaById(widget.profile.governorateId, widget.profile.areaId)?.name ?? '';
 
     return Scaffold(
-      appBar: AppBar(title: const Text(AppStrings.appName)),
-      body: ListView(
-        padding: const EdgeInsets.all(AppSpacing.screenPadding),
-        children: [
-          Text(AppStrings.exploreTitle, style: AppTextStyles.headline),
-          Text('📍 $areaName', style: AppTextStyles.secondary),
-          const SizedBox(height: AppSpacing.lg),
-
-          // Specialization chips (pill shape, Figma DS 03 "دائرية بالكامل").
-          Wrap(
-            spacing: AppSpacing.sm,
-            runSpacing: AppSpacing.sm,
-            children: [
-              for (final s in Specializations.all)
-                ChoiceChip(
-                  avatar: Icon(s.icon, size: 18),
-                  label: Text(s.name),
-                  selected: _specializationId == s.id,
-                  showCheckmark: false,
-                  selectedColor: AppColors.surfaceMuted,
-                  side: BorderSide(
-                    color: _specializationId == s.id ? AppColors.primary : AppColors.divider,
-                  ),
-                  shape: const StadiumBorder(),
-                  onSelected: (_) => setState(() => _specializationId = s.id),
+      appBar: AppBar(
+        title: const Text(AppStrings.appName),
+        actions: [
+          Padding(
+            padding: const EdgeInsetsDirectional.only(end: AppSpacing.screenPadding),
+            child: PillTag('$area، $governorate'),
+          ),
+        ],
+      ),
+      body: RefreshIndicator(
+        onRefresh: _refresh, // pull down to reload
+        child: ListView(
+          padding: const EdgeInsets.all(AppSpacing.screenPadding),
+          children: [
+            // Search field: opens the results screen.
+            TextField(
+              readOnly: true,
+              onTap: _openSearch,
+              decoration: InputDecoration(
+                hintText: AppStrings.searchHint,
+                prefixIcon: const Icon(Icons.search, color: AppColors.primary),
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(AppRadius.pill),
+                  borderSide: const BorderSide(color: AppColors.inputBorder),
                 ),
-            ],
-          ),
-          const SizedBox(height: AppSpacing.xl),
-
-          Text(AppStrings.providersInArea, style: AppTextStyles.title),
-          const SizedBox(height: AppSpacing.md),
-
-          StreamBuilder<List<ProviderProfile>>(
-            // A new key per specialization starts a new query when it changes.
-            key: ValueKey(_specializationId),
-            stream: widget.providers.watchProvidersFor(
-              specializationId: _specializationId,
-              areaId: widget.profile.areaId,
+                enabledBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(AppRadius.pill),
+                  borderSide: const BorderSide(color: AppColors.inputBorder),
+                ),
+              ),
             ),
-            builder: (context, snapshot) {
-              if (snapshot.hasError) {
-                return Text('${snapshot.error}', style: AppTextStyles.caption);
-              }
-              if (!snapshot.hasData) {
-                return const Center(
-                  child: Padding(
-                    padding: EdgeInsets.all(AppSpacing.xl),
-                    child: CircularProgressIndicator(),
+            const SizedBox(height: AppSpacing.xl),
+
+            _SectionHeader(
+              title: AppStrings.categories,
+              action: AppStrings.showAll,
+              onAction: () => Navigator.of(context).push(
+                MaterialPageRoute(
+                  builder: (_) =>
+                      _AllCategoriesScreen(onSelect: (s) => _openSearch(specializationId: s.id)),
+                ),
+              ),
+            ),
+            const SizedBox(height: AppSpacing.sm),
+            Row(
+              children: [
+                for (final s in Specializations.all.take(4))
+                  Expanded(
+                    child: CategoryTile(
+                      specialization: s,
+                      onTap: () => _openSearch(specializationId: s.id),
+                    ),
                   ),
-                );
-              }
-              final list = snapshot.data!;
-              if (list.isEmpty) {
-                return Padding(
-                  padding: const EdgeInsets.symmetric(vertical: AppSpacing.xl),
-                  child: Text(AppStrings.noProviders,
-                      style: AppTextStyles.secondary, textAlign: TextAlign.center),
-                );
-              }
-              return Column(
-                children: [
-                  for (final p in list) ...[
-                    ProviderCard(provider: p, showCoversArea: true),
-                    const SizedBox(height: AppSpacing.betweenCards),
+              ],
+            ),
+            const SizedBox(height: AppSpacing.xl),
+
+            // "Top providers" in Figma; at launch nobody has ratings yet,
+            // so the honest title is "providers in your area" sorted by rating.
+            const _SectionHeader(title: AppStrings.providersInArea),
+            const SizedBox(height: AppSpacing.sm),
+            FutureBuilder<List<ProviderProfile>>(
+              future: _nearby,
+              builder: (context, snapshot) {
+                if (snapshot.connectionState != ConnectionState.done) {
+                  return const Padding(
+                    padding: EdgeInsets.all(AppSpacing.xl),
+                    child: Center(child: CircularProgressIndicator()),
+                  );
+                }
+                if (snapshot.hasError) {
+                  return _Message(AppStrings.loadError, onRetry: _refresh);
+                }
+                final list = [...snapshot.data!]
+                  // Providers covering my area first, then by rating.
+                  ..sort((a, b) {
+                    final aCovers = a.coverageAreaIds.contains(widget.profile.areaId) ? 0 : 1;
+                    final bCovers = b.coverageAreaIds.contains(widget.profile.areaId) ? 0 : 1;
+                    if (aCovers != bCovers) return aCovers - bCovers;
+                    return b.ratingAverage.compareTo(a.ratingAverage);
+                  });
+                if (list.isEmpty) return const _Message(AppStrings.noProvidersYet);
+                return Column(
+                  children: [
+                    for (final p in list.take(10)) ...[
+                      ProviderCard(
+                        provider: p,
+                        customerAreaId: widget.profile.areaId,
+                        onTap: () => _openProvider(p),
+                      ),
+                      const SizedBox(height: AppSpacing.betweenCards),
+                    ],
                   ],
-                ],
-              );
-            },
+                );
+              },
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _SectionHeader extends StatelessWidget {
+  const _SectionHeader({required this.title, this.action, this.onAction});
+
+  final String title;
+  final String? action;
+  final VoidCallback? onAction;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        Expanded(child: Text(title, style: AppTextStyles.title)),
+        if (action != null)
+          TextButton(
+            onPressed: onAction,
+            child: Text(action!, style: AppTextStyles.secondary),
           ),
+      ],
+    );
+  }
+}
+
+class _Message extends StatelessWidget {
+  const _Message(this.text, {this.onRetry});
+
+  final String text;
+  final VoidCallback? onRetry;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: AppSpacing.xl),
+      child: Column(
+        children: [
+          Text(text, style: AppTextStyles.secondary, textAlign: TextAlign.center),
+          if (onRetry != null) TextButton(onPressed: onRetry, child: const Text(AppStrings.retry)),
+        ],
+      ),
+    );
+  }
+}
+
+/// "عرض الكل": every category in a 3-column grid.
+class _AllCategoriesScreen extends StatelessWidget {
+  const _AllCategoriesScreen({required this.onSelect});
+
+  final ValueChanged<Specialization> onSelect;
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: const Text(AppStrings.categories)),
+      body: GridView.count(
+        crossAxisCount: 3,
+        padding: const EdgeInsets.all(AppSpacing.screenPadding),
+        mainAxisSpacing: AppSpacing.md,
+        childAspectRatio: 0.9,
+        children: [
+          for (final s in Specializations.all)
+            CategoryTile(
+              specialization: s,
+              onTap: () {
+                Navigator.of(context).pop();
+                onSelect(s);
+              },
+            ),
         ],
       ),
     );

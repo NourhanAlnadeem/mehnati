@@ -46,7 +46,8 @@ service cloud.firestore {
         && request.resource.data.phone == resource.data.phone
         && request.resource.data.createdAt == resource.data.createdAt;
 
-      allow delete: if false;
+      // "Delete account" (promised in the privacy policy).
+      allow delete: if isOwner(uid);
     }
 
     // Checks the shape of a provider work profile.
@@ -81,7 +82,7 @@ service cloud.firestore {
         && request.resource.data.ratingAverage == resource.data.ratingAverage
         && request.resource.data.ratingCount == resource.data.ratingCount;
 
-      allow delete: if false;
+      allow delete: if isOwner(uid);
     }
   }
 }

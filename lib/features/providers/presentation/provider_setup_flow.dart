@@ -63,26 +63,26 @@ class _ProviderSetupFlowState extends State<ProviderSetupFlow> {
   Widget build(BuildContext context) {
     final (String title, Widget body, Widget button) = switch (_step) {
       _Step.specialization => (
-          AppStrings.specializationTitle,
-          _specializationList(),
-          AppButton(
-            label: AppStrings.continueLabel,
-            onPressed: _specializationId == null ? null : () => _goTo(_Step.coverage),
-          ),
+        AppStrings.specializationTitle,
+        _specializationList(),
+        AppButton(
+          label: AppStrings.continueLabel,
+          onPressed: _specializationId == null ? null : () => _goTo(_Step.coverage),
         ),
+      ),
       _Step.coverage => (
-          AppStrings.coverageTitle,
-          _coverageList(),
-          AppButton(
-            label: AppStrings.continueLabel,
-            onPressed: _coverage.isEmpty ? null : () => _goTo(_Step.bio),
-          ),
+        AppStrings.coverageTitle,
+        _coverageList(),
+        AppButton(
+          label: AppStrings.continueLabel,
+          onPressed: _coverage.isEmpty ? null : () => _goTo(_Step.bio),
         ),
+      ),
       _Step.bio => (
-          AppStrings.bioTitle,
-          _bioForm(),
-          AppButton(label: AppStrings.finishSetup, onPressed: _save),
-        ),
+        AppStrings.bioTitle,
+        _bioForm(),
+        AppButton(label: AppStrings.finishSetup, onPressed: _save),
+      ),
     };
 
     return PopScope(
