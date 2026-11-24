@@ -1,27 +1,26 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 
-import '../../../core/constants/app_strings.dart';
-import '../../../core/theme/app_spacing.dart';
-import '../../../core/theme/app_text_styles.dart';
-import '../../../core/utils/phone_number.dart';
-import '../../../core/widgets/app_button.dart';
-import '../../location/data/gaza_locations.dart';
+import '../../home/presentation/home_shell.dart';
 import '../../profile/data/profile_repository.dart';
 import '../../profile/domain/user_profile.dart';
 import '../../profile/presentation/onboarding_flow.dart';
+import '../../providers/data/provider_repository.dart';
+import '../../providers/domain/provider_profile.dart';
+import '../../providers/presentation/provider_setup_flow.dart';
 import '../data/auth_service.dart';
 import 'phone_screen.dart';
 import 'splash_screen.dart';
 
-/// Decides the first screen from the sign-in state and the profile:
-/// - still checking         -> Splash
-/// - not signed in          -> Phone screen
-/// - signed in, no profile  -> Onboarding (role, name, location)
-/// - signed in with profile -> Home (temporary until Day 4)
+/// Decides the first screen from the sign-in state and saved data:
+/// - still checking                      -> Splash
+/// - not signed in                       -> Phone screen
+/// - signed in, no profile               -> Onboarding (role, name, location)
+/// - provider without a work profile     -> Provider setup
+/// - otherwise                           -> Home
 ///
-/// Two StreamBuilders are nested: the outer one listens to Firebase Auth,
-/// the inner one listens to the user's document in Firestore.
+/// Nested StreamBuilders: Auth -> users/{uid} -> (providers only) providers/{uid}.
+/// Each listens for changes, so saving data moves the user forward by itself.
 class AuthGate extends StatefulWidget {
   const AuthGate({super.key});
 
@@ -32,6 +31,7 @@ class AuthGate extends StatefulWidget {
 class _AuthGateState extends State<AuthGate> {
   final _authService = AuthService();
   final _profiles = ProfileRepository();
+  final _providers = ProviderRepository();
 
   @override
   Widget build(BuildContext context) {
@@ -62,54 +62,38 @@ class _AuthGateState extends State<AuthGate> {
                 repository: _profiles,
               );
             }
-            return _TemporaryHome(profile: profile, onSignOut: _authService.signOut);
+
+            if (profile.role == UserRole.customer) {
+              return HomeShell(
+                profile: profile,
+                providers: _providers,
+                onSignOut: _authService.signOut,
+              );
+            }
+
+            // Providers also need their public work profile.
+            return StreamBuilder<ProviderProfile?>(
+              key: ValueKey('provider-${user.uid}'),
+              stream: _providers.watchProvider(user.uid),
+              builder: (context, providerSnapshot) {
+                if (providerSnapshot.connectionState == ConnectionState.waiting) {
+                  return const SplashScreen();
+                }
+                final provider = providerSnapshot.data;
+                if (provider == null) {
+                  return ProviderSetupFlow(profile: profile, repository: _providers);
+                }
+                return HomeShell(
+                  profile: profile,
+                  provider: provider,
+                  providers: _providers,
+                  onSignOut: _authService.signOut,
+                );
+              },
+            );
           },
         );
       },
-    );
-  }
-}
-
-/// Placeholder after onboarding. Replaced by the real home on Day 4.
-class _TemporaryHome extends StatelessWidget {
-  const _TemporaryHome({required this.profile, required this.onSignOut});
-
-  final UserProfile profile;
-  final VoidCallback onSignOut;
-
-  @override
-  Widget build(BuildContext context) {
-    final roleText =
-        profile.role == UserRole.customer ? AppStrings.roleCustomer : AppStrings.roleProvider;
-    final governorate = GazaLocations.governorateById(profile.governorateId)?.name ?? '';
-    final area = GazaLocations.areaById(profile.governorateId, profile.areaId)?.name ?? '';
-
-    return Scaffold(
-      appBar: AppBar(title: const Text(AppStrings.appName)),
-      body: Padding(
-        padding: const EdgeInsets.all(AppSpacing.screenPadding),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Text('${AppStrings.welcome}، ${profile.name}', style: AppTextStyles.headline),
-            const SizedBox(height: AppSpacing.sm),
-            Text(roleText, style: AppTextStyles.secondary),
-            Text('$governorate · $area', style: AppTextStyles.body),
-            Text(
-              PhoneNumber.format(profile.phone),
-              style: AppTextStyles.secondary,
-              textDirection: TextDirection.ltr,
-              textAlign: TextAlign.right,
-            ),
-            const Spacer(),
-            AppButton(
-              label: AppStrings.signOut,
-              variant: AppButtonVariant.secondary,
-              onPressed: onSignOut,
-            ),
-          ],
-        ),
-      ),
     );
   }
 }

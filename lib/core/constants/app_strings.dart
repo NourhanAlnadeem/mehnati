@@ -44,7 +44,34 @@ abstract final class AppStrings {
   static const String areaTitle = 'المنطقة';
   static const String finishSetup = 'إنهاء الإعداد';
 
-  // Temporary home
-  static const String welcome = 'أهلًا بك في مِهنتي';
+  // Provider setup (Figma DS 06 + Location 78)
+  static const String specializationTitle = 'تخصصك';
+  static const String specializationSubtitle = 'اختر تخصصًا واحدًا يظهر للعملاء';
+  static const String coverageTitle = 'مناطق عملك';
+  static const String coverageSubtitle = 'اختر كل المناطق التي تستطيع الوصول إليها';
+  static const String bioTitle = 'نبذة عنك';
+  static const String bioSubtitle = 'اختياري: سطر يساعد العملاء على اختيارك';
+  static const String bioLabel = 'النبذة';
+  static const String bioHint = 'مثال: خبرة 10 سنوات في تمديدات المياه';
+
+  // Home tabs (Figma DS 07, without «الرسائل» in version 1)
+  static const String tabExplore = 'استكشاف';
+  static const String tabRequests = 'طلباتي';
+  static const String tabNotifications = 'الإشعارات';
+  static const String tabAccount = 'حسابي';
+  static const String comingSoon = 'قريبًا';
+
+  // Explore
+  static const String exploreTitle = 'ماذا تحتاج اليوم؟';
+  static const String providersInArea = 'حِرفيون يغطون منطقتك';
+  static const String noProviders = 'لا يوجد حِرفيون لهذا التخصص في منطقتك بعد';
+  static const String newProvider = 'جديد';
+  static const String coversYourArea = 'يغطي منطقتك';
+
+  // Provider home
+  static const String myWorkProfile = 'ملفي المهني';
+  static const String requestsWillAppear = 'ستظهر هنا طلبات العملاء في منطقتك';
+
+  // Account
   static const String signOut = 'تسجيل الخروج';
 }

@@ -1,0 +1,65 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
+
+/// The public "work profile" of a service provider: `providers/{uid}`.
+///
+/// It is separate from `users/{uid}` on purpose: users/{uid} is private
+/// (only its owner can read it), while providers/{uid} is public so
+/// customers can find providers. Private data stays private.
+class ProviderProfile {
+  const ProviderProfile({
+    required this.uid,
+    required this.name,
+    required this.specializationId,
+    required this.governorateId,
+    required this.areaId,
+    required this.coverageAreaIds,
+    this.bio,
+    this.ratingAverage = 0,
+    this.ratingCount = 0,
+  });
+
+  final String uid;
+  final String name;
+
+  /// Exactly one specialization per provider.
+  final String specializationId;
+
+  /// Where the provider lives.
+  final String governorateId;
+  final String areaId;
+
+  /// Areas the provider is willing to work in (one or more).
+  final List<String> coverageAreaIds;
+
+  /// Short description, e.g. "خبرة 10 سنوات في تمديدات المياه".
+  final String? bio;
+
+  final double ratingAverage;
+  final int ratingCount;
+
+  factory ProviderProfile.fromFirestore(String uid, Map<String, dynamic> data) {
+    return ProviderProfile(
+      uid: uid,
+      name: data['name'] as String? ?? '',
+      specializationId: data['specializationId'] as String? ?? '',
+      governorateId: data['governorateId'] as String? ?? '',
+      areaId: data['areaId'] as String? ?? '',
+      coverageAreaIds: List<String>.from(data['coverageAreaIds'] as List? ?? const []),
+      bio: data['bio'] as String?,
+      ratingAverage: (data['ratingAverage'] as num?)?.toDouble() ?? 0,
+      ratingCount: (data['ratingCount'] as num?)?.toInt() ?? 0,
+    );
+  }
+
+  Map<String, dynamic> toDocument() => {
+        'name': name,
+        'specializationId': specializationId,
+        'governorateId': governorateId,
+        'areaId': areaId,
+        'coverageAreaIds': coverageAreaIds,
+        if (bio != null && bio!.isNotEmpty) 'bio': bio,
+        'ratingAverage': ratingAverage,
+        'ratingCount': ratingCount,
+        'updatedAt': FieldValue.serverTimestamp(),
+      };
+}
