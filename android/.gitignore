@@ -12,3 +12,8 @@ GeneratedPluginRegistrant.java
 key.properties
 **/*.keystore
 **/*.jks
+
+# Build leftovers (JVM crash logs, Kotlin and Gradle caches)
+hs_err_pid*.log
+.kotlin/
+/build/
