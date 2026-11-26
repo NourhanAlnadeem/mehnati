@@ -21,11 +21,16 @@ class ChatSeenStore extends ValueNotifier<Map<String, int>> {
     value = (jsonDecode(raw) as Map<String, dynamic>).map((k, v) => MapEntry(k, v as int));
   }
 
-  /// When the chat was last opened (very old date = never).
-  DateTime seenAt(String requestId) => DateTime.fromMillisecondsSinceEpoch(value[requestId] ?? 0);
+  /// Saved per user AND per chat: two accounts on the same phone (a family
+  /// phone, or switching accounts while testing) must not share "read".
+  String _key(String uid, String requestId) => '$uid/$requestId';
 
-  Future<void> markSeen(String requestId) async {
-    value = {...value, requestId: DateTime.now().millisecondsSinceEpoch};
+  /// When [uid] last opened this chat (very old date = never).
+  DateTime seenAt(String uid, String requestId) =>
+      DateTime.fromMillisecondsSinceEpoch(value[_key(uid, requestId)] ?? 0);
+
+  Future<void> markSeen(String uid, String requestId) async {
+    value = {...value, _key(uid, requestId): DateTime.now().millisecondsSinceEpoch};
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString(_prefsKey, jsonEncode(value));
   }

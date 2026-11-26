@@ -28,13 +28,13 @@ class _ChatScreenState extends State<ChatScreen> {
   @override
   void initState() {
     super.initState();
-    AppServices.chatSeen.markSeen(widget.request.id);
+    AppServices.chatSeen.markSeen(widget.myUid, widget.request.id);
   }
 
   @override
   void dispose() {
     // Leaving the chat also counts as "read up to now".
-    AppServices.chatSeen.markSeen(widget.request.id);
+    AppServices.chatSeen.markSeen(widget.myUid, widget.request.id);
     _text.dispose();
     super.dispose();
   }

@@ -443,4 +443,11 @@ abstract final class AppStrings {
   static const String paymentNote =
       "لا تدفع قبل التأكد من إنجاز العمل. إن وجدت مشكلة، أبلغ قبل الدفع.";
   static const String paymentMethodsNote = "الدفع حاليًا نقدًا فقط. الدفع الإلكتروني قريبًا.";
+
+  // Status words for the provider, and the neighborhood at request time
+  static const String statusOpenProvider = "مفتوح للعروض";
+  static const String statusPendingProvider = "بانتظار عرضك";
+  static const String statusDoneProvider = "بانتظار تأكيد العميل";
+  static const String noExactAddress = "لم يحدد العميل الحي · اسأله في المحادثة";
+  static const String neighborhoodRequired = "أضف الحي ليعرف الحرفي مكانك";
 }

@@ -17,7 +17,7 @@ int unreadChats(List<ServiceRequest> requests, String myUid) => requests
           r.isBooked &&
           r.lastMessageAt != null &&
           r.lastSenderId != myUid &&
-          r.lastMessageAt!.isAfter(AppServices.chatSeen.seenAt(r.id)),
+          r.lastMessageAt!.isAfter(AppServices.chatSeen.seenAt(myUid, r.id)),
     )
     .length;
 
@@ -120,12 +120,12 @@ class _ChatRow extends StatelessWidget {
               // Count only when something new arrived since the chat was opened.
               if (r.lastMessageAt != null &&
                   r.lastSenderId != myUid &&
-                  r.lastMessageAt!.isAfter(AppServices.chatSeen.seenAt(r.id)))
+                  r.lastMessageAt!.isAfter(AppServices.chatSeen.seenAt(myUid, r.id)))
                 StreamBuilder<int>(
                   stream: AppServices.chat.watchUnread(
                     r.id,
                     myUid,
-                    AppServices.chatSeen.seenAt(r.id),
+                    AppServices.chatSeen.seenAt(myUid, r.id),
                   ),
                   builder: (context, snap) {
                     final n = snap.data ?? 0;

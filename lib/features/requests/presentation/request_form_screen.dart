@@ -69,6 +69,10 @@ class _RequestFormScreenState extends State<RequestFormScreen> {
   final List<Uint8List> _photos = [];
   String? _typeError;
 
+  /// The neighborhood is needed so the provider can find the place
+  /// («اجمع المعلومة عندما تحتاجها»: asked here, not at sign-up).
+  String? _locationError;
+
   /// One draft per target, so two drafts never overwrite each other.
   String get _draftKey => widget.provider?.uid ?? 'broadcast';
 
@@ -101,7 +105,12 @@ class _RequestFormScreenState extends State<RequestFormScreen> {
     final picked = await Navigator.of(context).push<PickedLocation>(
       MaterialPageRoute(builder: (_) => LocationPickerScreen(initial: _location)),
     );
-    if (picked != null) setState(() => _location = picked);
+    if (picked != null) {
+      setState(() {
+        _location = picked;
+        _locationError = null;
+      });
+    }
   }
 
   Future<void> _saveDraft() async {
@@ -130,8 +139,11 @@ class _RequestFormScreenState extends State<RequestFormScreen> {
     setState(() {
       _problemError = problem.length < 5 ? AppStrings.problemTooShort : null;
       _typeError = specializationId == null ? AppStrings.chooseServiceType : null;
+      _locationError = (_location.neighborhood ?? '').trim().isEmpty
+          ? AppStrings.neighborhoodRequired
+          : null;
     });
-    if (_problemError != null || specializationId == null) return;
+    if (_problemError != null || specializationId == null || _locationError != null) return;
 
     final customer = widget.customer;
     final provider = widget.provider;
@@ -308,7 +320,12 @@ class _RequestFormScreenState extends State<RequestFormScreen> {
                   ),
                   const SizedBox(height: AppSpacing.lg),
                   const _Label(AppStrings.requestLocationLabel),
-                  PickerField(text: _location.label, hint: '', onTap: _pickLocation),
+                  PickerField(
+                    text: _location.label,
+                    hint: '',
+                    error: _locationError,
+                    onTap: _pickLocation,
+                  ),
                   // Saved addresses (from Account): one tap to reuse one.
                   StreamBuilder<List<SavedAddress>>(
                     stream: AppServices.profiles.watchAddresses(widget.customer.uid),

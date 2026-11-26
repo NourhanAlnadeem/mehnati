@@ -10,14 +10,20 @@ import '../domain/service_request.dart';
 
 /// Arabic label and colors for each status (Figma status pills:
 /// light background + strong text, from the status color tokens).
-({String label, Color fg, Color bg}) statusStyle(RequestStatus status) => switch (status) {
+///
+/// Some labels speak to the reader («بانتظار تأكيدك»), so the provider
+/// sees words written for them ([forProvider]).
+({String label, Color fg, Color bg}) statusStyle(
+  RequestStatus status, {
+  bool forProvider = false,
+}) => switch (status) {
   RequestStatus.open => (
-    label: AppStrings.statusOpen,
+    label: forProvider ? AppStrings.statusOpenProvider : AppStrings.statusOpen,
     fg: AppColors.warning,
     bg: AppColors.warningLight,
   ),
   RequestStatus.pending => (
-    label: AppStrings.statusPendingDirect,
+    label: forProvider ? AppStrings.statusPendingProvider : AppStrings.statusPendingDirect,
     fg: AppColors.warning,
     bg: AppColors.warningLight,
   ),
@@ -37,7 +43,7 @@ import '../domain/service_request.dart';
     bg: AppColors.infoLight,
   ),
   RequestStatus.done => (
-    label: AppStrings.statusDone,
+    label: forProvider ? AppStrings.statusDoneProvider : AppStrings.statusDone,
     fg: AppColors.warning,
     bg: AppColors.warningLight,
   ),
@@ -59,13 +65,14 @@ import '../domain/service_request.dart';
 };
 
 class StatusPill extends StatelessWidget {
-  const StatusPill(this.status, {super.key});
+  const StatusPill(this.status, {super.key, this.forProvider = false});
 
   final RequestStatus status;
+  final bool forProvider;
 
   @override
   Widget build(BuildContext context) {
-    final s = statusStyle(status);
+    final s = statusStyle(status, forProvider: forProvider);
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: 2),
       decoration: BoxDecoration(color: s.bg, borderRadius: BorderRadius.circular(AppRadius.pill)),
@@ -139,7 +146,7 @@ class RequestCard extends StatelessWidget {
               const SizedBox(height: AppSpacing.sm),
               Row(
                 children: [
-                  StatusPill(request.status),
+                  StatusPill(request.status, forProvider: forProvider),
                   if (pendingSync) ...[
                     const SizedBox(width: AppSpacing.sm),
                     const Icon(Icons.cloud_upload_outlined, size: 16, color: AppColors.warning),

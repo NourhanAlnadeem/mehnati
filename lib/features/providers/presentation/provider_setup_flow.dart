@@ -140,12 +140,29 @@ class _ProviderSetupFlowState extends State<ProviderSetupFlow> {
     return Scaffold(
       appBar: AppBar(
         title: const Text(AppStrings.providerSetupTitle),
-        automaticallyImplyLeading: false,
-        actions: const [
-          Padding(
-            padding: EdgeInsetsDirectional.only(end: AppSpacing.screenPadding),
-            child: PillTag(AppStrings.providerMode),
+        // Editing a rejected profile was opened with push: normal back arrow.
+        automaticallyImplyLeading: widget.existing != null,
+        actions: [
+          const Padding(
+            padding: EdgeInsetsDirectional.only(end: AppSpacing.sm),
+            child: Center(child: PillTag(AppStrings.providerMode)),
           ),
+          // A new provider must never be stuck here (design principle:
+          // always a way out). AuthGate reacts to the role change or sign-out.
+          if (widget.existing == null)
+            PopupMenuButton<String>(
+              onSelected: (choice) {
+                if (choice == 'customer') {
+                  AppServices.profiles.switchRole(widget.profile.uid, UserRole.customer);
+                } else {
+                  AppServices.auth.signOut();
+                }
+              },
+              itemBuilder: (context) => const [
+                PopupMenuItem(value: 'customer', child: Text(AppStrings.switchToCustomer)),
+                PopupMenuItem(value: 'signOut', child: Text(AppStrings.signOut)),
+              ],
+            ),
         ],
       ),
       body: SafeArea(

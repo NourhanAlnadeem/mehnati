@@ -127,7 +127,7 @@ class _Body extends StatelessWidget {
         Row(
           children: [
             Expanded(child: Text(specialization, style: AppTextStyles.headline)),
-            StatusPill(r.status),
+            StatusPill(r.status, forProvider: !_isCustomer),
           ],
         ),
         const SizedBox(height: AppSpacing.md),
@@ -512,7 +512,9 @@ class _ContactSection extends StatelessWidget {
             if (!isCustomer)
               _Info(
                 AppStrings.exactAddress,
-                c == null ? AppStrings.addressAfterBooking : (address.isEmpty ? '—' : address),
+                c == null
+                    ? AppStrings.addressAfterBooking
+                    : (address.isEmpty ? AppStrings.noExactAddress : address),
               ),
             Text(AppStrings.contactPhone, style: AppTextStyles.caption),
             if (c == null)
