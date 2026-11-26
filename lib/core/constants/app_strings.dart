@@ -450,4 +450,25 @@ abstract final class AppStrings {
   static const String statusDoneProvider = "بانتظار تأكيد العميل";
   static const String noExactAddress = "لم يحدد العميل الحي · اسأله في المحادثة";
   static const String neighborhoodRequired = "أضف الحي ليعرف الحرفي مكانك";
+
+  // Price change after seeing the work
+  static const String materialsEstimate = "المواد والرسوم (تقديري) (₪)";
+  static const String materialsEstimateNote = "يمكنك تعديلها بعد المعاينة، بموافقة العميل.";
+  static const String estimated = "تقديري";
+  static const String changeMaterialsPrice = "تعديل سعر المواد";
+  static const String newMaterialsLabel = "سعر المواد الجديد (₪)";
+  static const String changeReasonLabel = "السبب";
+  static const String changeReasonHint = "مثال: الأنبوب كله مهترئ ويحتاج تغيير";
+  static const String laborFixedNote = "أجرة العمل ثابتة ولا تتغير.";
+  static const String newTotal = "السعر الجديد";
+  static const String sendProposal = "إرسال للعميل";
+  static const String proposalWaiting = "بانتظار موافقة العميل على السعر الجديد";
+  static const String proposalTitle = "اقترح الحرفي تعديل السعر";
+  static const String acceptProposal = "موافق";
+  static const String rejectProposal = "رفض";
+  static const String decideProposalFirst = "قرّر بشأن السعر الجديد قبل تأكيد الإنجاز.";
+  static const String notifPriceProposal = "اقترح الحرفي تعديل السعر · راجعه";
+  static const String notifPriceAccepted = "وافق العميل على السعر الجديد";
+  static const String notifPriceRejected = "رفض العميل تعديل السعر · السعر السابق ساري";
+  static const String priceBreakdown = "أجرة";
 }

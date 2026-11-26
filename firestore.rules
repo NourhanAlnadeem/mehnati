@@ -250,17 +250,56 @@ service cloud.firestore {
           && (statusMove('open', 'cancelled')
               || statusMove('pending', 'cancelled')
               || statusMove('confirmed', 'cancelled')
-              || statusMove('done', 'completed')))
+              || (statusMove('done', 'completed') && !('proposedPrice' in resource.data))))
         // Customer chooses an offer: provider and price must match that offer.
         || (request.auth.uid == resource.data.customerId
           && resource.data.status in ['open', 'pending']
           && request.resource.data.status == 'confirmed'
           && request.resource.data.diff(resource.data).affectedKeys()
-               .hasOnly(['status', 'providerId', 'providerName', 'price', 'updatedAt'])
+               .hasOnly(['status', 'providerId', 'providerName', 'price', 'laborPrice',
+                         'materialsPrice', 'updatedAt'])
           && (resource.data.mode == 'broadcast'
               || request.resource.data.providerId == resource.data.providerId)
-          && get(/databases/$(database)/documents/requests/$(requestId)/offers/$(request.resource.data.providerId)).data.price
-             == request.resource.data.price)
+          && chosenOffer().price == request.resource.data.price
+          // Old offers have no split: all of the price counts as labor.
+          && request.resource.data.laborPrice == chosenOffer().get('laborPrice', chosenOffer().price)
+          && request.resource.data.materialsPrice == chosenOffer().get('materialsPrice', 0))
+        // Price change after seeing the work (the chosen provider):
+        // only the materials change, and the new total is labor + materials.
+        || (request.auth.uid == resource.data.providerId
+          && resource.data.status in ['confirmed', 'onTheWay', 'inProgress']
+          && 'laborPrice' in resource.data
+          && !('proposedPrice' in resource.data)
+          && request.resource.data.diff(resource.data).affectedKeys()
+               .hasOnly(['proposedMaterials', 'proposedPrice', 'proposedReason', 'updatedAt'])
+          && request.resource.data.proposedMaterials is int
+          && request.resource.data.proposedMaterials >= 0
+          && request.resource.data.proposedMaterials <= 100000
+          && request.resource.data.proposedPrice
+               == resource.data.laborPrice + request.resource.data.proposedMaterials
+          && request.resource.data.proposedReason is string
+          && request.resource.data.proposedReason.size() >= 2
+          && request.resource.data.proposedReason.size() <= 200)
+        // The customer accepts: the price becomes exactly the proposed one.
+        || (request.auth.uid == resource.data.customerId
+          && resource.data.status in ['confirmed', 'onTheWay', 'inProgress', 'done']
+          && 'proposedPrice' in resource.data
+          && request.resource.data.diff(resource.data).affectedKeys()
+               .hasOnly(['price', 'materialsPrice', 'proposedMaterials', 'proposedPrice',
+                         'proposedReason', 'updatedAt'])
+          && request.resource.data.price == resource.data.proposedPrice
+          && request.resource.data.materialsPrice == resource.data.proposedMaterials
+          && !('proposedPrice' in request.resource.data)
+          && !('proposedMaterials' in request.resource.data)
+          && !('proposedReason' in request.resource.data))
+        // The customer rejects: the proposal is removed, the price stays.
+        || (request.auth.uid == resource.data.customerId
+          && 'proposedPrice' in resource.data
+          && request.resource.data.diff(resource.data).affectedKeys()
+               .hasOnly(['proposedMaterials', 'proposedPrice', 'proposedReason', 'updatedAt'])
+          && !('proposedPrice' in request.resource.data)
+          && !('proposedMaterials' in request.resource.data)
+          && !('proposedReason' in request.resource.data))
         // Chat: either party stores the last message (for the messages list).
         || (isParty(resource.data) && booked(resource.data.status)
           && request.resource.data.diff(resource.data).affectedKeys()
@@ -273,6 +312,10 @@ service cloud.firestore {
 
       function parent() {
         return get(/databases/$(database)/documents/requests/$(requestId)).data;
+      }
+      // The offer the customer is choosing (document id = provider uid).
+      function chosenOffer() {
+        return get(/databases/$(database)/documents/requests/$(requestId)/offers/$(request.resource.data.providerId)).data;
       }
       // getAfter() sees the request even when it is created in the same
       // batch as a sub-document (get() would not find it yet).

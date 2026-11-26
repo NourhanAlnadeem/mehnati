@@ -54,6 +54,11 @@ class ServiceRequest {
     this.scheduleNote,
     required this.status,
     this.price,
+    this.laborPrice,
+    this.materialsPrice,
+    this.proposedMaterials,
+    this.proposedPrice,
+    this.proposedReason,
     this.createdAt,
     this.updatedAt,
     this.lastMessage,
@@ -79,6 +84,28 @@ class ServiceRequest {
 
   /// Agreed price in shekels (₪), set when an offer is chosen.
   final int? price;
+
+  /// The agreed price split (copied from the chosen offer).
+  /// Labor never changes; materials may change with the customer's OK.
+  final int? laborPrice;
+  final int? materialsPrice;
+
+  /// A price change proposed by the provider after seeing the work,
+  /// waiting for the customer's answer (null = none).
+  final int? proposedMaterials;
+  final int? proposedPrice;
+  final String? proposedReason;
+
+  bool get hasPriceProposal => proposedPrice != null;
+
+  /// Only requests booked with a labor/materials split can be re-priced.
+  bool get canProposePrice =>
+      laborPrice != null &&
+      !hasPriceProposal &&
+      (status == RequestStatus.confirmed ||
+          status == RequestStatus.onTheWay ||
+          status == RequestStatus.inProgress);
+
   final DateTime? createdAt;
 
   /// Last change (e.g. when the work was confirmed as completed).
@@ -124,6 +151,11 @@ class ServiceRequest {
       scheduleNote: d['scheduleNote'] as String?,
       status: RequestStatus.values.asNameMap()[d['status']] ?? RequestStatus.pending,
       price: (d['price'] as num?)?.toInt(),
+      laborPrice: (d['laborPrice'] as num?)?.toInt(),
+      materialsPrice: (d['materialsPrice'] as num?)?.toInt(),
+      proposedMaterials: (d['proposedMaterials'] as num?)?.toInt(),
+      proposedPrice: (d['proposedPrice'] as num?)?.toInt(),
+      proposedReason: d['proposedReason'] as String?,
       // A just-created request has no server time yet (pending write).
       createdAt: (d['createdAt'] as Timestamp?)?.toDate(),
       updatedAt: (d['updatedAt'] as Timestamp?)?.toDate(),

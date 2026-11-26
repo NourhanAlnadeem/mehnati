@@ -155,7 +155,15 @@ class _Body extends StatelessWidget {
         ),
         _Info(AppStrings.requestLocationLabel, '$area، $governorate'),
         _Info(AppStrings.preferredTimeLabel, preferredTimeLabel(r)),
-        if (r.price != null) _Info(AppStrings.agreedPrice, '${r.price} ₪'),
+        if (r.price != null)
+          _Info(
+            AppStrings.agreedPrice,
+            r.laborPrice == null
+                ? '${r.price} ₪'
+                : '${r.price} ₪ (${AppStrings.labor} ${r.laborPrice} + ${AppStrings.materials} ${r.materialsPrice ?? 0})',
+          ),
+        if (r.hasPriceProposal)
+          _PriceProposalCard(request: r, isCustomer: _isCustomer, onAnswer: _answerProposal),
 
         _ContactSection(request: r, isCustomer: _isCustomer, requests: requests),
 
@@ -289,6 +297,15 @@ class _Body extends StatelessWidget {
         _reportButton(context),
       ];
     }
+    if (r.status == RequestStatus.done && r.hasPriceProposal) {
+      return [
+        Text(
+          AppStrings.decideProposalFirst,
+          style: AppTextStyles.secondary,
+          textAlign: TextAlign.center,
+        ),
+      ];
+    }
     if (r.status == RequestStatus.done) {
       return [
         Text(AppStrings.payCashNote, style: AppTextStyles.secondary, textAlign: TextAlign.center),
@@ -395,6 +412,41 @@ extension on _Body {
     if (ok == true) _move(RequestStatus.cancelled, AppStrings.notifBookingCancelled);
   }
 
+  /// Provider: new materials amount + reason; the customer must agree.
+  Future<void> _proposePrice(BuildContext context) async {
+    final r = request;
+    final result = await showDialog<(int, String)>(
+      context: context,
+      builder: (context) => _ProposePriceDialog(laborPrice: r.laborPrice!),
+    );
+    if (result == null) return;
+    requests.proposePrice(r, result.$1, result.$2);
+    notifications.send(
+      toUid: r.customerId,
+      fromUid: viewer.uid,
+      title: AppStrings.notifPriceProposal,
+      body: '${AppStrings.newTotal}: ${r.laborPrice! + result.$1} ₪',
+      requestId: r.id,
+    );
+  }
+
+  /// Customer: accept or reject the proposed price, and tell the provider.
+  void _answerProposal(bool accept) {
+    final r = request;
+    if (accept) {
+      requests.acceptPrice(r);
+    } else {
+      requests.rejectPrice(r);
+    }
+    notifications.send(
+      toUid: r.providerId,
+      fromUid: viewer.uid,
+      title: accept ? AppStrings.notifPriceAccepted : AppStrings.notifPriceRejected,
+      body: '${r.proposedPrice} ₪',
+      requestId: r.id,
+    );
+  }
+
   /// «تغيير الموعد»: the new time goes to the customer as a chat message.
   Future<void> _proposeTime(BuildContext context) async {
     final controller = TextEditingController();
@@ -441,6 +493,14 @@ extension on _Body {
     }
     final canCancel = r.status != RequestStatus.inProgress;
     return [
+      if (r.canProposePrice) ...[
+        const SizedBox(height: AppSpacing.sm),
+        AppButton(
+          label: AppStrings.changeMaterialsPrice,
+          variant: AppButtonVariant.secondary,
+          onPressed: () => _proposePrice(context),
+        ),
+      ],
       const SizedBox(height: AppSpacing.sm),
       Row(
         children: [
@@ -703,13 +763,14 @@ class _OfferFormState extends State<_OfferForm> {
             ),
             const SizedBox(height: AppSpacing.md),
             AppTextField(
-              label: AppStrings.materialsPrice,
+              label: AppStrings.materialsEstimate,
               controller: _materials,
               hint: '0',
               keyboardType: TextInputType.number,
               inputFormatters: [FilteringTextInputFormatter.digitsOnly],
               onChanged: (_) => setState(() {}),
             ),
+            Text(AppStrings.materialsEstimateNote, style: AppTextStyles.caption),
             const SizedBox(height: AppSpacing.md),
             // Figma: the total the customer will see.
             Container(
@@ -811,4 +872,154 @@ class _Info extends StatelessWidget {
       ],
     ),
   );
+}
+
+/// The price change waiting for the customer's answer.
+class _PriceProposalCard extends StatelessWidget {
+  const _PriceProposalCard({
+    required this.request,
+    required this.isCustomer,
+    required this.onAnswer,
+  });
+
+  final ServiceRequest request;
+  final bool isCustomer;
+  final ValueChanged<bool> onAnswer;
+
+  @override
+  Widget build(BuildContext context) {
+    final r = request;
+    return Container(
+      width: double.infinity,
+      margin: const EdgeInsets.only(bottom: AppSpacing.md),
+      padding: const EdgeInsets.all(AppSpacing.cardPadding),
+      decoration: BoxDecoration(
+        color: AppColors.warningLight,
+        borderRadius: BorderRadius.circular(AppRadius.lg),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            isCustomer ? AppStrings.proposalTitle : AppStrings.proposalWaiting,
+            style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w700),
+          ),
+          Text(
+            '${r.price} ₪ → ${r.proposedPrice} ₪',
+            style: AppTextStyles.headline.copyWith(color: AppColors.warning),
+            textDirection: TextDirection.ltr,
+          ),
+          Text(
+            '${AppStrings.labor} ${r.laborPrice} + ${AppStrings.materials} ${r.proposedMaterials}',
+            style: AppTextStyles.caption,
+          ),
+          if ((r.proposedReason ?? '').isNotEmpty)
+            Text('${AppStrings.changeReasonLabel}: ${r.proposedReason}', style: AppTextStyles.body),
+          Text(AppStrings.laborFixedNote, style: AppTextStyles.caption),
+          if (isCustomer) ...[
+            const SizedBox(height: AppSpacing.sm),
+            Row(
+              children: [
+                Expanded(
+                  child: FilledButton(
+                    onPressed: () => onAnswer(true),
+                    style: FilledButton.styleFrom(backgroundColor: AppColors.primary),
+                    child: const Text(AppStrings.acceptProposal),
+                  ),
+                ),
+                const SizedBox(width: AppSpacing.sm),
+                Expanded(
+                  child: OutlinedButton(
+                    onPressed: () => onAnswer(false),
+                    style: OutlinedButton.styleFrom(foregroundColor: AppColors.error),
+                    child: const Text(AppStrings.rejectProposal),
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+/// Provider dialog: the new materials amount and why; shows the new total.
+class _ProposePriceDialog extends StatefulWidget {
+  const _ProposePriceDialog({required this.laborPrice});
+
+  final int laborPrice;
+
+  @override
+  State<_ProposePriceDialog> createState() => _ProposePriceDialogState();
+}
+
+class _ProposePriceDialogState extends State<_ProposePriceDialog> {
+  final _materials = TextEditingController();
+  final _reason = TextEditingController();
+  String? _error;
+
+  @override
+  void dispose() {
+    _materials.dispose();
+    _reason.dispose();
+    super.dispose();
+  }
+
+  int? get _value => int.tryParse(_materials.text.trim());
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      title: const Text(AppStrings.changeMaterialsPrice),
+      content: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            TextField(
+              controller: _materials,
+              keyboardType: TextInputType.number,
+              inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+              decoration: const InputDecoration(labelText: AppStrings.newMaterialsLabel),
+              onChanged: (_) => setState(() {}),
+            ),
+            TextField(
+              controller: _reason,
+              maxLength: 200,
+              decoration: const InputDecoration(
+                labelText: AppStrings.changeReasonLabel,
+                hintText: AppStrings.changeReasonHint,
+              ),
+            ),
+            Text(
+              '${AppStrings.newTotal}: ${widget.laborPrice + (_value ?? 0)} ₪',
+              style: AppTextStyles.title,
+            ),
+            Text(AppStrings.laborFixedNote, style: AppTextStyles.caption),
+            if (_error != null)
+              Text(_error!, style: AppTextStyles.caption.copyWith(color: AppColors.error)),
+          ],
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: const Text(AppStrings.back),
+        ),
+        TextButton(
+          onPressed: () {
+            final value = _value;
+            final reason = _reason.text.trim();
+            if (value == null || value > 100000 || reason.length < 2) {
+              setState(() => _error = AppStrings.requiredField);
+              return;
+            }
+            Navigator.of(context).pop((value, reason));
+          },
+          child: const Text(AppStrings.sendProposal),
+        ),
+      ],
+    );
+  }
 }

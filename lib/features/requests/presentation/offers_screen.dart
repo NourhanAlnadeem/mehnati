@@ -144,7 +144,7 @@ class _OfferCard extends StatelessWidget {
           ),
           if (offer.laborPrice != null && (offer.materialsPrice ?? 0) > 0)
             Text(
-              '${AppStrings.labor} ${offer.laborPrice} ₪ + ${AppStrings.materials} ${offer.materialsPrice} ₪',
+              '${AppStrings.labor} ${offer.laborPrice} ₪ + ${AppStrings.materials} ${offer.materialsPrice} ₪ (${AppStrings.estimated})',
               style: AppTextStyles.caption,
             ),
           if ((offer.note ?? '').isNotEmpty) ...[

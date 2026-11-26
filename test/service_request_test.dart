@@ -80,4 +80,22 @@ void main() {
     final r = ServiceRequest.fromFirestore('abcdef12x9', const {});
     expect(r.shortId, '12X9');
   });
+
+  test('a price change is possible only while the booked work is going on', () {
+    ServiceRequest at(String status, {bool split = true, bool pending = false}) =>
+        ServiceRequest.fromFirestore('r', {
+          'status': status,
+          'price': 120,
+          if (split) 'laborPrice': 80,
+          if (split) 'materialsPrice': 40,
+          if (pending) 'proposedPrice': 150,
+        });
+    expect(at('confirmed').canProposePrice, isTrue);
+    expect(at('inProgress').canProposePrice, isTrue);
+    expect(at('done').canProposePrice, isFalse); // work finished
+    expect(at('open').canProposePrice, isFalse); // not booked yet
+    expect(at('confirmed', split: false).canProposePrice, isFalse); // old booking
+    expect(at('confirmed', pending: true).canProposePrice, isFalse); // one at a time
+    expect(at('confirmed', pending: true).hasPriceProposal, isTrue);
+  });
 }

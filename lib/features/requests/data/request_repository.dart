@@ -131,6 +131,43 @@ class RequestRepository {
       'providerId': offer.providerId,
       'providerName': offer.providerName,
       'price': offer.price,
+      // Old offers have no split: all of the price counts as labor.
+      'laborPrice': offer.laborPrice ?? offer.price,
+      'materialsPrice': offer.materialsPrice ?? 0,
+      'updatedAt': FieldValue.serverTimestamp(),
+    });
+  }
+
+  // ----- Price change after seeing the work -----
+
+  /// The provider proposes a new materials amount (labor stays the same).
+  void proposePrice(ServiceRequest r, int materials, String reason) {
+    _requests.doc(r.id).update({
+      'proposedMaterials': materials,
+      'proposedPrice': r.laborPrice! + materials,
+      'proposedReason': reason,
+      'updatedAt': FieldValue.serverTimestamp(),
+    });
+  }
+
+  /// The customer accepts: the proposal becomes the agreed price.
+  void acceptPrice(ServiceRequest r) {
+    _requests.doc(r.id).update({
+      'price': r.proposedPrice,
+      'materialsPrice': r.proposedMaterials,
+      'proposedMaterials': FieldValue.delete(),
+      'proposedPrice': FieldValue.delete(),
+      'proposedReason': FieldValue.delete(),
+      'updatedAt': FieldValue.serverTimestamp(),
+    });
+  }
+
+  /// The customer rejects: the old price stays.
+  void rejectPrice(ServiceRequest r) {
+    _requests.doc(r.id).update({
+      'proposedMaterials': FieldValue.delete(),
+      'proposedPrice': FieldValue.delete(),
+      'proposedReason': FieldValue.delete(),
       'updatedAt': FieldValue.serverTimestamp(),
     });
   }
