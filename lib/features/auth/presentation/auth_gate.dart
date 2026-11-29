@@ -39,16 +39,25 @@ class _AuthGateState extends State<AuthGate> {
   /// null = still reading the flag from the phone.
   bool? _onboardingSeen;
 
+  /// The splash stays at least this long when the app opens, so the
+  /// brand is seen (Figma Common 1) instead of a flash.
+  static const _minSplash = Duration(milliseconds: 1500);
+  bool _splashTimeDone = false;
+
   @override
   void initState() {
     super.initState();
     _onboardingStore.hasSeen().then((seen) {
       if (mounted) setState(() => _onboardingSeen = seen);
     });
+    Future.delayed(_minSplash, () {
+      if (mounted) setState(() => _splashTimeDone = true);
+    });
   }
 
   @override
   Widget build(BuildContext context) {
+    if (!_splashTimeDone) return const SplashScreen();
     return StreamBuilder<User?>(
       stream: _authService.authStateChanges(),
       builder: (context, authSnapshot) {

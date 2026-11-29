@@ -13,4 +13,11 @@ void main() {
     expect(arabicContains('سباكة', ''), isTrue);
     expect(arabicContains('سباكة', 'نجارة'), isFalse);
   });
+
+  test('offers are counted with Arabic grammar', () {
+    expect(ArabicText.offersCount(1), 'عرض واحد');
+    expect(ArabicText.offersCount(2), 'عرضان');
+    expect(ArabicText.offersCount(5), '5 عروض');
+    expect(ArabicText.offersCount(11), '11 عرضًا');
+  });
 }

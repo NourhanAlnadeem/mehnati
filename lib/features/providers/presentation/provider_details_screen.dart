@@ -31,15 +31,22 @@ class ProviderDetailsScreen extends StatelessWidget {
   /// when null (e.g. the provider looking at their own card) no button.
   final UserProfile? customer;
 
-  /// Names of all covered areas, e.g. "الرمال، تل الهوى".
+  /// Covered areas, short enough to read at a glance:
+  /// a fully covered governorate is one phrase («محافظة غزة كاملة»),
+  /// and a long list shows 4 names + «و 3 مناطق أخرى».
   String _coveredAreas() {
-    final names = <String>[];
+    final parts = <String>[];
     for (final g in GazaLocations.governorates) {
-      for (final a in g.areas) {
-        if (provider.coverageAreaIds.contains(a.id)) names.add(a.name);
+      final covered = g.areas.where((a) => provider.coverageAreaIds.contains(a.id)).toList();
+      if (covered.isEmpty) continue;
+      if (covered.length == g.areas.length) {
+        parts.add('محافظة ${g.name} كاملة');
+      } else {
+        parts.addAll(covered.map((a) => a.name));
       }
     }
-    return names.join('، ');
+    if (parts.length <= 5) return parts.join('، ');
+    return '${parts.take(4).join('، ')} و${parts.length - 4} مناطق أخرى';
   }
 
   @override

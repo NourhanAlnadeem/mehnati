@@ -25,3 +25,16 @@ bool arabicContains(String text, String query) {
   final q = normalizeArabic(query);
   return q.isEmpty || normalizeArabic(text).contains(q);
 }
+
+/// Counts in Arabic follow special rules: 1 «عرض واحد», 2 «عرضان»,
+/// 3–10 «3 عروض», 11 and more «11 عرضًا».
+abstract final class ArabicText {
+  static String offersCount(int n) {
+    if (n == 0) return 'لا عروض';
+    if (n == 1) return 'عرض واحد';
+    if (n == 2) return 'عرضان';
+    final lastTwo = n % 100;
+    if (lastTwo >= 3 && lastTwo <= 10) return '$n عروض';
+    return '$n عرضًا';
+  }
+}

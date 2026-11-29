@@ -129,6 +129,9 @@ class _ExploreScreenState extends State<ExploreScreen> {
             ),
             const SizedBox(height: AppSpacing.sm),
             Row(
+              // Top-aligned: a two-line name («طاقة شمسية») must not push
+              // its icon higher than the others.
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 for (final s in Specializations.all.take(4))
                   Expanded(

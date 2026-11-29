@@ -233,26 +233,31 @@ class _RequestFormScreenState extends State<RequestFormScreen> {
                 children: [
                   if (provider != null) ...[
                     const _Label(AppStrings.sendTo),
-                    Row(
-                      children: [
-                        Expanded(
-                          child: _ModeCard(
-                            title: AppStrings.toThisProvider,
-                            subtitle: provider.name,
-                            selected: !_toSeveral,
-                            onTap: () => setState(() => _toSeveral = false),
+                    // IntrinsicHeight + stretch: both cards take the height
+                    // of the taller one, so they always look like a pair.
+                    IntrinsicHeight(
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          Expanded(
+                            child: _ModeCard(
+                              title: AppStrings.toThisProvider,
+                              subtitle: provider.name,
+                              selected: !_toSeveral,
+                              onTap: () => setState(() => _toSeveral = false),
+                            ),
                           ),
-                        ),
-                        const SizedBox(width: AppSpacing.sm),
-                        Expanded(
-                          child: _ModeCard(
-                            title: AppStrings.toSeveral,
-                            subtitle: AppStrings.describeAndGetOffers,
-                            selected: _toSeveral,
-                            onTap: () => setState(() => _toSeveral = true),
+                          const SizedBox(width: AppSpacing.sm),
+                          Expanded(
+                            child: _ModeCard(
+                              title: AppStrings.toSeveral,
+                              subtitle: AppStrings.describeAndGetOffers,
+                              selected: _toSeveral,
+                              onTap: () => setState(() => _toSeveral = true),
+                            ),
                           ),
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
                     const SizedBox(height: AppSpacing.lg),
                   ],

@@ -4,6 +4,7 @@ import '../../../core/constants/app_strings.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/app_text_styles.dart';
+import '../../../core/utils/arabic_text.dart';
 import '../../../core/widgets/app_button.dart';
 import '../../notifications/data/notification_repository.dart';
 import '../../profile/domain/user_profile.dart';
@@ -59,10 +60,7 @@ class OffersScreen extends StatelessWidget {
               Row(
                 children: [
                   Expanded(
-                    child: Text(
-                      '${offers.length} ${AppStrings.offersWord}',
-                      style: AppTextStyles.title,
-                    ),
+                    child: Text(ArabicText.offersCount(offers.length), style: AppTextStyles.title),
                   ),
                   const Icon(Icons.sort, size: 18, color: AppColors.textMuted),
                   const SizedBox(width: AppSpacing.xs),
