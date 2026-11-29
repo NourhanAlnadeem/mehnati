@@ -33,7 +33,7 @@
   .flow { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
   .step { background: var(--muted); color: var(--deep); padding: 6px 14px; border-radius: 999px; font-weight: 700; }
   .arrow { color: var(--teal); font-weight: 800; }
-  .video { background: var(--muted); border-radius: 16px; padding: 40px; text-align: center; color: var(--soft); }
+  .video { background: var(--muted); border-radius: 16px; padding: 16px; text-align: center; color: var(--soft); }
   video, iframe { width: 100%; max-width: 360px; border-radius: 16px; }
   footer { text-align: center; color: var(--soft); padding: 48px 16px; }
 </style>
@@ -102,7 +102,11 @@
 
   <section id="video">
     <h2>🎬 الفيديو التوضيحي</h2>
-    <div class="video">يُضاف الفيديو هنا.</div>
+    <div class="video">
+      <video controls playsinline preload="metadata" src="mehnati-video.mp4" style="max-width:100%">
+        <a href="mehnati-video.mp4">شاهد الفيديو</a>
+      </video>
+    </div>
   </section>
 
   <section>

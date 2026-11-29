@@ -56,7 +56,11 @@
 
 ## 🎬 الفيديو التوضيحي
 
-> يُضاف رابط الفيديو هنا.
+<div align="center">
+
+[▶ **شاهد الفيديو التوضيحي** (دقيقة واحدة)](https://nourhanalnadeem.github.io/mehnati/#video)
+
+</div>
 
 ---
 
