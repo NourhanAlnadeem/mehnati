@@ -71,23 +71,20 @@ class _RateScreenState extends State<RateScreen> {
                   Text(widget.request.providerName, style: AppTextStyles.headline),
                   Text('كيف كانت تجربتك؟', style: AppTextStyles.secondary),
                   const SizedBox(height: AppSpacing.xl),
-                  Directionality(
-                    // Stars fill from left to right like everywhere else.
-                    textDirection: TextDirection.ltr,
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        for (var i = 1; i <= 5; i++)
-                          IconButton(
-                            iconSize: 44,
-                            onPressed: () => setState(() => _stars = i),
-                            icon: Icon(
-                              i <= _stars ? Icons.star_rounded : Icons.star_outline_rounded,
-                              color: AppColors.accent,
-                            ),
+                  // Arabic reading order: the first star is on the right.
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      for (var i = 1; i <= 5; i++)
+                        IconButton(
+                          iconSize: 44,
+                          onPressed: () => setState(() => _stars = i),
+                          icon: Icon(
+                            i <= _stars ? Icons.star_rounded : Icons.star_outline_rounded,
+                            color: AppColors.accent,
                           ),
-                      ],
-                    ),
+                        ),
+                    ],
                   ),
                   const SizedBox(height: AppSpacing.xl),
                   AppTextField(
