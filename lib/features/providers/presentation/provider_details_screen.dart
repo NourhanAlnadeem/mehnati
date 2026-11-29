@@ -137,8 +137,16 @@ class ProviderDetailsScreen extends StatelessWidget {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(
-                            '${r.customerName} · ${'★' * r.stars}',
+                          Text.rich(
+                            TextSpan(
+                              children: [
+                                TextSpan(text: '${r.customerName} · '),
+                                TextSpan(
+                                  text: '★' * r.stars,
+                                  style: const TextStyle(color: AppColors.accent),
+                                ),
+                              ],
+                            ),
                             style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w700),
                           ),
                           if (r.comment.isNotEmpty) Text(r.comment, style: AppTextStyles.secondary),

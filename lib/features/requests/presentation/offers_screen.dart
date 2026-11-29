@@ -126,7 +126,7 @@ class _OfferCard extends StatelessWidget {
           ),
           Row(
             children: [
-              const Icon(Icons.star, size: 16, color: AppColors.warning),
+              const Icon(Icons.star, size: 16, color: AppColors.accent),
               const SizedBox(width: 2),
               Text(
                 offer.ratingCount == 0

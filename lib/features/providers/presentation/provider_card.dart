@@ -29,7 +29,7 @@ class ProviderCard extends StatelessWidget {
     final specialization = Specializations.byId(provider.specializationId)?.name ?? '';
     final rating = provider.ratingCount == 0
         ? AppStrings.newProvider
-        : '★ ${provider.ratingAverage.toStringAsFixed(1)} (${provider.ratingCount} ${AppStrings.ratingsWord})';
+        : '${provider.ratingAverage.toStringAsFixed(1)} (${provider.ratingCount} ${AppStrings.ratingsWord})';
 
     String? tag;
     if (customerAreaId != null) {
@@ -63,7 +63,21 @@ class ProviderCard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(provider.name, style: AppTextStyles.title),
-                    Text('$specialization · $rating', style: AppTextStyles.secondary),
+                    // The star is a separate span so it can be orange.
+                    Text.rich(
+                      TextSpan(
+                        children: [
+                          TextSpan(text: '$specialization · '),
+                          if (provider.ratingCount > 0)
+                            const TextSpan(
+                              text: '★ ',
+                              style: TextStyle(color: AppColors.accent),
+                            ),
+                          TextSpan(text: rating),
+                        ],
+                      ),
+                      style: AppTextStyles.secondary,
+                    ),
                     if (tag != null || !provider.isAvailable) ...[
                       const SizedBox(height: AppSpacing.sm),
                       Wrap(
