@@ -96,8 +96,10 @@ class _RoleCard extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // Illustration area.
+              // Illustration area: full card width (without it the panel is only
+              // as wide as its icons and sticks to the right in RTL).
               Container(
+                width: double.infinity,
                 height: 110,
                 decoration: BoxDecoration(
                   color: AppColors.surfaceMuted,
