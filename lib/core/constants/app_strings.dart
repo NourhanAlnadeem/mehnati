@@ -398,7 +398,7 @@ abstract final class AppStrings {
   static const String proposeTimeMsg = "أقترح موعدًا جديدًا:";
   static const String notifBookingCancelled = "أُلغي الحجز";
   static const String adminPanel = "لوحة الإدارة";
-  static const String adminApprovals = "طلبات الاعتماد";
+  static const String adminApprovals = "الاعتماد";
   static const String adminReports = "البلاغات";
   static const String adminRegions = "المناطق";
   static const String approve = "اعتماد";
