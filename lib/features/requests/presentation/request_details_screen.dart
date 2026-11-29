@@ -185,13 +185,21 @@ class _Body extends StatelessWidget {
           const SizedBox(height: AppSpacing.xl),
           StepsTimeline(
             current: _timelineStep,
-            steps: const [
-              (AppStrings.offerStep3, AppStrings.offerStep2Sub),
-              (AppStrings.bookingConfirmed, AppStrings.offerStep3Sub),
-              (AppStrings.stageOnTheWay, AppStrings.stageOnTheWaySub),
-              (AppStrings.stageInProgress, AppStrings.stageInProgressSub),
-              (AppStrings.stageDone, AppStrings.stageDoneSub),
-            ],
+            steps: _isCustomer
+                ? const [
+                    (AppStrings.offerStep3, AppStrings.offerStep2Sub),
+                    (AppStrings.bookingConfirmed, AppStrings.offerStep3Sub),
+                    (AppStrings.stageOnTheWay, AppStrings.stageOnTheWaySub),
+                    (AppStrings.stageInProgress, AppStrings.stageInProgressSub),
+                    (AppStrings.stageDone, AppStrings.stageDoneSub),
+                  ]
+                : const [
+                    (AppStrings.providerStepChosen, AppStrings.offerStep2Sub),
+                    (AppStrings.bookingConfirmed, AppStrings.providerStepConfirmedSub),
+                    (AppStrings.providerStepOnTheWay, AppStrings.providerStepOnTheWaySub),
+                    (AppStrings.providerStepWorking, AppStrings.providerStepWorkingSub),
+                    (AppStrings.providerStepDone, AppStrings.providerStepDoneSub),
+                  ],
           ),
         ],
 
@@ -529,7 +537,12 @@ extension on _Body {
             const SizedBox(width: AppSpacing.sm),
             OutlinedButton(
               onPressed: () => _confirmCancel(context),
-              style: OutlinedButton.styleFrom(foregroundColor: AppColors.error),
+              // The theme asks for full width; inside a Row that breaks the
+              // layout (the whole row disappeared), so give a real width.
+              style: OutlinedButton.styleFrom(
+                foregroundColor: AppColors.error,
+                minimumSize: const Size(72, 48),
+              ),
               child: const Text(AppStrings.cancelBooking),
             ),
           ],

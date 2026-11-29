@@ -213,7 +213,7 @@ class _AccountScreenState extends State<AccountScreen> {
           Row(
             children: [
               Expanded(
-                flex: 2,
+                flex: 3,
                 child: AppButton(
                   label: _isProvider ? AppStrings.switchToCustomer : AppStrings.switchToProvider,
                   isLoading: _busy,
@@ -222,6 +222,7 @@ class _AccountScreenState extends State<AccountScreen> {
               ),
               const SizedBox(width: AppSpacing.sm),
               Expanded(
+                flex: 2,
                 child: AppButton(
                   label: AppStrings.signOut,
                   variant: AppButtonVariant.secondary,

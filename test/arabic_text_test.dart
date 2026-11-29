@@ -20,4 +20,10 @@ void main() {
     expect(ArabicText.offersCount(5), '5 عروض');
     expect(ArabicText.offersCount(11), '11 عرضًا');
   });
+
+  test('search results are counted with Arabic grammar', () {
+    expect(ArabicText.resultsCount(1), 'نتيجة واحدة');
+    expect(ArabicText.resultsCount(2), 'نتيجتان');
+    expect(ArabicText.resultsCount(7), '7 نتائج');
+  });
 }

@@ -471,4 +471,14 @@ abstract final class AppStrings {
   static const String notifPriceAccepted = "وافق العميل على السعر الجديد";
   static const String notifPriceRejected = "رفض العميل تعديل السعر · السعر السابق ساري";
   static const String priceBreakdown = "أجرة";
+
+  // Request steps written for the provider
+  static const String providerStepChosen = "يختار العميل عرضك";
+  static const String providerStepConfirmedSub = "يدفع لك العميل نقدًا بعد إنجاز العمل";
+  static const String providerStepOnTheWay = "أنت في الطريق";
+  static const String providerStepOnTheWaySub = "اضغط «أنا في الطريق» عند الانطلاق";
+  static const String providerStepWorking = "تنفّذ العمل";
+  static const String providerStepWorkingSub = "يمكنك مراسلة العميل من هنا";
+  static const String providerStepDone = "يؤكد العميل ويدفع";
+  static const String providerStepDoneSub = "نقدًا بعد التأكد من إنجاز العمل";
 }

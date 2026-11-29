@@ -142,7 +142,7 @@ class _SearchResultsScreenState extends State<SearchResultsScreen> {
                   children: [
                     Expanded(
                       child: Text(
-                        '${results.length} ${AppStrings.resultsWord}',
+                        ArabicText.resultsCount(results.length),
                         style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w700),
                       ),
                     ),
