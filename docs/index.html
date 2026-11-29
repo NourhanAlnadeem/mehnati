@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>مهنتي · حرفيّك القريب، بضغطة زر</title>
+<meta name="description" content="تطبيق يربط العملاء بالحرفيين في قطاع غزة، ويعمل حتى مع الإنترنت الضعيف.">
+<link rel="icon" href="logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root { --teal:#0E7C7B; --deep:#0B3C49; --accent:#F2A33A; --bg:#F4F9F8; --muted:#E6F1F0; --text:#1B2E33; --soft:#5C6F73; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: Cairo, system-ui, sans-serif; background: var(--bg); color: var(--text); line-height: 1.8; }
+  .wrap { max-width: 1040px; margin: 0 auto; padding: 0 16px; }
+  header { background: var(--teal); color: #fff; text-align: center; padding: 64px 16px 56px; }
+  header img { width: 104px; height: 104px; background: #fff; border-radius: 24px; padding: 4px; }
+  header h1 { font-size: 2.8rem; font-weight: 800; margin-top: 8px; }
+  header p { font-size: 1.15rem; opacity: .95; }
+  .buttons { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; margin-top: 24px; }
+  .btn { display: inline-block; padding: 10px 24px; border-radius: 999px; font-weight: 700; text-decoration: none; background: #fff; color: var(--teal); }
+  .btn.ghost { background: transparent; color: #fff; border: 2px solid #fff; }
+  section { padding: 56px 0 8px; }
+  h2 { color: var(--deep); font-size: 1.7rem; margin-bottom: 16px; }
+  .cards { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
+  .card { background: #fff; border: 1px solid #DCE8E7; border-radius: 16px; padding: 20px; }
+  .card h3 { color: var(--teal); margin-bottom: 6px; }
+  .card ul { padding-inline-start: 20px; }
+  .shots { display: flex; gap: 16px; overflow-x: auto; padding-bottom: 12px; scroll-snap-type: x mandatory; }
+  figure { flex: 0 0 220px; scroll-snap-align: start; text-align: center; }
+  figure img { width: 100%; border-radius: 20px; border: 6px solid var(--deep); }
+  figcaption { color: var(--soft); font-weight: 600; margin-top: 6px; }
+  .flow { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .step { background: var(--muted); color: var(--deep); padding: 6px 14px; border-radius: 999px; font-weight: 700; }
+  .arrow { color: var(--teal); font-weight: 800; }
+  .video { background: var(--muted); border-radius: 16px; padding: 40px; text-align: center; color: var(--soft); }
+  video, iframe { width: 100%; max-width: 360px; border-radius: 16px; }
+  footer { text-align: center; color: var(--soft); padding: 48px 16px; }
+</style>
+</head>
+<body>
+
+<header>
+  <img src="logo.png" alt="شعار مهنتي">
+  <h1>مهنتي</h1>
+  <p>حرفيّك القريب، بضغطة زر · تطبيق للحرفيين والخدمات في قطاع غزة</p>
+  <div class="buttons">
+    <a class="btn" href="#video">🎬 شاهد الفيديو</a>
+    <a class="btn ghost" href="https://github.com/NourhanAlnadeem/mehnati">الكود على GitHub</a>
+    <a class="btn ghost" href="https://github.com/NourhanAlnadeem/mehnati/releases">تحميل APK</a>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section>
+    <h2>🧩 المشكلة</h2>
+    <div class="cards">
+      <div class="card"><h3>من المتاح الآن؟</h3>إيجاد سبّاك أو كهربائي يعتمد على المعارف والكلام المتناقل.</div>
+      <div class="card"><h3>خلافات على السعر</h3>لا طريقة لمقارنة الأسعار قبل الاتفاق.</div>
+      <div class="card"><h3>لا سجلّ ثقة</h3>لا تقييمات، ولا جهة يُرجَع إليها عند الخلاف.</div>
+      <div class="card"><h3>إنترنت ضعيف</h3>التطبيقات التي تحتاج اتصالًا دائمًا لا تصلح.</div>
+    </div>
+  </section>
+
+  <section>
+    <h2>💡 الحل</h2>
+    <div class="flow">
+      <span class="step">صف مشكلتك مع صور</span><span class="arrow">←</span>
+      <span class="step">استلم عروضًا</span><span class="arrow">←</span>
+      <span class="step">اختر وأكّد الحجز</span><span class="arrow">←</span>
+      <span class="step">تابع العمل وتحدّث</span><span class="arrow">←</span>
+      <span class="step">ادفع نقدًا بعد الإنجاز</span><span class="arrow">←</span>
+      <span class="step">قيّم</span>
+    </div>
+  </section>
+
+  <section>
+    <h2>📸 من التطبيق</h2>
+    <div class="shots">
+      <figure><img src="screenshots/01-splash.png" alt="شاشة البداية"><figcaption>البداية</figcaption></figure>
+      <figure><img src="screenshots/02-explore.png" alt="الاستكشاف"><figcaption>الاستكشاف</figcaption></figure>
+      <figure><img src="screenshots/03-provider.png" alt="ملف الحرفي"><figcaption>ملف الحرفي</figcaption></figure>
+      <figure><img src="screenshots/04-request.png" alt="طلب خدمة"><figcaption>طلب خدمة</figcaption></figure>
+      <figure><img src="screenshots/05-offers.png" alt="العروض المستلمة"><figcaption>العروض المستلمة</figcaption></figure>
+      <figure><img src="screenshots/06-details.png" alt="متابعة الطلب" onerror="this.parentElement.remove()"><figcaption>متابعة الطلب</figcaption></figure>
+      <figure><img src="screenshots/07-chat.png" alt="المحادثة" onerror="this.parentElement.remove()"><figcaption>المحادثة</figcaption></figure>
+      <figure><img src="screenshots/08-provider-home.png" alt="لوحة الحرفي" onerror="this.parentElement.remove()"><figcaption>لوحة الحرفي</figcaption></figure>
+      <figure><img src="screenshots/09-admin.png" alt="لوحة الإدارة" onerror="this.parentElement.remove()"><figcaption>لوحة الإدارة</figcaption></figure>
+    </div>
+  </section>
+
+  <section>
+    <h2>✨ الميزات</h2>
+    <div class="cards">
+      <div class="card"><h3>للعميل</h3><ul><li>دخول برقم الهاتف</li><li>طلب لحرفي أو لعدة حرفيين</li><li>مقارنة العروض</li><li>الموافقة على أي تعديل للسعر</li><li>تقييم وإبلاغ</li></ul></div>
+      <div class="card"><h3>للحرفي</h3><ul><li>ملف مهني وصور أعمال</li><li>اعتماد من الإدارة</li><li>إرسال العروض</li><li>لوحة يومية وجدول</li></ul></div>
+      <div class="card"><h3>للإدارة</h3><ul><li>اعتماد الحرفيين</li><li>البلاغات والنزاعات</li><li>تغطية المناطق</li></ul></div>
+      <div class="card"><h3>للجميع</h3><ul><li>محادثة مع صور</li><li>إشعارات داخل التطبيق</li><li>يعمل بلا إنترنت</li><li>خصوصية الهاتف والعنوان</li></ul></div>
+    </div>
+  </section>
+
+  <section id="video">
+    <h2>🎬 الفيديو التوضيحي</h2>
+    <div class="video">يُضاف الفيديو هنا.</div>
+  </section>
+
+  <section>
+    <h2>🛠️ كيف بُني</h2>
+    <div class="cards">
+      <div class="card"><h3>Flutter</h3>تطبيق واحد لـ Android و iOS، بواجهة عربية من اليمين لليسار.</div>
+      <div class="card"><h3>Firebase</h3>دخول برقم الهاتف، وقاعدة Firestore تعمل دون اتصال.</div>
+      <div class="card"><h3>قواعد الأمان</h3>كل صلاحية تُفحص على الخادم، فلا يمكن تجاوزها من التطبيق.</div>
+      <div class="card"><h3>تصميم Figma</h3>وكل اختلاف عنه موثّق مع سببه في <a href="https://github.com/NourhanAlnadeem/mehnati/blob/main/docs/design-decisions.md">قرارات التصميم</a>.</div>
+    </div>
+  </section>
+
+</main>
+
+<footer>صُمّم وبُني بواسطة <strong>Nourhan Alnadeem</strong> · مشروع تدريبي · 2026</footer>
+
+</body>
+</html>
