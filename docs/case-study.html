@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>مهنتي · دراسة حالة UX/UI</title>
-<meta name="description" content="دراسة حالة لتصميم وبناء تطبيق مهنتي: يربط العملاء بالحرفيين في قطاع غزة، ويعمل مع الإنترنت الضعيف.">
+<meta name="description" content="دراسة حالة في تجربة المستخدم لتطبيق مهنتي: منصة تصل الناس بحرفيين موثوقين في قطاع غزة، وتعمل حين يضعف الإنترنت.">
 <link rel="icon" href="logo.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -12,222 +12,315 @@
 <style>
   :root {
     --teal: #0E7C7B; --teal-dark: #0B5F5E; --ink: #0B3C49; --accent: #F2A33A;
-    --bg: #F4F8F7; --muted: #EAF2F1; --line: #D9E3E1; --soft: #587073; --white: #fff;
-    --radius: 28px;
+    --bg: #F4F8F7; --muted: #EAF2F1; --line: #D9E3E1; --soft: #587073;
+    --good: #1E6E48; --bad: #B42318; --radius: 28px;
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
   html { scroll-behavior: smooth; }
   body { font-family: Cairo, system-ui, sans-serif; background: var(--bg); color: var(--ink); line-height: 1.8; overflow-x: hidden; }
-  img { max-width: 100%; display: block; }
+  img, video { max-width: 100%; display: block; }
   a { color: inherit; }
   .wrap { width: min(1120px, 100% - 32px); margin-inline: auto; }
 
-  /* progress bar */
   .progress { position: fixed; inset: 0 0 auto 0; height: 4px; background: var(--accent); transform-origin: right; transform: scaleX(0); z-index: 50; }
-
-  /* top nav */
   nav.top { position: fixed; top: 12px; inset-inline: 0; z-index: 40; display: flex; justify-content: center; pointer-events: none; }
-  nav.top div { pointer-events: auto; display: flex; gap: 4px; padding: 6px; border-radius: 999px; background: rgba(255,255,255,.75); backdrop-filter: blur(12px); box-shadow: 0 8px 30px rgba(11,60,73,.12); overflow-x: auto; max-width: calc(100% - 24px); }
-  nav.top a { text-decoration: none; padding: 6px 14px; border-radius: 999px; font-weight: 700; font-size: 14px; white-space: nowrap; color: var(--ink); transition: background .3s, color .3s; }
+  nav.top div { pointer-events: auto; display: flex; gap: 4px; padding: 6px; border-radius: 999px; background: rgba(255,255,255,.8); backdrop-filter: blur(12px); box-shadow: 0 8px 30px rgba(11,60,73,.12); overflow-x: auto; max-width: calc(100% - 24px); scrollbar-width: none; }
+  nav.top a { text-decoration: none; padding: 6px 14px; border-radius: 999px; font-weight: 700; font-size: 14px; white-space: nowrap; transition: background .3s, color .3s; }
   nav.top a.on { background: var(--teal); color: #fff; }
 
-  /* hero */
-  .hero { position: relative; min-height: 100vh; background: radial-gradient(900px 600px at 18% 40%, #13A3A1 0%, transparent 60%), linear-gradient(160deg, #0B3C49 0%, #0E7C7B 70%); color: #fff; overflow: hidden; display: flex; align-items: center; padding: 120px 0 80px; }
-  .hero .blob { position: absolute; border-radius: 50%; filter: blur(2px); opacity: .18; background: #fff; animation: drift 14s ease-in-out infinite alternate; }
+  /* hero (slide 1) */
+  .hero { position: relative; min-height: 100vh; background: radial-gradient(900px 600px at 80% 30%, #13A3A1 0%, transparent 60%), linear-gradient(160deg, #0B3C49 0%, #0E7C7B 75%); color: #fff; overflow: hidden; display: flex; align-items: center; padding: 110px 0 80px; }
+  .hero .blob { position: absolute; border-radius: 50%; opacity: .14; background: #fff; animation: drift 14s ease-in-out infinite alternate; }
   .hero .wrap { position: relative; z-index: 1; }
-  .hero .grid { display: grid; grid-template-columns: 1.1fr 1fr; gap: 32px; align-items: center; }
+  .hero .grid { display: grid; grid-template-columns: 1fr 1.15fr; gap: 24px; align-items: center; }
   .eyebrow { display: inline-flex; align-items: center; gap: 10px; padding: 6px 16px; border-radius: 999px; background: rgba(255,255,255,.14); font-weight: 700; font-size: 15px; }
-  .eyebrow i { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 0 rgba(242,163,58,.7); animation: ping 2s infinite; }
-  .hero h1 { font-size: clamp(64px, 11vw, 140px); line-height: 1.2; font-weight: 900; margin: 18px 0 14px; letter-spacing: -1px; text-shadow: 0 8px 40px rgba(11,60,73,.45); }
+  .eyebrow i { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); animation: ping 2s infinite; }
+  .hero .sub { margin-top: 14px; opacity: .8; font-weight: 700; }
+  .hero h1 { font-size: clamp(64px, 11vw, 132px); line-height: 1.15; font-weight: 900; margin: 4px 0 6px; text-shadow: 0 8px 40px rgba(11,60,73,.45); }
   .hero h1 span { display: inline-block; opacity: 0; transform: translateY(40px); animation: rise .9s cubic-bezier(.2,.8,.2,1) forwards; }
-  .hero .tag { font-size: clamp(22px, 3vw, 32px); font-weight: 700; opacity: .95; }
-  .hero p.lead { font-size: 18px; opacity: .85; max-width: 520px; margin-top: 12px; }
-  .meta { display: grid; grid-template-columns: repeat(4, auto); gap: 24px; margin-top: 36px; }
-  .meta b { display: block; font-size: 13px; opacity: .7; font-weight: 600; }
-  .meta span { font-weight: 700; }
-  .phones { position: relative; height: 620px; }
-  .phone { position: absolute; width: 230px; aspect-ratio: 1080 / 2216; border-radius: 34px; padding: 7px; background: #0b1d22; box-shadow: 0 30px 80px rgba(0,0,0,.35); }
-  .phone img { width: 100%; height: 100%; object-fit: cover; border-radius: 28px; }
-  .phones .p1 { inset-inline-start: 50%; top: 30px; translate: 50% 0; z-index: 3; animation: float 6s ease-in-out infinite; }
-  .phones .p2 { inset-inline-start: 6%; top: 120px; rotate: 8deg; animation: float 7s ease-in-out infinite .6s; opacity: .95; }
-  .phones .p3 { inset-inline-end: 4%; top: 110px; rotate: -8deg; animation: float 7.5s ease-in-out infinite 1.2s; opacity: .95; }
-  .scroll-hint { position: absolute; bottom: 24px; inset-inline: 0; text-align: center; font-size: 14px; opacity: .8; animation: bob 2s infinite; }
-
-  /* stats */
-  .stats { margin-top: -60px; position: relative; z-index: 5; }
-  .stats .row { display: grid; grid-template-columns: repeat(4, 1fr); background: #fff; border-radius: var(--radius); box-shadow: 0 20px 60px rgba(11,60,73,.12); }
-  .stat { padding: 28px 16px; text-align: center; border-inline-start: 1px solid var(--line); }
-  .stat:first-child { border: 0; }
-  .stat .n { font-size: 46px; font-weight: 900; color: var(--teal); line-height: 1.1; }
-  .stat .l { color: var(--soft); font-weight: 600; }
+  .hero .tag { font-size: clamp(24px, 3.2vw, 36px); font-weight: 800; }
+  .hero .tag em { font-style: normal; color: var(--accent); }
+  .hero p.lead { font-size: 18px; opacity: .88; max-width: 500px; margin-top: 10px; }
+  .hero .apps { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 24px; }
+  .hero .apps span { padding: 4px 14px; border-radius: 999px; border: 1px solid rgba(255,255,255,.35); font-weight: 700; font-size: 14px; }
+  .hero .by { margin-top: 26px; opacity: .8; font-size: 15px; }
+  .hero .by b { opacity: 1; }
+  .hero .art { animation: float 7s ease-in-out infinite; filter: drop-shadow(0 30px 50px rgba(0,0,0,.3)); }
+  .scroll-hint { position: absolute; bottom: 22px; inset-inline: 0; text-align: center; font-size: 14px; opacity: .8; animation: bob 2s infinite; }
 
   /* sections */
-  section { padding: 110px 0 20px; }
-  .kicker { color: var(--teal); font-weight: 800; letter-spacing: .5px; display: flex; align-items: center; gap: 10px; }
+  section { padding: 110px 0 20px; scroll-margin-top: 40px; }
+  .kicker { color: var(--teal); font-weight: 800; display: flex; align-items: center; gap: 10px; }
   .kicker::before { content: ""; width: 36px; height: 3px; background: var(--accent); border-radius: 3px; }
-  h2 { font-size: clamp(32px, 5vw, 52px); line-height: 1.25; font-weight: 900; margin: 8px 0 18px; }
-  .intro { font-size: 19px; color: var(--soft); max-width: 760px; }
-  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 18px; margin-top: 36px; }
-  .card { background: #fff; border: 1px solid var(--line); border-radius: 22px; padding: 26px; transition: transform .35s, box-shadow .35s; }
+  .kicker small { color: var(--soft); font-weight: 700; margin-inline-start: auto; font-size: 13px; direction: ltr; }
+  h2 { font-size: clamp(32px, 5vw, 52px); line-height: 1.25; font-weight: 900; margin: 8px 0 16px; }
+  h2 .soft { color: var(--teal); }
+  .intro { font-size: 19px; color: var(--soft); max-width: 780px; }
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 18px; margin-top: 34px; }
+  .card { background: #fff; border: 1px solid var(--line); border-radius: 22px; padding: 24px; transition: transform .35s, box-shadow .35s; }
   .card:hover { transform: translateY(-6px); box-shadow: 0 18px 40px rgba(11,60,73,.1); }
-  .card .ico { width: 52px; height: 52px; border-radius: 16px; display: grid; place-items: center; background: var(--muted); font-size: 26px; margin-bottom: 14px; }
-  .card h3 { font-size: 21px; margin-bottom: 6px; }
+  .card h3 { font-size: 20px; margin-bottom: 6px; }
   .card p { color: var(--soft); }
+  .num { display: inline-grid; place-items: center; min-width: 44px; height: 44px; padding: 0 8px; border-radius: 14px; background: var(--ink); color: #fff; font-weight: 900; margin-bottom: 12px; }
+  .label { display: inline-block; padding: 2px 12px; border-radius: 999px; background: var(--muted); color: var(--teal-dark); font-weight: 800; font-size: 13px; }
 
-  /* chat bubbles (problem) */
-  .problem { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; align-items: center; }
-  .bubbles { display: flex; flex-direction: column; gap: 14px; }
-  .bubble { max-width: 78%; padding: 14px 22px; border-radius: 26px; font-weight: 700; font-size: 18px; box-shadow: 0 10px 26px rgba(11,60,73,.1); opacity: 0; transform: translateY(20px) scale(.96); transition: all .6s cubic-bezier(.2,.8,.2,1); }
-  .bubble.in { opacity: 1; transform: none; }
-  .bubble.them { background: #fff; align-self: flex-start; border-start-start-radius: 6px; }
-  .bubble.me { background: var(--teal); color: #fff; align-self: flex-end; border-start-end-radius: 6px; }
+  /* overview stats (slide 2) */
+  .quote { font-size: clamp(22px, 3vw, 32px); font-weight: 800; max-width: 900px; line-height: 1.6; }
+  .quote b { color: var(--teal); }
+  .stats { display: grid; grid-template-columns: repeat(4, 1fr); background: #fff; border-radius: var(--radius); box-shadow: 0 20px 60px rgba(11,60,73,.1); margin-top: 36px; }
+  .stat { padding: 26px 14px; text-align: center; border-inline-start: 1px solid var(--line); }
+  .stat:first-child { border: 0; }
+  .stat .n { font-size: 46px; font-weight: 900; color: var(--teal); line-height: 1.15; }
+  .stat .l { color: var(--soft); font-weight: 600; }
 
-  /* personas */
-  .persona { display: grid; grid-template-columns: 120px 1fr; gap: 20px; }
-  .avatar { width: 120px; height: 120px; border-radius: 32px; display: grid; place-items: center; font-size: 54px; font-weight: 900; color: #fff; background: linear-gradient(135deg, var(--teal), var(--ink)); }
-  .persona ul { padding-inline-start: 20px; color: var(--soft); }
-  .chip { display: inline-block; padding: 2px 12px; border-radius: 999px; background: var(--muted); color: var(--teal-dark); font-weight: 700; font-size: 13px; margin-bottom: 8px; }
-  .note { font-size: 14px; color: var(--soft); margin-top: 14px; }
+  /* role (slide 3) */
+  .role { display: grid; grid-template-columns: 1.1fr 1fr; gap: 40px; align-items: center; }
+  .mini { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  .mini div { background: #fff; border: 1px solid var(--line); border-radius: 20px; padding: 18px 12px; text-align: center; }
+  .mini b { display: block; font-size: 34px; font-weight: 900; color: var(--teal); line-height: 1.2; }
+  .mini span { color: var(--soft); font-weight: 600; font-size: 14px; }
 
-  /* research table */
-  .compare { margin-top: 34px; overflow-x: auto; background: #fff; border-radius: 24px; border: 1px solid var(--line); }
-  .compare table { width: 100%; border-collapse: collapse; min-width: 560px; }
-  .compare th, .compare td { padding: 16px 18px; text-align: center; border-bottom: 1px solid var(--line); }
-  .compare th { font-size: 16px; background: var(--muted); }
-  .compare td:first-child, .compare th:first-child { text-align: start; font-weight: 700; }
-  .compare .us { background: var(--teal); color: #fff; }
-  .compare td.yes { color: #1E6E48; font-weight: 900; font-size: 20px; }
-  .compare td.no { color: #B42318; font-weight: 900; font-size: 20px; }
-  .compare td.mid { color: #8A5200; font-weight: 900; font-size: 20px; }
-  .compare tr td:last-child { background: rgba(14,124,123,.07); }
+  /* challenge (slide 4) */
+  .goals { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; margin-top: 34px; }
+  .goal { background: #fff; border-radius: 22px; padding: 24px; border-top: 5px solid var(--teal); box-shadow: 0 10px 30px rgba(11,60,73,.06); }
+  .goal .k { color: var(--teal); font-weight: 800; font-size: 14px; }
+  .goal h3 { font-size: 22px; }
+  .goal p { color: var(--soft); }
+  .three { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 22px; align-items: center; }
+  .three > b { font-size: 18px; margin-inline-end: 6px; }
+  .three span { background: var(--ink); color: #fff; border-radius: 16px; padding: 8px 18px; font-weight: 800; }
+  .three span small { display: block; font-weight: 600; opacity: .75; font-size: 13px; line-height: 1.4; }
 
-  /* personas */
-  .personas { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-top: 34px; }
-  .pcard { background: #fff; border: 1px solid var(--line); border-radius: 26px; padding: 26px; }
-  .pcard header { display: flex; align-items: center; gap: 16px; }
-  .pcard header h3 { font-size: 24px; }
-  .pcard header span { color: var(--soft); font-size: 14px; }
-  .pcard header .chip { margin: 0 auto 0 0; margin-inline-start: auto; }
-  .pcard .avatar { width: 72px; height: 72px; border-radius: 22px; font-size: 34px; flex-shrink: 0; }
+  /* gaps (slide 5) */
+  .gaps { margin-top: 34px; display: grid; gap: 12px; }
+  .gaps .head, .gap { display: grid; grid-template-columns: 56px 1fr 40px 1fr; gap: 14px; align-items: center; }
+  .gaps .head { color: var(--soft); font-weight: 800; padding: 0 22px; }
+  .gap { background: #fff; border: 1px solid var(--line); border-radius: 18px; padding: 14px 22px; }
+  .gap .num { margin: 0; }
+  .gap .from { color: var(--bad); font-weight: 700; }
+  .gap .to { color: var(--good); font-weight: 800; }
+  .gap .arr { color: var(--accent); font-size: 26px; font-weight: 900; text-align: center; transition: transform .6s .3s; transform: translateX(20px); opacity: 0; }
+  .gap.in .arr { transform: none; opacity: 1; }
+
+  /* users (slide 6) */
+  .users { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; margin-top: 34px; }
+  .user { background: #fff; border: 1px solid var(--line); border-radius: 24px; padding: 24px; display: flex; flex-direction: column; }
+  .user .top { display: flex; justify-content: space-between; align-items: center; }
+  .user .top b { font-size: 22px; }
+  .user .top i { font-style: normal; color: var(--accent); font-weight: 900; font-size: 22px; }
+  .user blockquote { margin: 14px 0; padding: 12px 16px; background: var(--muted); border-inline-start: 4px solid var(--teal); border-radius: 12px; font-weight: 800; }
+  .user p { color: var(--soft); flex: 1; }
+  .user .sol { margin-top: 14px; border-top: 1px dashed var(--line); padding-top: 12px; font-size: 14px; }
+  .user .sol b { color: var(--teal); display: block; }
+
+  /* personas (slides 7-8) */
+  .persona { display: grid; grid-template-columns: 1.3fr 1fr; gap: 30px; align-items: center; margin-top: 40px; background: #fff; border: 1px solid var(--line); border-radius: 30px; padding: 34px; }
+  .persona + .persona { margin-top: 24px; }
+  .persona .who { display: flex; align-items: center; gap: 16px; }
+  .avatar { width: 76px; height: 76px; border-radius: 24px; display: grid; place-items: center; font-size: 36px; font-weight: 900; color: #fff; background: linear-gradient(135deg, var(--teal), var(--ink)); flex-shrink: 0; }
   .avatar.alt { background: linear-gradient(135deg, #F2A33A, #8A5200); }
-  .pcard blockquote { margin: 18px 0; padding: 14px 18px; background: var(--muted); border-inline-start: 4px solid var(--teal); border-radius: 12px; font-weight: 700; font-size: 18px; }
-  .pcard .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
-  .pcard .cols b { display: block; margin-bottom: 4px; }
-  .pcard .cols ul { padding-inline-start: 18px; color: var(--soft); }
-  .pcard .tech { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
-  .pcard .tech span { background: var(--bg); border: 1px solid var(--line); padding: 4px 12px; border-radius: 999px; font-size: 14px; }
+  .persona h3 { font-size: 28px; line-height: 1.3; }
+  .persona .meta { color: var(--soft); font-size: 15px; }
+  .persona blockquote { margin: 20px 0; font-size: 21px; font-weight: 800; color: var(--teal-dark); }
+  .persona .cols { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  .persona .cols b { display: block; margin-bottom: 4px; }
+  .persona .cols ul { padding-inline-start: 18px; color: var(--soft); font-size: 15px; }
+  .persona .shot { max-width: 300px; margin-inline: auto; }
+  .persona:nth-of-type(even) .shot { order: -1; }
 
-  /* journey map */
-  .journey { margin-top: 34px; background: #fff; border: 1px solid var(--line); border-radius: 26px; padding: 24px 12px 18px; }
-  .journey svg { width: 100%; height: 170px; display: block; transform: scaleX(-1); /* first stage on the right (RTL) */ }
-  .journey .curve { fill: none; stroke: var(--teal); stroke-width: 5; stroke-linecap: round; stroke-dasharray: 1400; stroke-dashoffset: 1400; transition: stroke-dashoffset 2.4s cubic-bezier(.4,0,.2,1); }
-  .journey.in .curve { stroke-dashoffset: 0; }
-  .journey circle { fill: #fff; stroke: #B42318; stroke-width: 4; }
-  .journey circle.good { stroke: #1E6E48; fill: #E3F4EC; }
-  .stages { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; text-align: center; }
-  .stages div { padding: 8px 4px; }
-  .stages b { display: block; font-size: 15px; }
-  .stages span { display: block; font-size: 15px; margin: 2px 0; }
-  .stages small { color: var(--soft); font-size: 13px; line-height: 1.5; display: block; }
-  .stages .us { background: #E3F4EC; border-radius: 16px; }
+  /* competitors (slide 9) */
+  .comp { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-top: 34px; }
+  .comp .card b { display: block; font-size: 18px; line-height: 1.4; }
+  .comp .pro, .comp .con { font-size: 15px; margin-top: 10px; }
+  .comp .pro { color: var(--good); } .comp .con { color: var(--bad); }
+  .opportunity { margin-top: 18px; background: linear-gradient(135deg, var(--ink), var(--teal)); color: #fff; border-radius: 22px; padding: 22px 26px; font-size: 19px; font-weight: 700; }
+  .opportunity b { color: var(--accent); margin-inline-end: 8px; }
+  .source { color: var(--soft); font-size: 13px; margin-top: 12px; }
 
-  /* flow */
-  .flow { position: relative; display: grid; grid-template-columns: repeat(6, 1fr); gap: 12px; margin-top: 44px; }
-  .flow::before { content: ""; position: absolute; top: 34px; inset-inline: 8%; height: 4px; background: var(--line); border-radius: 4px; }
-  .flow .line { position: absolute; top: 34px; inset-inline-start: 8%; height: 4px; width: 0; background: var(--teal); border-radius: 4px; transition: width 2.2s cubic-bezier(.4,0,.2,1); }
-  .flow.in .line { width: 84%; }
-  .step { position: relative; text-align: center; }
-  .step .dot { width: 68px; height: 68px; margin: 0 auto 12px; border-radius: 50%; background: #fff; border: 4px solid var(--line); display: grid; place-items: center; font-size: 28px; transition: border-color .5s, transform .5s; }
-  .flow.in .step .dot { border-color: var(--teal); transform: scale(1.04); }
-  .step b { display: block; }
-  .step small { color: var(--soft); }
+  /* feature matrix (slide 10) */
+  .matrix { margin-top: 34px; overflow-x: auto; background: #fff; border-radius: 24px; border: 1px solid var(--line); }
+  .matrix table { width: 100%; border-collapse: collapse; min-width: 820px; }
+  .matrix th, .matrix td { padding: 14px 10px; text-align: center; border-bottom: 1px solid var(--line); font-size: 15px; }
+  .matrix th { background: var(--muted); font-size: 14px; }
+  .matrix td:first-child, .matrix th:first-child { text-align: start; font-weight: 800; padding-inline-start: 20px; }
+  .matrix .us { background: linear-gradient(180deg, #13A3A1, var(--teal-dark)); color: #fff; font-weight: 900; }
+  .matrix td.us { background: rgba(14,124,123,.1); }
+  .matrix .y { color: var(--teal); font-weight: 900; font-size: 20px; display: inline-block; transform: scale(0); transition: transform .45s cubic-bezier(.3,1.6,.5,1); }
+  .matrix td.us .y { color: #fff; background: var(--teal); width: 30px; height: 30px; border-radius: 50%; line-height: 30px; font-size: 16px; }
+  .matrix .n { color: #A9B8BA; font-weight: 700; }
+  .matrix.in .y { transform: scale(1); }
 
-  /* IA */
-  .ia { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; margin-top: 36px; }
-  .ia .card h3 { display: flex; gap: 10px; align-items: center; }
-  .ia ol { padding-inline-start: 20px; color: var(--soft); }
+  /* tabs */
+  .tabs { display: inline-flex; gap: 4px; background: #fff; border: 1px solid var(--line); padding: 5px; border-radius: 999px; margin-top: 22px; }
+  .tabs button { font: inherit; font-weight: 800; border: 0; background: none; padding: 8px 22px; border-radius: 999px; cursor: pointer; color: var(--ink); transition: background .3s, color .3s; }
+  .tabs button.on { background: var(--teal); color: #fff; }
+  .pane { display: none; } .pane.on { display: block; animation: fade .5s ease; }
 
-  /* design system */
-  .swatches { display: grid; grid-template-columns: repeat(6, 1fr); gap: 14px; margin-top: 30px; }
-  .sw { border-radius: 20px; overflow: hidden; background: #fff; border: 1px solid var(--line); }
-  .sw div { height: 96px; }
-  .sw p { padding: 10px 12px; font-size: 13px; color: var(--soft); }
-  .sw p b { display: block; color: var(--ink); font-size: 14px; direction: ltr; text-align: end; }
-  .type { margin-top: 30px; display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
-  .type .card div { display: flex; justify-content: space-between; align-items: baseline; border-bottom: 1px dashed var(--line); padding: 6px 0; }
-  .type small { color: var(--soft); direction: ltr; }
-  .demo { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
-  .btn { padding: 12px 26px; border-radius: 12px; font-weight: 700; font-family: inherit; font-size: 15px; border: 2px solid var(--teal); }
-  .btn.p { background: var(--teal); color: #fff; } .btn.s { background: #fff; color: var(--teal); }
-  .btn.d { background: #fff; color: #B42318; border-color: #B42318; } .btn.x { background: var(--line); color: var(--soft); border-color: var(--line); }
-  .pill { padding: 4px 16px; border-radius: 999px; font-weight: 700; font-size: 14px; }
-  .stars { color: var(--accent); font-size: 26px; letter-spacing: 2px; }
+  /* IA (slides 11-12) */
+  .chain { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 26px; }
+  .chain span { background: var(--ink); color: #fff; padding: 6px 16px; border-radius: 12px; font-weight: 700; font-size: 15px; }
+  .chain span.home { background: var(--teal); }
+  .chain i { color: var(--accent); font-style: normal; font-weight: 900; }
+  .tree { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; margin-top: 18px; position: relative; padding-top: 22px; }
+  .tree::before { content: ""; position: absolute; top: 0; inset-inline: 10%; height: 3px; background: var(--line); border-radius: 3px; }
+  .branch { position: relative; }
+  .branch::before { content: ""; position: absolute; top: -22px; inset-inline-start: 50%; width: 3px; height: 22px; background: var(--line); }
+  .branch b { display: block; background: var(--teal); color: #fff; text-align: center; padding: 8px; border-radius: 14px; }
+  .branch ul { list-style: none; margin-top: 8px; display: grid; gap: 6px; }
+  .branch li { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 6px 10px; font-size: 14px; text-align: center; font-weight: 600; }
+  .ia-note { margin-top: 18px; font-weight: 800; color: var(--teal-dark); }
 
-  /* screens */
-  .feature { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; align-items: center; padding: 50px 0; }
-  .feature:nth-child(even) .shot { order: 2; }
-  .feature .shot { display: flex; justify-content: center; gap: 4%; min-width: 0; }
-  .feature .shot .phone { position: relative; width: min(250px, 52%); flex-shrink: 0; transition: transform .8s cubic-bezier(.2,.8,.2,1); }
-  .feature .shot .phone + .phone { width: min(210px, 44%); margin-top: 60px; }
-  .feature h3 { font-size: 30px; font-weight: 900; margin-bottom: 8px; }
-  .feature p { color: var(--soft); font-size: 18px; }
-  .feature ul { margin-top: 14px; padding: 0; list-style: none; }
-  .feature li { padding: 6px 0; display: flex; gap: 10px; }
-  .feature li::before { content: "✓"; color: var(--teal); font-weight: 900; }
+  /* user flows (slides 13-14) */
+  .flowchart { display: flex; flex-wrap: wrap; gap: 10px 6px; align-items: center; margin-top: 26px; }
+  .node { background: #fff; border: 2px solid var(--line); border-radius: 14px; padding: 8px 14px; font-weight: 700; font-size: 15px; opacity: 0; transform: translateY(14px); transition: opacity .45s, transform .45s; }
+  .node.end { background: var(--ink); color: #fff; border-color: var(--ink); }
+  .node.q { border-color: var(--accent); background: #FFF6E8; border-radius: 999px; position: relative; padding-inline: 18px; }
+  .node.q small { display: block; color: var(--bad); font-size: 12.5px; font-weight: 700; line-height: 1.5; }
+  .node.q small::before { content: "لا ← "; color: var(--soft); }
+  .flowchart .arw { color: var(--teal); font-weight: 900; opacity: 0; transition: opacity .4s; }
+  .flowchart .arw::after { content: "←"; }
+  .flowchart.in .node, .flowchart.in .arw { opacity: 1; transform: none; }
+  .offline { margin-top: 20px; background: #FFF6E8; border: 1px solid #F6D7A6; color: #6B4300; border-radius: 16px; padding: 14px 18px; font-weight: 700; }
+  .offline::before { content: "✦ "; color: var(--accent); }
 
-  /* marquee */
-  .marquee { overflow: hidden; padding: 40px 0; mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); }
-  .track { display: flex; gap: 22px; width: max-content; animation: slide 60s linear infinite; }
+  /* payment (slide 15) */
+  .pay { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0; margin-top: 40px; position: relative; }
+  .pay::before { content: ""; position: absolute; top: 30px; inset-inline: 12%; height: 4px; background: var(--line); border-radius: 4px; }
+  .pay .line { position: absolute; top: 30px; inset-inline-start: 12%; height: 4px; width: 0; background: var(--teal); border-radius: 4px; transition: width 2s cubic-bezier(.4,0,.2,1); }
+  .pay.in .line { width: 76%; }
+  .pstep { position: relative; text-align: center; padding: 0 10px; }
+  .pstep .dot { width: 62px; height: 62px; margin: 0 auto 12px; border-radius: 50%; background: #fff; border: 4px solid var(--line); display: grid; place-items: center; font-size: 22px; font-weight: 900; transition: border-color .5s, background .5s, color .5s; }
+  .pay.in .pstep .dot { border-color: var(--teal); background: var(--teal); color: #fff; }
+  .pstep b { display: block; font-size: 18px; }
+  .pstep p { color: var(--soft); font-size: 15px; }
+  .open { margin-top: 18px; display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .open ul { list-style: none; color: var(--soft); }
+  .open li::before { content: "✦ "; color: var(--accent); }
+
+  /* wireframes (slide 16) */
+  .wires { display: flex; gap: 16px; margin-top: 36px; overflow-x: auto; padding: 10px 4px 20px; scroll-snap-type: x mandatory; }
+  .wires img { width: 210px; flex-shrink: 0; scroll-snap-align: start; border-radius: 26px; box-shadow: 0 14px 40px rgba(11,60,73,.1); transition: transform .4s; }
+  .wires img:hover { transform: translateY(-8px) rotate(-1deg); }
+
+  /* feature slides (17-22) */
+  .feature { display: grid; grid-template-columns: 1fr 1.25fr; gap: 40px; align-items: center; }
+  .feature.flip .shot { order: -1; }
+  .feature .shot { min-width: 0; }
+  .feature .shot img { width: 100%; filter: drop-shadow(0 26px 40px rgba(11,60,73,.15)); }
+  .feature ul { margin-top: 18px; list-style: none; display: grid; gap: 10px; }
+  .feature li { display: flex; gap: 12px; align-items: baseline; font-weight: 700; }
+  .feature li::before { content: "✦"; color: var(--accent); }
+  .trio { display: flex; justify-content: center; gap: 2%; }
+  .feature .trio img { width: 32%; min-width: 0; }
+  .feature .trio img:nth-child(2) { transform: translateY(-24px); }
+  .stack { position: relative; }
+  .stack img + img { width: 78%; margin: -32% 0 0 auto; margin-inline-start: auto; position: relative; }
+
+  /* design system (slide 23) */
+  .swatches { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-top: 30px; }
+  .sw { border-radius: 22px; overflow: hidden; background: #fff; border: 1px solid var(--line); }
+  .sw div { height: 110px; transform-origin: bottom; transform: scaleY(0); transition: transform .8s cubic-bezier(.2,.8,.2,1); }
+  .sw.in div { transform: none; }
+  .sw p { padding: 10px 14px; font-weight: 800; display: flex; justify-content: space-between; }
+  .sw p span { color: var(--soft); font-weight: 600; direction: ltr; }
+  .ds { display: grid; grid-template-columns: 1.2fr 1fr; gap: 18px; margin-top: 18px; }
+  .typo { background: #fff; border: 1px solid var(--line); border-radius: 22px; padding: 24px; }
+  .typo .big { font-size: 64px; font-weight: 900; line-height: 1.3; color: var(--teal); }
+  .typo p { color: var(--soft); }
+  .tokens { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .tokens div { background: #fff; border: 1px solid var(--line); border-radius: 20px; padding: 16px; text-align: center; }
+  .tokens b { display: block; font-size: 32px; font-weight: 900; color: var(--ink); line-height: 1.2; }
+  .tokens span { color: var(--soft); font-size: 14px; font-weight: 600; }
+  .comps { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
+  .comps span { background: var(--muted); border-radius: 999px; padding: 4px 14px; font-weight: 700; font-size: 14px; }
+
+  /* tour (slide 24) */
+  .tour { display: grid; grid-template-columns: 1fr 1fr; gap: 30px; align-items: center; }
+  .player { border-radius: var(--radius); overflow: hidden; background: var(--ink); box-shadow: 0 30px 70px rgba(11,60,73,.25); }
+  .player video { width: 100%; }
+
+  /* hypotheses (slide 25) */
+  .hyps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 34px; }
+  .hyp { background: #fff; border: 1px solid var(--line); border-radius: 22px; padding: 22px; }
+  .hyp > b { display: block; font-size: 17px; line-height: 1.6; }
+  .hyp p { margin-top: 12px; padding-top: 12px; border-top: 1px dashed var(--line); color: var(--soft); font-size: 15px; }
+  .hyp p strong { color: var(--teal); }
+
+  /* validation (slide 26) */
+  .phases { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 34px; counter-reset: ph; }
+  .phase { background: var(--ink); color: #fff; border-radius: 24px; padding: 24px; position: relative; overflow: hidden; }
+  .phase::after { counter-increment: ph; content: "0" counter(ph); position: absolute; inset-inline-end: 14px; bottom: -14px; font-size: 90px; font-weight: 900; opacity: .1; }
+  .phase h3 { font-size: 21px; margin-bottom: 6px; }
+  .phase p { opacity: .85; }
+  .tasks { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 16px; }
+
+  /* metrics (slide 27) */
+  .metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 34px; }
+  .metric { background: #fff; border: 1px solid var(--line); border-radius: 24px; padding: 22px; }
+  .metric > b { display: inline-block; background: var(--teal); color: #fff; padding: 4px 16px; border-radius: 999px; margin-bottom: 10px; }
+  .metric div { padding: 10px 0; border-bottom: 1px dashed var(--line); }
+  .metric div:last-child { border: 0; }
+  .metric strong { display: block; }
+  .metric span { color: var(--soft); font-size: 14px; }
+
+  /* built app */
+  .built { display: grid; grid-template-columns: 1fr 1fr; gap: 30px; align-items: start; margin-top: 30px; }
+  .changes { display: grid; gap: 10px; }
+  .change { background: #fff; border: 1px solid var(--line); border-radius: 18px; padding: 14px 18px; }
+  .change b { display: block; }
+  .change span { color: var(--soft); font-size: 15px; }
+  .marquee { overflow: hidden; padding: 30px 0 10px; mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); }
+  .track { display: flex; gap: 18px; width: max-content; animation: slide 60s linear infinite; }
   .marquee:hover .track { animation-play-state: paused; }
-  .track .phone { position: relative; width: 190px; padding: 6px; border-radius: 28px; }
-  .track .phone img { border-radius: 23px; }
+  .track img { width: 170px; border-radius: 24px; border: 6px solid #0b1d22; }
 
-  /* testing */
-  .finding { display: grid; grid-template-columns: 56px 1fr 1fr; gap: 16px; align-items: center; background: #fff; border: 1px solid var(--line); border-radius: 20px; padding: 18px 22px; }
-  .finding .num { width: 46px; height: 46px; border-radius: 14px; background: var(--ink); color: #fff; display: grid; place-items: center; font-weight: 900; }
-  .finding .bad { color: #B42318; font-weight: 700; } .finding .good { color: var(--success, #1E6E48); font-weight: 700; }
-  .finding .bad::before { content: "✗ "; } .finding .good::before { content: "✓ "; }
-  .findings { display: grid; gap: 12px; margin-top: 34px; }
-
-  /* video + links */
-  .video { margin-top: 30px; border-radius: var(--radius); overflow: hidden; background: var(--ink); box-shadow: 0 30px 70px rgba(11,60,73,.25); }
-  .video video { width: 100%; display: block; }
-  .cta { background: linear-gradient(160deg, var(--ink), var(--teal)); color: #fff; border-radius: 36px; padding: 60px 30px; text-align: center; margin: 110px 0 40px; }
-  .cta h2 { color: #fff; }
-  .cta .links { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; margin-top: 24px; }
+  /* thanks (slide 28) */
+  .cta { background: linear-gradient(160deg, var(--ink), var(--teal)); color: #fff; border-radius: 36px; padding: 70px 30px; text-align: center; margin: 110px 0 40px; position: relative; overflow: hidden; }
+  .cta h2 { color: #fff; font-size: clamp(44px, 7vw, 80px); }
+  .cta p { opacity: .85; font-size: 19px; }
+  .cta .links { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; margin-top: 26px; }
   .cta a { text-decoration: none; padding: 12px 26px; border-radius: 999px; background: #fff; color: var(--teal); font-weight: 800; transition: transform .3s; }
   .cta a:hover { transform: translateY(-3px); }
   .cta a.ghost { background: transparent; color: #fff; border: 2px solid #fff; }
-  footer { text-align: center; color: var(--soft); padding: 30px 16px 50px; }
+  .cta .hex { position: absolute; width: 70px; height: 80px; background: var(--accent); clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%); opacity: .9; top: 40px; inset-inline-end: 12%; animation: float 6s ease-in-out infinite; }
+  footer { text-align: center; color: var(--soft); padding: 20px 16px 50px; }
 
   /* reveal on scroll */
   .r { opacity: 0; transform: translateY(40px); transition: opacity .9s cubic-bezier(.2,.8,.2,1), transform .9s cubic-bezier(.2,.8,.2,1); }
   .r.in { opacity: 1; transform: none; }
-  .r.d1 { transition-delay: .1s } .r.d2 { transition-delay: .2s } .r.d3 { transition-delay: .3s } .r.d4 { transition-delay: .4s }
+  .d1 { transition-delay: .1s } .d2 { transition-delay: .2s } .d3 { transition-delay: .3s } .d4 { transition-delay: .4s }
 
-  @keyframes float { 0%, 100% { transform: translateY(0) } 50% { transform: translateY(-18px) } }
+  @keyframes float { 0%, 100% { transform: translateY(0) } 50% { transform: translateY(-16px) } }
   @keyframes drift { to { transform: translate(-60px, 40px) scale(1.15) } }
   @keyframes rise { to { opacity: 1; transform: none } }
-  @keyframes ping { 70% { box-shadow: 0 0 0 10px rgba(242,163,58,0) } 100% { box-shadow: 0 0 0 0 rgba(242,163,58,0) } }
+  @keyframes ping { 0% { box-shadow: 0 0 0 0 rgba(242,163,58,.7) } 70%, 100% { box-shadow: 0 0 0 10px rgba(242,163,58,0) } }
   @keyframes bob { 50% { transform: translateY(6px) } }
   @keyframes slide { to { transform: translateX(50%) } }
+  @keyframes fade { from { opacity: 0; transform: translateY(10px) } }
 
-  @media (max-width: 900px) {
-    .hero .grid, .problem, .feature, .type { grid-template-columns: 1fr; }
-    .feature:nth-child(even) .shot { order: 0; }
-    .phones { height: 470px; } .phone { width: 170px; }
-    .meta { grid-template-columns: repeat(2, auto); }
-    .stats .row { grid-template-columns: repeat(2, 1fr); }
+  @media (max-width: 960px) {
+    .hero .grid, .role, .persona, .feature, .tour, .built, .ds, .open { grid-template-columns: 1fr; }
+    .feature.flip .shot, .persona:nth-of-type(even) .shot { order: 0; }
+    .stats { grid-template-columns: repeat(2, 1fr); }
     .stat:nth-child(3) { border: 0; }
-    .flow { grid-template-columns: repeat(3, 1fr); row-gap: 30px; } .flow::before, .flow .line { display: none; }
-    .ia, .personas, .pcard .cols { grid-template-columns: 1fr; }
-    .stages { grid-template-columns: repeat(3, 1fr); row-gap: 14px; } .journey svg { display: none; }
-    .swatches { grid-template-columns: repeat(3, 1fr); }
-    .finding { grid-template-columns: 46px 1fr; } .finding .good { grid-column: 2; }
+    .goals, .users, .hyps, .phases, .tasks, .metrics { grid-template-columns: 1fr; }
+    .comp { grid-template-columns: 1fr 1fr; }
+    .tree { grid-template-columns: repeat(2, 1fr); } .tree::before, .branch::before { display: none; }
+    .persona .cols { grid-template-columns: 1fr; }
+    .swatches { grid-template-columns: repeat(2, 1fr); }
+    .pay { grid-template-columns: 1fr 1fr; row-gap: 26px; } .pay::before, .pay .line { display: none; }
+  }
+  @media (max-width: 600px) {
+    .comp { grid-template-columns: 1fr; }
+    .mini { grid-template-columns: repeat(2, 1fr); }
+    .gaps .head { display: none; }
+    .gap { grid-template-columns: 44px 1fr; } .gap .arr { display: none; } .gap .to { grid-column: 2; }
+    .persona { padding: 22px; }
   }
   @media (prefers-reduced-motion: reduce) {
-    *, *::before { animation: none !important; transition: none !important; }
-    .r, .bubble, .hero h1 span { opacity: 1; transform: none; }
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+    .r, .node, .arw, .hero h1 span, .gap .arr { opacity: 1 !important; transform: none !important; }
+    .matrix .y, .sw div { transform: none; }
   }
 </style>
 </head>
@@ -235,375 +328,542 @@
 <div class="progress" id="progress"></div>
 
 <nav class="top"><div>
-  <a href="#problem">المشكلة</a><a href="#research">البحث</a><a href="#users">الشخصيات</a><a href="#journey">رحلة المستخدم</a>
-  <a href="#system">نظام التصميم</a><a href="#screens">الشاشات</a><a href="#testing">التجربة</a><a href="#video">الفيديو</a>
+  <a href="#overview">نظرة عامة</a><a href="#challenge">التحدي</a><a href="#users">المستخدمون</a><a href="#market">السوق</a>
+  <a href="#ia">البنية</a><a href="#flows">المسارات</a><a href="#payment">الدفع</a><a href="#design">التصميم</a>
+  <a href="#tour">الجولة</a><a href="#validate">التحقق</a><a href="#built">التطبيق</a>
 </div></nav>
 
-<!-- ============ HERO ============ -->
+<!-- 01 · Cover -->
 <header class="hero">
-  <div class="blob" style="width:420px;height:420px;top:-120px;inset-inline-start:-120px"></div>
+  <div class="blob" style="width:420px;height:420px;top:-120px;inset-inline-end:-120px"></div>
   <div class="blob" style="width:260px;height:260px;bottom:-60px;inset-inline-start:40%;animation-duration:18s"></div>
   <div class="wrap grid">
     <div>
-      <span class="eyebrow"><i></i> دراسة حالة · UX/UI</span>
+      <span class="eyebrow"><i></i> دراسة حالة في تجربة المستخدم</span>
+      <div class="sub">— تطبيق خدمات منزلية لقطاع غزة</div>
       <h1><span>مهنتي</span></h1>
-      <div class="tag r in">حرفيّك القريب، بضغطة زر</div>
-      <p class="lead r in d2">من فكرة إلى تطبيق حقيقي: كيف صمّمنا تجربة تربط العملاء بالحرفيين في قطاع غزة، وتعمل حتى لما ينقطع الإنترنت.</p>
-      <div class="meta r in d3">
-        <div><b>دوري</b><span>تصميم UX/UI وبرمجة</span></div>
-        <div><b>الأدوات</b><span>Figma · Flutter · Firebase</span></div>
-        <div><b>المنصة</b><span>Android (و iOS)</span></div>
-        <div><b>السنة</b><span>2026</span></div>
-      </div>
+      <div class="tag">حرفيّك، <em>من منطقتك.</em></div>
+      <p class="lead">منصة تصل الناس بحرفيين موثوقين يغطون منطقتهم، وتستمر في العمل حين يضعف الإنترنت.</p>
+      <div class="apps"><span>تطبيق العميل</span><span>تطبيق الحرفي</span><span>لوحة الإدارة</span><span>عربي أولاً</span></div>
+      <div class="by">تصميم <b>نورهان النديم</b> · 2026</div>
     </div>
-    <div class="phones">
-      <div class="phone p2"><img src="screenshots/02-explore.png" alt="شاشة الاستكشاف"></div>
-      <div class="phone p3"><img src="case/p_home.png" alt="لوحة الحرفي"></div>
-      <div class="phone p1"><img src="screenshots/01-splash.png" alt="شاشة البداية"></div>
-    </div>
+    <img class="art" src="case/deck/hero.png" alt="ثلاث شاشات من مهنتي: العروض المستلمة، الاستكشاف، نتائج البحث">
   </div>
   <div class="scroll-hint">↓ مرّر للأسفل</div>
 </header>
 
-<div class="wrap stats">
-  <div class="row r">
-    <div class="stat"><div class="n" data-count="30">0</div><div class="l">شاشة مبنية</div></div>
-    <div class="stat"><div class="n" data-count="3">0</div><div class="l">أدوار: عميل، حرفي، إدارة</div></div>
-    <div class="stat"><div class="n" data-count="12">0</div><div class="l">تحسينًا من التجربة الحقيقية</div></div>
-    <div class="stat"><div class="n" data-count="100" data-suffix="%">0</div><div class="l">عربي من اليمين لليسار</div></div>
-  </div>
-</div>
-
 <main class="wrap">
 
-<!-- ============ PROBLEM ============ -->
-<section id="problem">
-  <div class="problem">
-    <div class="r">
-      <div class="kicker">المشكلة</div>
-      <h2>«حنفية بتسرّب… ومين بيصلّحها؟»</h2>
-      <p class="intro">في غزة، إيجاد حرفي موثوق يعتمد على المعارف والكلام المتناقل. ما في طريقة تعرف مين متاح، ولا كم رح يكلّف، ولا إذا شغله منيح. والإنترنت ضعيف ومنقطع.</p>
-    </div>
-    <div class="bubbles" id="bubbles">
-      <div class="bubble them">مين بيعرف سبّاك منيح؟</div>
-      <div class="bubble me">بعتلك رقم… بس ما برد</div>
-      <div class="bubble them">قديش بياخد؟ ما بعرف</div>
-      <div class="bubble me">اختلفنا على السعر بعد الشغل 😕</div>
-    </div>
-  </div>
-  <div class="cards">
-    <div class="card r"><div class="ico">🔎</div><h3>ما في رؤية</h3><p>العميل ما بيعرف مين المتاح بمنطقته الآن.</p></div>
-    <div class="card r d1"><div class="ico">💸</div><h3>السعر غامض</h3><p>لا مقارنة قبل الاتفاق، والخلاف يبدأ بعد الشغل.</p></div>
-    <div class="card r d2"><div class="ico">🤝</div><h3>لا سجل ثقة</h3><p>لا تقييمات، ولا جهة يُرجع إليها عند النزاع.</p></div>
-    <div class="card r d3"><div class="ico">📶</div><h3>إنترنت ضعيف</h3><p>التطبيقات اللي بتحتاج اتصال دائم ما بتنفع.</p></div>
+<!-- 02 · Overview -->
+<section id="overview">
+  <div class="kicker r">نظرة عامة</div>
+  <p class="quote r">في كل حيّ بغزة حرفيّ ماهر، وفي كل بيت شيء يحتاج إصلاحاً. <b>مهنتي تجمعهما بطلب واحد.</b></p>
+  <div class="stats r">
+    <div class="stat"><div class="n" data-count="96">0</div><div class="l">شاشة مصمَّمة</div></div>
+    <div class="stat"><div class="n" data-count="3">0</div><div class="l">واجهات: عميل، حرفي، إدارة</div></div>
+    <div class="stat"><div class="n" data-count="5">0</div><div class="l">محافظات في قطاع غزة</div></div>
+    <div class="stat"><div class="n">بلا اتصال</div><div class="l">يعمل مع ضعف الإنترنت</div></div>
   </div>
 </section>
 
-<!-- ============ GOALS ============ -->
+<!-- 03 · Role -->
 <section>
-  <div class="kicker r">الأهداف</div>
-  <h2 class="r">ماذا يجب أن تحقق التجربة؟</h2>
-  <div class="cards">
-    <div class="card r"><div class="ico">⚡</div><h3>طلب بأقل خطوات</h3><p>صِف المشكلة، أضف صورة، وأرسلها لعدة حرفيين بضغطة.</p></div>
-    <div class="card r d1"><div class="ico">⚖️</div><h3>سعر واضح وعادل</h3><p>عروض بأجرة ومواد، ولا يتغير السعر إلا بموافقة العميل.</p></div>
-    <div class="card r d2"><div class="ico">🔒</div><h3>خصوصية</h3><p>الرقم والعنوان يظهران بعد تأكيد الحجز فقط.</p></div>
-    <div class="card r d3"><div class="ico">🛰️</div><h3>يعمل بلا إنترنت</h3><p>كل ما يُكتب يُحفظ على الهاتف ويُرسل عند عودة الاتصال.</p></div>
+  <div class="role">
+    <div class="r">
+      <div class="kicker">دوري في المشروع</div>
+      <h2>تجربة كاملة، <span class="soft">من الفكرة إلى النموذج.</span></h2>
+      <p class="intro">أتولّى في هذا المشروع تصميم تجربة المستخدم والواجهات لثلاث واجهات متكاملة: تطبيق العميل وتطبيق الحرفي ولوحة الإدارة، مبنية على سياق غزة وقيود الاتصال فيها.</p>
+    </div>
+    <div class="mini r d1">
+      <div><b data-count="96" data-suffix="">0</b><span>شاشة مصمَّمة</span></div>
+      <div><b data-count="3" data-suffix="">0</b><span>واجهات</span></div>
+      <div><b data-count="2" data-suffix="">0</b><span>بنيتا معلومات</span></div>
+      <div><b data-count="2" data-suffix="">0</b><span>مساران للمستخدم</span></div>
+      <div><b data-count="10" data-suffix="">0</b><span>لوحات مكوّنات</span></div>
+      <div><b data-count="48" data-suffix="">0</b><span>ثانية جولة</span></div>
+    </div>
   </div>
 </section>
 
-<!-- ============ RESEARCH ============ -->
-<section id="research">
-  <div class="kicker r">البحث</div>
-  <h2 class="r">كيف يجد الناس حرفيًا اليوم؟</h2>
-  <p class="intro r">قارنّا الطرق الموجودة حاليًا، لنعرف ما ينقصها وأين تضيف مهنتي قيمة.</p>
-  <div class="compare r">
+<!-- 04 · Challenge -->
+<section id="challenge">
+  <div class="kicker r">التحدي · بيان المشكلة</div>
+  <h2 class="r">المهارة موجودة.<br><span class="soft">الوصول إليها مفقود.</span></h2>
+  <p class="intro r">يُعرف الحرفي في غزة بالسؤال وفي مجموعات واتساب وفيسبوك. لا شيء يثبت هويته أو جودة عمله، والسعر لا يُعرف قبل وصوله، والطلب قد يضيع حين ينقطع الاتصال.</p>
+  <div class="goals">
+    <div class="goal r"><div class="k">01 · الهدف</div><h3>الوصول</h3><p>ابحث حسب التخصص والمنطقة، وقارن العروض قبل أن تختار.</p></div>
+    <div class="goal r d1"><div class="k">02 · الهدف</div><h3>الثقة</h3><p>حرفيون تعتمدهم الإدارة بعد التحقق، وتقييم بعد كل عمل.</p></div>
+    <div class="goal r d2"><div class="k">03 · الهدف</div><h3>الصمود</h3><p>مسودات تُحفظ ورسائل تنتظر، فلا يضيع شيء حين ينقطع الإنترنت.</p></div>
+  </div>
+  <div class="three r">
+    <b>3 تجارب:</b>
+    <span>العميل<small>يطلب ويقارن</small></span>
+    <span>مقدّم الخدمة<small>يستقبل ويعرض</small></span>
+    <span>الإدارة<small>تعتمد وتدير</small></span>
+  </div>
+</section>
+
+<!-- 05 · Gap → decision -->
+<section>
+  <div class="kicker r">الفجوة والحل</div>
+  <h2 class="r">كل فجوة، قرار تصميم.</h2>
+  <div class="gaps">
+    <div class="head r"><span></span><span>الفجوة</span><span></span><span>القرار في مهنتي</span></div>
+    <div class="gap r"><span class="num">01</span><span class="from">البحث بالسؤال والمجموعات</span><span class="arr">←</span><span class="to">بحث حسب التخصص والمنطقة</span></div>
+    <div class="gap r"><span class="num">02</span><span class="from">السعر يُعرف بعد وصول الحرفي</span><span class="arr">←</span><span class="to">عروض أسعار تُقارن قبل الاختيار</span></div>
+    <div class="gap r"><span class="num">03</span><span class="from">لا شيء يثبت الهوية أو الجودة</span><span class="arr">←</span><span class="to">اعتماد من الإدارة وتقييم بعد كل عمل</span></div>
+    <div class="gap r"><span class="num">04</span><span class="from">الطلب يضيع حين ينقطع الاتصال</span><span class="arr">←</span><span class="to">مسودات محفوظة ورسائل تنتظر الاتصال</span></div>
+    <div class="gap r"><span class="num">05</span><span class="from">الخرائط وتحديد الموقع غير موثوقة</span><span class="arr">←</span><span class="to">محافظة ثم منطقة ثم حي، والخريطة اختيارية</span></div>
+  </div>
+</section>
+
+<!-- 06 · Users -->
+<section id="users">
+  <div class="kicker r">المستخدمون</div>
+  <h2 class="r">لمن نصمّم.</h2>
+  <div class="users">
+    <div class="user r"><div class="top"><b>العميل</b><i>01</i></div>
+      <blockquote>«بدي أوصل لحرفي موثوق بسرعة.»</blockquote>
+      <p>يبحث في منطقته، يرسل طلباً لعدة حرفيين، ويقارن العروض قبل الاختيار.</p>
+      <div class="sol"><b>الحل المصمَّم</b>بحث بالمنطقة · طلب لعدة حرفيين · مقارنة العروض</div></div>
+    <div class="user r d1"><div class="top"><b>مقدّم الخدمة</b><i>02</i></div>
+      <blockquote>«بدي شغل من المناطق اللي بوصلها.»</blockquote>
+      <p>تخصص واحد ومناطق تغطية يختارها، وطلبات تصله منها فقط.</p>
+      <div class="sol"><b>الحل المصمَّم</b>مناطق التغطية · إرسال عرض · تحديث الحالة</div></div>
+    <div class="user r d2"><div class="top"><b>الإدارة</b><i>03</i></div>
+      <blockquote>«بدي منصة نظيفة وموثوقة.»</blockquote>
+      <p>تراجع الوثائق قبل الاعتماد، وتدير المناطق والبلاغات من لوحة ويب.</p>
+      <div class="sol"><b>الحل المصمَّم</b>الاعتماد · المحافظات والمناطق · البلاغات</div></div>
+  </div>
+
+  <!-- 07-08 · Personas -->
+  <article class="persona r">
+    <div>
+      <div class="who"><div class="avatar">أ</div><div><span class="label">العميل · Proto-persona</span><h3>أحمد الحلو</h3><div class="meta">38 عاماً · موظف · الرمال الشمالي، غزة</div></div></div>
+      <blockquote>«بدي سبّاك يوصل اليوم، وأعرف السعر قبل ما يجي.»</blockquote>
+      <div class="cols">
+        <div><b>يحتاج</b><ul><li>حرفي يغطي منطقته</li><li>سعر وموعد واضحين</li></ul></div>
+        <div><b>يعيقه</b><ul><li>أرقام من المجموعات بلا مرجع</li><li>طلب يضيع حين ينقطع النت</li></ul></div>
+        <div><b>عاداته</b><ul><li>يعتمد على واتساب يومياً</li><li>النت عنده متقطع في النهار</li></ul></div>
+      </div>
+    </div>
+    <img class="shot" src="case/deck/persona-customer.png" alt="شاشة طلب خدمة">
+  </article>
+  <article class="persona r">
+    <div>
+      <div class="who"><div class="avatar alt">م</div><div><span class="label">مقدّم الخدمة · Proto-persona</span><h3>محمد الأسطل</h3><div class="meta">34 عاماً · سبّاك · يغطي الرمال وتل الهوى والشيخ رضوان</div></div></div>
+      <blockquote>«بدي شغل من المناطق اللي بوصلها، وسمعة يثبتها شغلي.»</blockquote>
+      <div class="cols">
+        <div><b>يحتاج</b><ul><li>طلبات من مناطقه فقط</li><li>ملف يعرض شغله وتقييماته</li></ul></div>
+        <div><b>يعيقه</b><ul><li>اتصالات من مناطق لا يصلها</li><li>أسئلة عن السعر بلا تفاصيل</li></ul></div>
+        <div><b>عاداته</b><ul><li>يعمل من الجوال طوال اليوم</li><li>يرد بين شغلة وأخرى</li></ul></div>
+      </div>
+    </div>
+    <img class="shot" src="case/deck/persona-provider.png" alt="شاشة ملف الحرفي">
+  </article>
+</section>
+
+<!-- 09 · Competitors -->
+<section id="market">
+  <div class="kicker r">تحليل المنافسين</div>
+  <h2 class="r">دراسة السوق.</h2>
+  <div class="comp">
+    <div class="card r"><span class="label">عالمي</span><b style="margin-top:8px">TaskRabbit · Thumbtack</b><div class="pro">+ تحقق قوي وتقييمات موثقة</div><div class="con">− غير متاحة في غزة، وتسعيرها لا يناسب الحرفي المحلي</div></div>
+    <div class="card r d1"><span class="label">إقليمي</span><b style="margin-top:8px">محترف · فيكساوي</b><div class="pro">+ عروض أسعار ومحادثة قبل الاتفاق</div><div class="con">− الاتفاق ينتقل للهاتف والواتساب، والتحقق غير واضح</div></div>
+    <div class="card r d2"><span class="label">فلسطين</span><b style="margin-top:8px">مستعجل</b><div class="pro">+ تركيز محلي وحرفيون يوصفون بالموثقين</div><div class="con">− لا يشرح طريقة التحقق ولا مسار الحجز</div></div>
+    <div class="card r d3"><span class="label">غير مباشر</span><b style="margin-top:8px">مجموعات واتساب وفيسبوك</b><div class="pro">+ يستخدمها الجميع وتعمل مع ضعف الاتصال</div><div class="con">− بلا تحقق ولا تقييم، والعروض تضيع بين الرسائل</div></div>
+  </div>
+  <div class="opportunity r"><b>الفرصة</b>لا أحد يجمع التحقق والعروض والعمل مع ضعف الاتصال، ولا أحد صُمّم لغزة.</div>
+  <p class="source">المصدر: صفحات المتاجر والمواقع الرسمية لكل تطبيق.</p>
+</section>
+
+<!-- 10 · Feature matrix -->
+<section>
+  <div class="kicker r">مقارنة الميزات</div>
+  <h2 class="r">أين تتميّز مهنتي.</h2>
+  <div class="matrix r" id="matrix">
     <table>
-      <thead><tr><th></th><th>سؤال المعارف</th><th>مجموعات فيسبوك وواتساب</th><th class="us">مهنتي</th></tr></thead>
-      <tbody>
-        <tr><td>معرفة المتاح في منطقتي</td><td class="no">✗</td><td class="mid">~</td><td class="yes">✓</td></tr>
-        <tr><td>مقارنة الأسعار قبل الاتفاق</td><td class="no">✗</td><td class="mid">~</td><td class="yes">✓</td></tr>
-        <tr><td>تقييمات وسجل ثقة</td><td class="mid">~</td><td class="no">✗</td><td class="yes">✓</td></tr>
-        <tr><td>خصوصية الرقم والعنوان</td><td class="yes">✓</td><td class="no">✗</td><td class="yes">✓</td></tr>
-        <tr><td>جهة يُرجع إليها عند الخلاف</td><td class="no">✗</td><td class="no">✗</td><td class="yes">✓</td></tr>
-        <tr><td>يعمل مع إنترنت ضعيف</td><td class="yes">✓</td><td class="mid">~</td><td class="yes">✓</td></tr>
-      </tbody>
+      <thead><tr><th></th><th class="us">مهنتي</th><th>TaskRabbit</th><th>Thumbtack</th><th>Urban Co.</th><th>مستعجل</th><th>محترف</th><th>فيكساوي</th><th>بيتك</th><th>واتساب</th></tr></thead>
+      <tbody id="matrixBody"></tbody>
     </table>
   </div>
+  <p class="intro r" style="margin-top:16px;font-weight:700;color:var(--ink)">مهنتي الوحيد الذي يجمع الميزات الست، خصوصاً تغطية غزة والعمل مع ضعف الاتصال.</p>
+  <p class="source">المصدر: صفحات المتاجر والمواقع الرسمية لكل تطبيق. «—» تعني أن الميزة غير موجودة أو غير مذكورة في الصفحة العامة.</p>
 </section>
 
-<!-- ============ USERS ============ -->
-<section id="users">
-  <div class="kicker r">الشخصيات</div>
-  <h2 class="r">لمن نصمّم؟</h2>
-  <div class="personas">
-    <article class="pcard r">
-      <header>
-        <div class="avatar">أ</div>
-        <div><h3>أم أحمد</h3><span>38 سنة · الرمال، غزة · ربّة منزل</span></div>
-        <span class="chip">العميل</span>
-      </header>
-      <blockquote>«بدي حدا موثوق، وأعرف السعر قبل ما يبلّش.»</blockquote>
-      <div class="cols">
-        <div><b>الأهداف</b><ul><li>إصلاح سريع لتسريب في المطبخ</li><li>سعر واضح قبل الاتفاق</li><li>حرفي قريب ومجرَّب</li></ul></div>
-        <div><b>الإحباطات</b><ul><li>ما بتعرف مين متاح الآن</li><li>خلافات على السعر بعد الشغل</li><li>قلق من مشاركة رقمها وعنوانها</li></ul></div>
-      </div>
-      <div class="tech"><span>📱 هاتف متوسط</span><span>📶 إنترنت متقطع</span><span>💵 تدفع نقدًا</span></div>
-    </article>
-    <article class="pcard r d1">
-      <header>
-        <div class="avatar alt">ع</div>
-        <div><h3>عمر</h3><span>31 سنة · الشيخ رضوان، غزة · سبّاك مستقل</span></div>
-        <span class="chip">الحرفي</span>
-      </header>
-      <blockquote>«شغلي منيح، بس ناقصني ناس تعرفني برّا حارتي.»</blockquote>
-      <div class="cols">
-        <div><b>الأهداف</b><ul><li>طلبات من مناطق يغطيها</li><li>سمعة تُبنى بالتقييمات</li><li>تنظيم يومه وشغله</li></ul></div>
-        <div><b>الإحباطات</b><ul><li>يقدّر المواد قبل ما يشوف المشكلة</li><li>عملاء بيلغوا بآخر لحظة</li><li>ما في مكان يعرض فيه شغله</li></ul></div>
-      </div>
-      <div class="tech"><span>📱 هاتف Android</span><span>🚗 يتنقّل كثيرًا</span><span>🔧 5 سنوات خبرة</span></div>
-    </article>
-  </div>
-</section>
-
-<!-- ============ JOURNEY MAP ============ -->
-<section id="journey">
-  <div class="kicker r">خريطة رحلة المستخدم</div>
-  <h2 class="r">رحلة أم أحمد اليوم، بدون مهنتي</h2>
-  <div class="journey r" id="journeyMap">
-    <svg viewBox="0 0 1000 220" preserveAspectRatio="none" aria-hidden="true">
-      <path class="curve" d="M83,105 C160,105 190,150 250,150 S360,190 417,188 S520,115 583,118 S690,205 750,205 S860,45 917,40" />
-      <circle cx="83" cy="105" r="10"/><circle cx="250" cy="150" r="10"/><circle cx="417" cy="188" r="10"/>
-      <circle cx="583" cy="118" r="10"/><circle cx="750" cy="205" r="10"/><circle cx="917" cy="40" r="10" class="good"/>
-    </svg>
-    <div class="stages">
-      <div><b>تلاحظ التسريب</b><span>😟 قلق</span><small>«لازم سبّاك اليوم»</small></div>
-      <div><b>تسأل المعارف</b><span>😕 حيرة</span><small>أرقام قديمة أو مشغولة</small></div>
-      <div><b>تنتظر الرد</b><span>😩 إحباط</span><small>لا أحد يرد، والنت ينقطع</small></div>
-      <div><b>تتفق شفهيًا</b><span>🙂 أمل</span><small>بدون سعر واضح</small></div>
-      <div><b>خلاف على السعر</b><span>😠 غضب</span><small>لا جهة يُرجع إليها</small></div>
-      <div class="us"><b>مع مهنتي</b><span>😊 راحة</span><small>عروض واضحة وتقييمات</small></div>
+<!-- 11-12 · Information architecture -->
+<section id="ia">
+  <div class="kicker r">بنية المعلومات</div>
+  <h2 class="r">بنية التطبيقين.</h2>
+  <div class="tabs r" data-tabs="ia"><button class="on" data-pane="ia-c">العميل</button><button data-pane="ia-p">مقدّم الخدمة</button></div>
+  <div class="pane on" id="ia-c">
+    <div class="chain"><span>البداية</span><i>←</i><span>التعريف</span><i>←</i><span>رقم الهاتف</span><i>←</i><span>رمز التحقق</span><i>←</i><span>اختيار الدور</span><i>←</i><span class="home">الرئيسية</span></div>
+    <div class="tree">
+      <div class="branch"><b>استكشاف</b><ul><li>البحث بالمنطقة</li><li>التصنيفات</li><li>ملف الحرفي</li><li>طلب خدمة</li></ul></div>
+      <div class="branch"><b>طلباتي</b><ul><li>العروض</li><li>تفاصيل الطلب</li><li>تأكيد الإنجاز</li><li>الدفع بعد الإنجاز</li><li>التقييم</li></ul></div>
+      <div class="branch"><b>الرسائل</b><ul><li>المحادثات</li><li>المسودات</li><li>صندوق الصادر</li></ul></div>
+      <div class="branch"><b>الإشعارات</b><ul><li>كل التنبيهات</li></ul></div>
+      <div class="branch"><b>حسابي</b><ul><li>العناوين</li><li>المفضلة</li><li>المساعدة</li><li>التبديل لمقدّم خدمة</li></ul></div>
     </div>
+    <p class="ia-note">دخول واحد، خمسة أقسام، والدفع داخل «طلباتي» بعد إنجاز العمل فقط.</p>
   </div>
-  <div class="cards">
-    <div class="card r"><div class="ico">💡</div><h3>فرصة</h3><p>عرض المتاحين في المنطقة لحظة الحاجة.</p></div>
-    <div class="card r d1"><div class="ico">💡</div><h3>فرصة</h3><p>سعر متفق عليه قبل البدء، ولا يتغير إلا بموافقة.</p></div>
-    <div class="card r d2"><div class="ico">💡</div><h3>فرصة</h3><p>حفظ الطلب على الهاتف عند انقطاع الإنترنت.</p></div>
+  <div class="pane" id="ia-p">
+    <div class="chain"><span>اختيار الدور</span><i>←</i><span>إكمال الملف</span><i>←</i><span>الهوية والتخصص</span><i>←</i><span>حالة الاعتماد</span><i>←</i><span>اعتماد الإدارة</span><i>←</i><span class="home">الرئيسية</span></div>
+    <div class="tree">
+      <div class="branch"><b>الطلبات</b><ul><li>طلبات جديدة</li><li>تفاصيل الطلب</li><li>إرسال عرض</li><li>حالة العرض</li></ul></div>
+      <div class="branch"><b>الجدول</b><ul><li>الأعمال النشطة</li><li>تحديث الحالة</li><li>إنهاء العمل</li><li>ساعات العمل</li></ul></div>
+      <div class="branch"><b>الرسائل</b><ul><li>المحادثات</li><li>مسودات العروض</li></ul></div>
+      <div class="branch"><b>الإشعارات</b><ul><li>كل التنبيهات</li></ul></div>
+      <div class="branch"><b>حسابي</b><ul><li>التخصص</li><li>مناطق التغطية</li><li>المحفظة</li><li>التقييمات</li></ul></div>
+    </div>
+    <p class="ia-note">لا طلبات قبل الاعتماد، وتصل الطلبات من مناطق التغطية فقط.</p>
   </div>
 </section>
 
-<!-- ============ FLOW ============ -->
-<section id="flow">
-  <div class="kicker r">رحلة الطلب</div>
-  <h2 class="r">من مشكلة إلى تقييم</h2>
-  <p class="intro r">كل طلب يمرّ بمراحل واضحة، يراها الطرفان، وكل خطوة محمية بقواعد على الخادم.</p>
-  <div class="flow" id="flowRow">
+<!-- 13-14 · User flows -->
+<section id="flows">
+  <div class="kicker r">مسار المستخدم</div>
+  <h2 class="r">رحلة كل طرف.</h2>
+  <div class="tabs r" data-tabs="flow"><button class="on" data-pane="fl-c">العميل</button><button data-pane="fl-p">مقدّم الخدمة</button></div>
+  <div class="pane on" id="fl-c">
+    <p class="intro" style="margin-top:16px">من فتح التطبيق إلى التقييم، والدفع يأتي بعد إنجاز العمل فقط.</p>
+    <div class="flowchart" data-flow="البداية|التعريف|الهاتف ورمز التحقق|?حساب موجود؟;إكمال الملف|الرئيسية|البحث بالمنطقة|إرسال الطلب|?وصلت عروض؟;توسيع المنطقة|اختيار عرض · حجز بلا دفع|تنفيذ العمل|?العمل سليم؟;إبلاغ قبل الدفع|تأكيد ودفع إلكتروني|!التقييم"></div>
+    <div class="offline">بدون اتصال: يُحفظ الطلب كمسودة، ويبقى الطلب «بانتظار الدفع» حتى يعود الإنترنت.</div>
+  </div>
+  <div class="pane" id="fl-p">
+    <p class="intro" style="margin-top:16px">من التسجيل إلى المبلغ في المحفظة، بلا عمولة عند الإطلاق.</p>
+    <div class="flowchart" data-flow="البداية|التخصص والمناطق|قيد المراجعة|?معتمد؟;تعديل وإعادة تقديم|الرئيسية|طلب من منطقته|إرسال عرض|?قبل العميل؟;مرفوض أو منتهٍ|في الطريق · تحديث الحالة|إنهاء العمل وصور|?أكّد العميل؟;بلاغ تراجعه الإدارة|دفع العميل إلكترونياً|المبلغ كاملاً في المحفظة|!النهاية"></div>
+    <div class="offline">بدون اتصال: تُسجَّل تحديثات الحالة بوقتها، ولا تُرسل قبل أن يراجعها الحرفي.</div>
+  </div>
+</section>
+
+<!-- 15 · Payment -->
+<section id="payment">
+  <div class="kicker r">الدفع</div>
+  <h2 class="r">الدفع بعد الإنجاز، <span class="soft">وإلكترونياً.</span></h2>
+  <p class="intro r">لا يُدفع شيء قبل أن يؤكد العميل أن العمل سليم.</p>
+  <div class="pay" id="pay">
     <div class="line"></div>
-    <div class="step"><div class="dot">📝</div><b>يصف مشكلته</b><small>مع صورة</small></div>
-    <div class="step"><div class="dot">💬</div><b>تصل العروض</b><small>أجرة + مواد</small></div>
-    <div class="step"><div class="dot">✅</div><b>يختار ويحجز</b><small>يظهر الرقم الآن</small></div>
-    <div class="step"><div class="dot">🚗</div><b>في الطريق</b><small>ثم قيد التنفيذ</small></div>
-    <div class="step"><div class="dot">💵</div><b>يدفع نقدًا</b><small>بعد التأكد</small></div>
-    <div class="step"><div class="dot">⭐</div><b>يقيّم</b><small>يبني الثقة</small></div>
+    <div class="pstep"><div class="dot">1</div><b>حجز بلا دفع</b><p>عند اختيار العرض يتأكد الموعد من غير أي دفعة مقدّمة.</p></div>
+    <div class="pstep"><div class="dot">2</div><b>تنفيذ العمل</b><p>يحدّث الحرفي الحالة، وينهي العمل مع صور.</p></div>
+    <div class="pstep"><div class="dot">3</div><b>تأكيد العميل</b><p>إن كان العمل سليماً يؤكد، وإلا يبلغ قبل الدفع وتراجع الإدارة البلاغ.</p></div>
+    <div class="pstep"><div class="dot">4</div><b>دفع إلكتروني</b><p>يصل المبلغ كاملاً إلى محفظة الحرفي، بلا عمولة عند الإطلاق.</p></div>
+  </div>
+  <div class="open">
+    <div class="card r"><h3>حين ينقطع الاتصال</h3><p>يبقى الطلب «بانتظار الدفع»، ولا يُرسل شيء دون علم المستخدم، حتى يعود الإنترنت.</p></div>
+    <div class="card r d1"><h3>قرارات وافتراضات مفتوحة</h3><ul><li>موعد تحويل المبلغ من المحفظة إلى الحرفي لم يُحسم بعد.</li><li>افتراض سيُختبر: يستطيع العميل والحرفي الدفع والسحب إلكترونياً بسهولة في غزة.</li></ul></div>
   </div>
 </section>
 
-<!-- ============ IA ============ -->
+<!-- 16 · Wireframes -->
+<section id="design">
+  <div class="kicker r">الإطار الشبكي</div>
+  <h2 class="r">بدأت بالأبيض والأسود.</h2>
+  <p class="intro r">رسمنا الشاشات الـ96 بالرمادي أولاً، وربطناها كمسارات كاملة قبل أي لون.</p>
+  <div class="wires r">
+    <img src="case/deck/wire-1.png" alt="إطار شبكي: الاستكشاف">
+    <img src="case/deck/wire-2.png" alt="إطار شبكي">
+    <img src="case/deck/wire-3.png" alt="إطار شبكي">
+    <img src="case/deck/wire-4.png" alt="إطار شبكي">
+    <img src="case/deck/wire-5.png" alt="إطار شبكي">
+  </div>
+</section>
+
+<!-- 17 · Sign in -->
 <section>
-  <div class="kicker r">هيكلة المعلومات</div>
-  <h2 class="r">تطبيق واحد، ثلاث تجارب</h2>
-  <div class="ia">
-    <div class="card r"><h3>🧍 العميل</h3><ol><li>استكشاف</li><li>طلباتي</li><li>الرسائل</li><li>الإشعارات</li><li>حسابي</li></ol></div>
-    <div class="card r d1"><h3>🔧 الحرفي</h3><ol><li>الرئيسية والطلبات</li><li>الجدول</li><li>الرسائل</li><li>الإشعارات</li><li>حسابي</li></ol></div>
-    <div class="card r d2"><h3>🛡️ الإدارة</h3><ol><li>اعتماد الحرفيين</li><li>البلاغات والنزاعات</li><li>تغطية المناطق</li></ol></div>
+  <div class="feature">
+    <div class="r">
+      <div class="kicker">الدخول</div>
+      <h2>الانطباع <span class="soft">الأول.</span></h2>
+      <p class="intro">دخول برقم الهاتف فقط، ورمز تحقق، واختيار الدور مرة واحدة. لا بريد ولا كلمة مرور.</p>
+      <ul><li>رسالة تنبّه أن الرمز قد يتأخر مع ضعف الشبكة</li><li>حساب واحد يبدّل بين العميل والحرفي</li></ul>
+    </div>
+    <div class="shot trio r d1"><img src="case/deck/login-1.png" alt="إدخال رقم الهاتف"><img src="case/deck/login-2.png" alt="رمز التحقق"><img src="case/deck/login-3.png" alt="اختيار الدور"></div>
   </div>
 </section>
 
-<!-- ============ DESIGN SYSTEM ============ -->
-<section id="system">
+<!-- 18 · Customer core feature -->
+<section>
+  <div class="feature flip">
+    <div class="r d1">
+      <div class="kicker">العميل · الميزة الأساسية</div>
+      <h2>طلب واحد، <span class="soft">عروض كثيرة.</span></h2>
+      <p class="intro">يصف العميل مشكلته مرة واحدة، فتصله عروض من حرفيين يغطون منطقته، ويختار وهو يعرف السعر والموعد.</p>
+      <ul><li>طلب لحرفي واحد أو لعدة حرفيين</li><li>مقارنة السعر والتقييم وموعد الوصول</li><li>النتائج حسب منطقتك ثم المجاورة</li><li>موعد جديد يقبله الطرف الآخر أو يرفضه</li></ul>
+    </div>
+    <div class="shot r"><img src="case/deck/f-request.png" alt="شاشات الطلب والعروض"></div>
+  </div>
+</section>
+
+<!-- 19 · Location -->
+<section>
+  <div class="feature">
+    <div class="r">
+      <div class="kicker">الموقع · مصمَّم لغزة</div>
+      <h2>موقع <span class="soft">بلا مسافات.</span></h2>
+      <p class="intro">الخرائط وتحديد الموقع غير موثوقة، فاخترنا قوائم واضحة تديرها الإدارة.</p>
+      <ul><li>المحافظة ← المنطقة ← الحي</li><li>الخريطة اختيارية ويمكن تخطيها</li><li>«آخر تحديث» بدل التتبع المباشر</li><li>لا كيلومترات ولا مسافات في أي شاشة</li></ul>
+    </div>
+    <div class="shot r d1"><img src="case/deck/f-location.png" alt="شاشات اختيار الموقع"></div>
+  </div>
+</section>
+
+<!-- 20 · Offline -->
+<section>
+  <div class="feature flip">
+    <div class="r d1">
+      <div class="kicker">ضعف الاتصال · أهم ما يميّز مهنتي</div>
+      <h2>حين ينقطع الاتصال، <span class="soft">لا يضيع شيء.</span></h2>
+      <p class="intro">التطبيق يعمل بآخر بيانات محفوظة، ويحفظ ما يكتبه المستخدم، ولا يرسل شيئاً دون علمه.</p>
+      <ul><li>آخر بيانات محفوظة مع وقت التحديث</li><li>مسودات تُحفظ ولا تُحذف بصمت</li><li>صندوق صادر يرسل بالترتيب ودون تكرار</li><li>لا دفع دون اتصال: الطلب «بانتظار الدفع»</li></ul>
+    </div>
+    <div class="shot r"><img src="case/deck/f-offline.png" alt="شاشات العمل دون اتصال"></div>
+  </div>
+</section>
+
+<!-- 21 · Provider trust -->
+<section>
+  <div class="feature">
+    <div class="r">
+      <div class="kicker">مقدّم الخدمة · الثقة</div>
+      <h2>ثقة تبدأ <span class="soft">من الملف.</span></h2>
+      <p class="intro">يرفع الحرفي هويته ويختار تخصصاً واحداً ومناطقه، وتراجع الإدارة الملف قبل أي طلب.</p>
+      <ul><li>تخصص واحد واضح</li><li>عدة مناطق تغطية من قائمة الإدارة</li><li>لا طلبات قبل الاعتماد</li><li>ملف يعرض أعماله وتقييماته</li></ul>
+    </div>
+    <div class="shot r d1"><img src="case/deck/f-provider.png" alt="شاشات ملف الحرفي والاعتماد"></div>
+  </div>
+</section>
+
+<!-- 22 · Admin -->
+<section>
+  <div class="feature flip">
+    <div class="r d1">
+      <div class="kicker">لوحة الإدارة · ويب</div>
+      <h2>لوحة واحدة <span class="soft">تضبط المنظومة.</span></h2>
+      <p class="intro">قوائم المناطق التي يختار منها العميل والحرفي تُدار من هنا، فتبقى البيانات موحّدة.</p>
+      <ul><li>اعتماد الحرفيين بعد مراجعة الوثائق</li><li>المحافظات والمناطق المفعّلة</li><li>البلاغات والتقييمات</li><li>المدفوعات بلا عمولة عند الإطلاق</li></ul>
+    </div>
+    <div class="shot stack r"><img src="case/deck/admin-1.png" alt="لوحة الإدارة: المناطق والتغطية"><img src="case/deck/admin-2.png" alt="لوحة الإدارة"></div>
+  </div>
+</section>
+
+<!-- 23 · Design system -->
+<section>
   <div class="kicker r">نظام التصميم</div>
-  <h2 class="r">قيم واحدة في Figma وفي الكود</h2>
-  <p class="intro r">الألوان والخطوط والمسافات معرّفة في الكود كـ tokens، فالتصميم والتطبيق نسخة واحدة.</p>
+  <h2 class="r">نظام التصميم.</h2>
   <div class="swatches">
-    <div class="sw r"><div style="background:#0E7C7B"></div><p><b>#0E7C7B</b>الأساسي</p></div>
-    <div class="sw r d1"><div style="background:#0B3C49"></div><p><b>#0B3C49</b>العناوين</p></div>
-    <div class="sw r d2"><div style="background:#F2A33A"></div><p><b>#F2A33A</b>النجوم فقط</p></div>
-    <div class="sw r d3"><div style="background:#EAF2F1"></div><p><b>#EAF2F1</b>خلفية ناعمة</p></div>
-    <div class="sw r d4"><div style="background:#1E6E48"></div><p><b>#1E6E48</b>نجاح</p></div>
-    <div class="sw r d4"><div style="background:#B42318"></div><p><b>#B42318</b>خطأ وإلغاء</p></div>
+    <div class="sw r"><div style="background:#0E7C7B"></div><p>الأخضر <span>#0E7C7B</span></p></div>
+    <div class="sw r d1"><div style="background:#0B3C49"></div><p>الحبر <span>#0B3C49</span></p></div>
+    <div class="sw r d2"><div style="background:#F2A33A"></div><p>الكهرماني <span>#F2A33A</span></p></div>
+    <div class="sw r d3"><div style="background:#F4F8F7;border-bottom:1px solid var(--line)"></div><p>الخلفية <span>#F4F8F7</span></p></div>
   </div>
-  <div class="type">
-    <div class="card r">
-      <h3 style="margin-bottom:10px">الخط: Cairo</h3>
-      <div><span style="font-size:24px;font-weight:700">حرفيّك القريب</span><small>display 24/35</small></div>
-      <div><span style="font-size:20px;font-weight:700">حرفيّك القريب</span><small>headline 20/29</small></div>
-      <div><span style="font-size:17px;font-weight:700">حرفيّك القريب</span><small>title 17/25</small></div>
-      <div><span style="font-size:15px">حرفيّك القريب</span><small>body 15/22</small></div>
-      <div><span style="font-size:13px;color:#587073">حرفيّك القريب</span><small>caption 13/19</small></div>
-    </div>
-    <div class="card r d1">
-      <h3 style="margin-bottom:14px">المكوّنات</h3>
-      <div class="demo"><button class="btn p">زر أساسي</button><button class="btn s">زر ثانوي</button><button class="btn d">إلغاء</button><button class="btn x">معطّل</button></div>
-      <div class="demo" style="margin-top:16px">
-        <span class="pill" style="background:#FFF1D6;color:#8A5200">بانتظار عرضك</span>
-        <span class="pill" style="background:#E3F1F0;color:#0B5F5E">في الطريق</span>
-        <span class="pill" style="background:#E3F4EC;color:#1E6E48">تم الإنجاز</span>
-        <span class="stars">★★★★★</span>
-      </div>
-      <p class="note">المسافات: 4 · 8 · 12 · 16 · 24 · 32 — الزوايا: 8 · 12 · 16 · 24</p>
+  <div class="ds">
+    <div class="typo r"><div class="big">مهنتي</div><p><b style="color:var(--ink)">Cairo</b> · عريض للعناوين، عادي للنصوص</p>
+      <div class="comps"><span>ألوان</span><span>خطوط</span><span>مسافات</span><span>أزرار</span><span>حقول</span><span>بطاقات</span><span>تنقل</span><span>نوافذ</span><span>حالات</span><span>حالات فارغة</span></div>
+      <p style="margin-top:10px;font-size:14px">عشر لوحات مكوّنات.</p></div>
+    <div class="tokens r d1">
+      <div><b>6</b><span>أحجام للخط</span></div>
+      <div><b>4</b><span>أساس المسافات (px)</span></div>
+      <div><b>48</b><span>أقل حجم للمس (px)</span></div>
+      <div><b>3.5:1</b><span>تباين حدود الحقول</span></div>
     </div>
   </div>
 </section>
 
-<!-- ============ SCREENS ============ -->
-<section id="screens">
-  <div class="kicker r">الشاشات</div>
-  <h2 class="r">قرارات التصميم الأساسية</h2>
-  <div>
-    <div class="feature">
-      <div class="shot r"><div class="phone"><img src="screenshots/04-request.png" alt="طلب خدمة"></div><div class="phone"><img src="case/p_offer_chips.png" alt="إرسال عرض"></div></div>
-      <div class="r d1"><h3>طلب واحد، عروض متعددة</h3><p>العميل يصف مشكلته مرة واحدة ويرسلها لكل الحرفيين في منطقته.</p>
-        <ul><li>صور للمشكلة تساعد الحرفي على التقدير</li><li>العروض مرتبة من الأقل سعرًا</li><li>المواد «تقديرية» بوضوح</li></ul></div>
+<!-- 24 · Tour -->
+<section id="tour">
+  <div class="tour">
+    <div class="r">
+      <div class="kicker">جولة</div>
+      <h2>جولة في التطبيق.</h2>
+      <p class="intro">48 ثانية: العميل، ثم مقدّم الخدمة، ثم ما يحدث حين ينقطع الاتصال.</p>
     </div>
-    <div class="feature">
-      <div class="shot r"><div class="phone"><img src="screenshots/06-details.png" alt="متابعة الطلب"></div><div class="phone"><img src="screenshots/07-chat.png" alt="المحادثة"></div></div>
-      <div class="r d1"><h3>شفافية بعد الحجز</h3><p>المراحل تظهر للطرفين، والمحادثة تبدأ بعد تأكيد الحجز فقط.</p>
-        <ul><li>الرقم والعنوان محميّان حتى الحجز</li><li>نصوص المراحل حسب من يقرأ</li><li>محادثة لكل طلب مع صور</li></ul></div>
+    <div class="player r d1"><video src="case/deck/tour.mp4" controls muted playsinline loop preload="metadata" id="tourVideo"></video></div>
+  </div>
+</section>
+
+<!-- 25 · Hypotheses -->
+<section id="validate">
+  <div class="kicker r">الفرضيات</div>
+  <h2 class="r">ما بُني عليه التصميم.</h2>
+  <p class="intro r">ست فرضيات، ولكل منها طريقة للتحقق.</p>
+  <div class="hyps">
+    <div class="hyp r"><span class="num">01</span><b>الناس يبحثون عن الحرفي عبر واتساب وفيسبوك، ويريدون بديلاً أوضح.</b><p><strong>كيف نتحقق:</strong> مقابلات قصيرة مع عملاء وحرفيين عن آخر مرة طلبوا أو قدّموا خدمة.</p></div>
+    <div class="hyp r d1"><span class="num">02</span><b>العميل يفضّل مقارنة عدة عروض على حجز حرفي واحد مباشرة.</b><p><strong>كيف نتحقق:</strong> اختبار مهمة: إرسال طلب واختيار حرفي، وقياس زمن القرار واستخدام المقارنة.</p></div>
+    <div class="hyp r d2"><span class="num">03</span><b>الاعتماد والتقييم يكفيان ليثق العميل بحرفي لا يعرفه.</b><p><strong>كيف نتحقق:</strong> عرض ملفات حرفيين بصيغ مختلفة وسؤال العميل: من تختار ولماذا؟</p></div>
+    <div class="hyp r"><span class="num">04</span><b>المسودات وصندوق الصادر يكفيان حين ينقطع الإنترنت.</b><p><strong>كيف نتحقق:</strong> اختبار بقطع الاتصال في منتصف المهمة، ومراقبة فهم المستخدم لحالة الطلب.</p></div>
+    <div class="hyp r d1"><span class="num">05</span><b>قوائم المحافظة والمنطقة والحي أوضح من الخريطة.</b><p><strong>كيف نتحقق:</strong> مقارنة زمن إكمال العنوان وعدد الأخطاء بين القوائم والخريطة.</p></div>
+    <div class="hyp r d2"><span class="num">06</span><b>الدفع الإلكتروني بعد الإنجاز ممكن ومقبول للطرفين.</b><p><strong>كيف نتحقق:</strong> مقابلات عن وسائل الدفع المتاحة فعلاً، وتجربة السحب من المحفظة.</p></div>
+  </div>
+</section>
+
+<!-- 26 · Validation plan -->
+<section>
+  <div class="kicker r">خطة التحقق</div>
+  <h2 class="r">كيف سنتحقق.</h2>
+  <p class="intro r">ثلاث مراحل، وكل مرحلة تغلق فرضيات محدّدة. العيّنة المقترحة: نحو 5 مشاركين من كل دور.</p>
+  <div class="phases">
+    <div class="phase r"><h3>مقابلات استكشافية</h3><p>مع عملاء وحرفيين: كيف يبحثون ويدفعون اليوم. تؤكد الفرضيات 1 و3 و6 أو تعدّلها.</p></div>
+    <div class="phase r d1"><h3>اختبار قابلية الاستخدام</h3><p>على النموذج التفاعلي بمهام لكل دور، مع سيناريو انقطاع الاتصال. يغطي الفرضيات 2 و4 و5.</p></div>
+    <div class="phase r d2"><h3>تعديل ثم إعادة الاختبار</h3><p>ترتيب المشكلات بحسب خطورتها، وتعديل الشاشات، ثم إعادة المهام التي تعثّر فيها المستخدم.</p></div>
+  </div>
+  <h3 class="r" style="margin-top:34px;font-size:22px">مهام الاختبار لكل دور</h3>
+  <div class="tasks">
+    <div class="card r"><span class="label">العميل</span><p style="margin-top:8px">يرسل طلباً، يقارن العروض، يختار حرفياً، ثم يقيّم بعد الإنجاز.</p></div>
+    <div class="card r d1"><span class="label">مقدّم الخدمة</span><p style="margin-top:8px">يكمل ملفه، ينتظر الاعتماد، يرسل عرضاً، ثم يحدّث حالة العمل.</p></div>
+    <div class="card r d2"><span class="label">الإدارة</span><p style="margin-top:8px">تعتمد حرفياً بعد مراجعة وثائقه، وتعالج بلاغاً من عميل.</p></div>
+  </div>
+</section>
+
+<!-- 27 · Success metrics -->
+<section>
+  <div class="kicker r">مؤشرات النجاح</div>
+  <h2 class="r">كيف نعرف أن التصميم نجح.</h2>
+  <p class="intro r">ثلاثة مؤشرات لكل دور، وتُحدَّد الأرقام المستهدفة بعد الجولة الأولى من الاختبار.</p>
+  <div class="metrics">
+    <div class="metric r"><b>العميل</b>
+      <div><strong>نسبة الطلبات التي تصلها عروض</strong><span>تقيس أن تغطية المناطق كافية.</span></div>
+      <div><strong>إكمال الطلب بلا مساعدة</strong><span>نسبة من ينجز مهمة الطلب في اختبار القابلية.</span></div>
+      <div><strong>نسبة الطلبات المنتهية بتقييم</strong><span>تدل على اكتمال الدورة حتى بعد الدفع.</span></div></div>
+    <div class="metric r d1"><b>مقدّم الخدمة</b>
+      <div><strong>زمن الوصول إلى الاعتماد</strong><span>من بدء التسجيل إلى قرار الإدارة.</span></div>
+      <div><strong>نسبة العروض المقبولة</strong><span>تقيس وضوح السعر والتفاصيل في العرض.</span></div>
+      <div><strong>طلبات من خارج مناطق تغطيته</strong><span>يجب أن تبقى قريبة من الصفر.</span></div></div>
+    <div class="metric r d2"><b>الإدارة</b>
+      <div><strong>زمن مراجعة ملف الحرفي</strong><span>من رفع الوثائق إلى الاعتماد أو الرفض.</span></div>
+      <div><strong>زمن معالجة البلاغ</strong><span>من وصول البلاغ إلى القرار.</span></div>
+      <div><strong>نسبة المعتمدين من المتقدّمين</strong><span>تقيس جودة الدخول إلى المنصة.</span></div></div>
+  </div>
+</section>
+
+<!-- Built app -->
+<section id="built">
+  <div class="kicker r">من التصميم إلى تطبيق يعمل</div>
+  <h2 class="r">بنيتُ التصميم <span class="soft">تطبيقاً حقيقياً.</span></h2>
+  <p class="intro r">بعد التصميم، بنيتُ مهنتي باستخدام <bdi>Flutter</bdi> و<bdi>Firebase</bdi>، وجرّبته على هاتف حقيقي. بعض القرارات تكيّفت مع الواقع عند البناء:</p>
+  <div class="built">
+    <div class="changes">
+      <div class="change r"><b>الدفع نقداً بعد الإنجاز الآن</b><span>الدفع الإلكتروني يظهر «قريباً» حتى تتوفر وسيلة متاحة في غزة، والترتيب نفسه: لا دفع قبل تأكيد العمل.</span></div>
+      <div class="change r d1"><b>تعديل سعر المواد بموافقة العميل</b><span>أُضيف بعد التجربة، لأن الحرفي يقدّر المواد قبل أن يرى المشكلة. الأجرة لا تتغير.</span></div>
+      <div class="change r d2"><b>لوحة الإدارة داخل التطبيق</b><span>الاعتماد والبلاغات والمناطق في تبويبات لحساب الإدارة، في نسخة أولى بلا خادم إضافي.</span></div>
+      <div class="change r d3"><b>كل صلاحية تُفحص على الخادم</b><span>رقم الهاتف والعنوان لا يظهران إلا بعد تأكيد الحجز، والحرفي لا يعتمد نفسه.</span></div>
     </div>
-    <div class="feature">
-      <div class="shot r"><div class="phone"><img src="case/c_payment.png" alt="الدفع"></div><div class="phone"><img src="case/c_rate.png" alt="التقييم"></div></div>
-      <div class="r d1"><h3>دفع يناسب الواقع</h3><p>الدفع الإلكتروني محدود في غزة، فالدفع نقدًا بعد التأكد من العمل، ثم تقييم يبني الثقة.</p>
-        <ul><li>البطاقة والمحفظة «قريبًا» بوضوح</li><li>لا دفع قبل حسم أي تعديل للسعر</li><li>النجوم تُملأ من اليمين</li></ul></div>
-    </div>
-    <div class="feature">
-      <div class="shot r"><div class="phone"><img src="case/p_home.png" alt="لوحة الحرفي"></div><div class="phone"><img src="case/p_job.png" alt="تفاصيل العمل"></div></div>
-      <div class="r d1"><h3>يوم الحرفي مرتّب</h3><p>لوحة تلخّص الطلبات الجديدة والأعمال الجارية والأرباح، وصفحة عمل فيها كل ما يحتاجه.</p>
-        <ul><li>زر «متاح» لاستقبال الطلبات</li><li>تعديل سعر المواد بموافقة العميل</li><li>تغيير الموعد، أو الإبلاغ عن غياب العميل</li></ul></div>
-    </div>
-    <div class="feature">
-      <div class="shot r"><div class="phone"><img src="case/s_approval.png" alt="حالة الاعتماد"></div><div class="phone"><img src="case/a_regions.png" alt="لوحة الإدارة"></div></div>
-      <div class="r d1"><h3>ثقة تبدأ من الاعتماد</h3><p>الحرفي لا يستقبل طلبات قبل أن تراجع الإدارة هويته. والإدارة ترى أين ينقص الحرفيون.</p>
-        <ul><li>شاشة انتظار تشرح ما المتاح الآن</li><li>رفض مع سبب واضح</li><li>تغطية المناطق باللون</li></ul></div>
-    </div>
+    <div class="player r d1"><video controls playsinline preload="metadata" src="mehnati-video.mp4"></video></div>
   </div>
 </section>
 </main>
 
-<!-- ============ MARQUEE ============ -->
-<div class="marquee" aria-label="كل الشاشات">
+<div class="marquee" aria-label="شاشات من التطبيق المبني">
   <div class="track" id="track">
-    <div class="phone"><img src="case/s_otp.png" alt=""></div>
-    <div class="phone"><img src="case/s_role.png" alt=""></div>
-    <div class="phone"><img src="case/c_location2.png" alt=""></div>
-    <div class="phone"><img src="screenshots/03-provider.png" alt=""></div>
-    <div class="phone"><img src="case/c_requests.png" alt=""></div>
-    <div class="phone"><img src="case/c_notifications.png" alt=""></div>
-    <div class="phone"><img src="case/p_offer_chips.png" alt=""></div>
-    <div class="phone"><img src="case/p_schedule.png" alt=""></div>
-    <div class="phone"><img src="case/p_work_profile.png" alt=""></div>
-    <div class="phone"><img src="screenshots/08-provider-home.png" alt=""></div>
+    <img src="screenshots/01-splash.png" alt=""><img src="case/s_otp.png" alt=""><img src="case/s_role.png" alt="">
+    <img src="screenshots/02-explore.png" alt=""><img src="screenshots/03-provider.png" alt=""><img src="screenshots/05-offers.png" alt="">
+    <img src="screenshots/06-details.png" alt=""><img src="screenshots/07-chat.png" alt=""><img src="case/c_payment.png" alt="">
+    <img src="case/c_rate.png" alt=""><img src="case/p_home.png" alt=""><img src="case/p_schedule.png" alt=""><img src="case/a_regions.png" alt="">
   </div>
 </div>
 
 <main class="wrap">
-<!-- ============ TESTING ============ -->
-<section id="testing">
-  <div class="kicker r">التجربة على هاتف حقيقي</div>
-  <h2 class="r">ما اكتشفناه، وكيف حللناه</h2>
-  <p class="intro r">جرّبنا كل رحلة على هاتف Samsung حقيقي، وقارنّا كل شاشة بالتصميم. هذه أهم الملاحظات:</p>
-  <div class="findings">
-    <div class="finding r"><div class="num">1</div><div class="bad">الحرفي يقدّر المواد قبل أن يرى المشكلة</div><div class="good">تعديل سعر المواد بموافقة العميل</div></div>
-    <div class="finding r"><div class="num">2</div><div class="bad">الحرفي لا يعرف العنوان بالضبط</div><div class="good">الحي مطلوب عند إرسال الطلب</div></div>
-    <div class="finding r"><div class="num">3</div><div class="bad">«بانتظار تأكيدك» تظهر للحرفي أيضًا</div><div class="good">نصوص الحالة حسب من يقرأ</div></div>
-    <div class="finding r"><div class="num">4</div><div class="bad">المستخدم يعلق في «إكمال ملف المزوّد»</div><div class="good">طريق للخروج: العودة لوضع العميل</div></div>
-    <div class="finding r"><div class="num">5</div><div class="bad">أزرار «تغيير الموعد» لا تظهر</div><div class="good">إصلاح عرض الأزرار داخل الصف</div></div>
-    <div class="finding r"><div class="num">6</div><div class="bad">الاختيار برتقالي، والنجوم بلون الكحلي</div><div class="good">الألوان حسب نظام التصميم</div></div>
-    <div class="finding r"><div class="num">7</div><div class="bad">النجوم تُعدّ من اليسار</div><div class="good">اتجاه القراءة العربي</div></div>
-    <div class="finding r"><div class="num">8</div><div class="bad">«1 عروض» و«1 نتيجة»</div><div class="good">قواعد العدد في العربية</div></div>
-  </div>
-</section>
-
-<!-- ============ VIDEO ============ -->
-<section id="video">
-  <div class="kicker r">الفيديو</div>
-  <h2 class="r">مهنتي في دقيقة</h2>
-  <div class="video r"><video controls playsinline preload="metadata" src="mehnati-video.mp4"></video></div>
-</section>
-
-<!-- ============ LEARNINGS ============ -->
-<section>
-  <div class="kicker r">ما تعلّمته</div>
-  <h2 class="r">دروس من المشروع</h2>
-  <div class="cards">
-    <div class="card r"><div class="ico">📱</div><h3>الهاتف الحقيقي يكشف ما لا يكشفه التصميم</h3><p>ثمانية فروقات ظهرت فقط عند التجربة الفعلية.</p></div>
-    <div class="card r d1"><div class="ico">🧭</div><h3>اكتب للقارئ</h3><p>نفس الحالة تُقال بطريقتين: للعميل وللحرفي.</p></div>
-    <div class="card r d2"><div class="ico">🌍</div><h3>صمّم لواقع المستخدم</h3><p>نقد بدل بطاقة، وحفظ محلي بدل الاتصال الدائم.</p></div>
-    <div class="card r d3"><div class="ico">🔁</div><h3>نظام واحد للتصميم والكود</h3><p>tokens مشتركة تمنع الاختلاف بين الشاشة والتصميم.</p></div>
-  </div>
-  <div class="card r" style="margin-top:18px"><h3>الخطوات القادمة</h3><p>خريطة لتحديد الموقع، وإشعارات فورية، ودفع إلكتروني عند توفره، ونسخة iOS.</p></div>
-</section>
-
+<!-- 28 · Thanks -->
 <div class="cta r">
-  <h2>جرّب مهنتي</h2>
-  <p>الكود مفتوح، والتطبيق جاهز للتحميل.</p>
+  <div class="hex"></div>
+  <h2>شكراً لكم.</h2>
+  <p>نورهان النديم · مهنتي · 2026</p>
   <div class="links">
-    <a href="https://github.com/NourhanAlnadeem/mehnati/releases">📱 تحميل APK</a>
+    <a href="https://github.com/NourhanAlnadeem/mehnati/releases">📱 تحميل التطبيق</a>
     <a class="ghost" href="https://github.com/NourhanAlnadeem/mehnati">الكود على GitHub</a>
     <a class="ghost" href="index.html">صفحة المشروع</a>
   </div>
 </div>
 </main>
 
-<footer>تصميم وبرمجة <b>Nourhan Alnadeem</b> · مشروع تدريبي · 2026</footer>
+<footer>تصميم وبرمجة <b>Nourhan Alnadeem</b> · 2026</footer>
 
 <script>
-  // Reveal elements as they scroll into view.
+  // Feature matrix (slide 10): 1 = has the feature.
+  const cols = 9;
+  const rows = [
+    ['يغطي قطاع غزة',           [1,0,0,0,0,0,0,0,1]],
+    ['عروض أسعار قبل الاختيار', [1,0,1,0,0,1,1,0,0]],
+    ['تحقق من هوية الحرفي',     [1,1,1,1,1,0,0,0,0]],
+    ['تقييم بعد كل عمل',        [1,1,1,1,0,1,1,1,0]],
+    ['حساب واحد بدورين',        [1,0,0,0,0,0,0,0,0]],
+    ['يعمل مع ضعف الاتصال',     [1,0,0,0,0,0,0,0,1]],
+  ];
+  let k = 0;
+  document.getElementById('matrixBody').innerHTML = rows.map(([name, v]) =>
+    '<tr><td>' + name + '</td>' + v.map((x, i) =>
+      '<td' + (i === 0 ? ' class="us"' : '') + '>' +
+      (x ? '<span class="y" style="transition-delay:' + (0.04 * k++) + 's">✓</span>' : '<span class="n">—</span>') +
+      '</td>').join('') + '</tr>').join('');
+
+  // User flows (slides 13-14): "|" separates steps, "?" a decision with its "no" branch after ";", "!" the end.
+  document.querySelectorAll('[data-flow]').forEach(el => {
+    el.innerHTML = el.dataset.flow.split('|').map((s, i) => {
+      let html;
+      if (s[0] === '?') { const [q, no] = s.slice(1).split(';'); html = '<div class="node q">' + q + '<small>' + no + '</small></div>'; }
+      else if (s[0] === '!' || i === 0) html = '<div class="node end">' + s.replace('!', '') + '</div>';
+      else html = '<div class="node">' + s + '</div>';
+      return (i ? '<span class="arw"></span>' : '') + html;
+    }).join('');
+    [...el.children].forEach((c, i) => c.style.transitionDelay = (i * 0.06) + 's');
+  });
+
+  // Tabs.
+  document.querySelectorAll('[data-tabs]').forEach(tabs => {
+    tabs.addEventListener('click', e => {
+      const b = e.target.closest('button'); if (!b) return;
+      tabs.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b));
+      tabs.querySelectorAll('button').forEach(x => document.getElementById(x.dataset.pane).classList.toggle('on', x === b));
+      document.querySelectorAll('#' + b.dataset.pane + ' .flowchart').forEach(f => { f.classList.remove('in'); requestAnimationFrame(() => requestAnimationFrame(() => f.classList.add('in'))); });
+    });
+  });
+
+  // Reveal as elements scroll into view.
   const io = new IntersectionObserver(entries => entries.forEach(e => {
     if (!e.isIntersecting) return;
     e.target.classList.add('in');
     io.unobserve(e.target);
-  }), { threshold: 0.18 });
-  document.querySelectorAll('.r, #flowRow, #journeyMap').forEach(el => io.observe(el));
-
-  // Chat bubbles appear one by one.
-  const bubbles = document.getElementById('bubbles');
-  new IntersectionObserver((entries, obs) => {
-    if (!entries[0].isIntersecting) return;
-    [...bubbles.children].forEach((b, i) => setTimeout(() => b.classList.add('in'), i * 550));
-    obs.disconnect();
-  }, { threshold: 0.3 }).observe(bubbles);
+  }), { threshold: 0.15 });
+  document.querySelectorAll('.r, .flowchart, #pay, .gap').forEach(el => io.observe(el));
 
   // Numbers count up.
-  const counters = document.querySelectorAll('[data-count]');
-  new IntersectionObserver((entries, obs) => {
-    if (!entries[0].isIntersecting) return;
-    counters.forEach(el => {
-      const end = +el.dataset.count, suffix = el.dataset.suffix || '+', t0 = performance.now();
-      const tick = now => {
-        const p = Math.min(1, (now - t0) / 1400), v = Math.round(end * (1 - Math.pow(1 - p, 3)));
-        el.textContent = v + (p === 1 ? suffix : '');
-        if (p < 1) requestAnimationFrame(tick);
-      };
-      requestAnimationFrame(tick);
-    });
-    obs.disconnect();
-  }, { threshold: 0.4 }).observe(counters[0]);
+  const countIO = new IntersectionObserver(entries => entries.forEach(e => {
+    if (!e.isIntersecting) return;
+    const el = e.target, end = +el.dataset.count, suffix = el.dataset.suffix ?? '', t0 = performance.now();
+    const tick = now => {
+      const p = Math.min(1, (now - t0) / 1400);
+      el.textContent = Math.round(end * (1 - Math.pow(1 - p, 3))) + (p === 1 ? suffix : '');
+      if (p < 1) requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+    countIO.unobserve(el);
+  }), { threshold: 0.5 });
+  document.querySelectorAll('[data-count]').forEach(el => countIO.observe(el));
 
-  // Marquee: duplicate the screens so the loop is seamless.
+  // Tour video plays when visible.
+  const tour = document.getElementById('tourVideo');
+  new IntersectionObserver(([e]) => { if (e.isIntersecting) tour.play().catch(() => {}); else tour.pause(); }, { threshold: 0.5 }).observe(tour);
+
+  // Marquee: duplicate so the loop is seamless.
   const track = document.getElementById('track');
   track.innerHTML += track.innerHTML;
 
-  // Reading progress bar, hero parallax, and the active nav link.
+  // Progress bar, hero parallax, active nav link.
   const bar = document.getElementById('progress');
-  const phones = document.querySelector('.phones');
+  const art = document.querySelector('.hero .art');
   const links = [...document.querySelectorAll('nav.top a')];
   const sections = links.map(a => document.querySelector(a.getAttribute('href')));
   addEventListener('scroll', () => {
     const y = scrollY, h = document.documentElement.scrollHeight - innerHeight;
-    bar.style.transform = `scaleX(${y / h})`;
-    if (y < innerHeight) phones.style.transform = `translateY(${y * 0.18}px)`;
-    let current = 0;
+    bar.style.transform = 'scaleX(' + (y / h) + ')';
+    if (y < innerHeight) art.style.translate = '0 ' + (y * 0.15) + 'px';
+    let current = -1;
     sections.forEach((s, i) => { if (s.getBoundingClientRect().top < innerHeight * 0.4) current = i; });
-    links.forEach((a, i) => a.classList.toggle('on', i === current && y > innerHeight * 0.6));
+    links.forEach((a, i) => {
+      const on = i === current;
+      if (on && !a.classList.contains('on')) a.scrollIntoView({ block: 'nearest', inline: 'center' });
+      a.classList.toggle('on', on);
+    });
   }, { passive: true });
 </script>
 </body>
