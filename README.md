@@ -8,7 +8,7 @@
 
 تطبيق يربط العملاء بالحرفيين ومقدّمي الخدمات في قطاع غزة، ويعمل حتى مع الإنترنت الضعيف.
 
-[🎬 الفيديو التوضيحي](#-الفيديو-التوضيحي) · [🌐 صفحة العرض](https://nourhanalnadeem.github.io/mehnati/) · [📱 تحميل APK](https://github.com/NourhanAlnadeem/mehnati/releases)
+[🎬 الفيديو التوضيحي](#-الفيديو-التوضيحي) · [🌐 صفحة العرض](https://nourhanalnadeem.github.io/mehnati/) · [🎨 دراسة الحالة UX/UI](https://nourhanalnadeem.github.io/mehnati/case-study.html) · [📱 تحميل APK](https://github.com/NourhanAlnadeem/mehnati/releases)
 
 ![Flutter](https://img.shields.io/badge/Flutter-3.47-02569B?logo=flutter)
 ![Firebase](https://img.shields.io/badge/Firebase-Auth%20%7C%20Firestore-FFCA28?logo=firebase&logoColor=black)
