@@ -150,13 +150,33 @@
   .screen .ph img + img { position: absolute; top: 9px; left: 9px; width: calc(100% - 18px); }
   .screen img.hide { opacity: 0; }
 
-  /* 10 IA */
-  .ia { display: grid; grid-template-columns: repeat(3, 1fr); gap: 34px; margin-top: 46px; }
-  .ia .col > b { display: block; text-align: center; font-size: 32px; padding: 16px; border-radius: 22px; background: var(--teal); color: #fff; margin-bottom: 18px; }
-  .ia .col:nth-child(2) > b { background: var(--accent); color: var(--ink); }
-  .ia .col:nth-child(3) > b { background: #fff; color: var(--ink); }
-  .ia .tab { display: flex; justify-content: space-between; gap: 12px; padding: 14px 20px; border-radius: 18px; background: rgba(255,255,255,.08); margin-bottom: 10px; font-size: 25px; font-weight: 800; }
-  .ia .tab span { font-weight: 600; font-size: 20px; color: rgba(255,255,255,.65); text-align: end; }
+  /* 10 IA: sitemap tree */
+  .sm { --c: rgba(255,255,255,.38); margin-top: 26px; }
+  .sm ul { display: flex; justify-content: center; position: relative; padding-top: 30px; }
+  .sm > ul { padding-top: 0; }
+  .sm li { list-style: none; position: relative; padding: 30px 5px 0; display: flex; flex-direction: column; align-items: center; }
+  .sm > ul > li { padding-top: 0; }
+  /* Connectors: ::before is the left half, ::after the right half with the vertical line. */
+  .sm li::before, .sm li::after { content: ""; position: absolute; top: 0; width: 50%; height: 30px; border-top: 3px solid var(--c); }
+  .sm li::before { right: 50%; }
+  .sm li::after { left: 50%; border-left: 3px solid var(--c); }
+  .sm li:first-child::after, .sm li:last-child::before { border-top-color: transparent; }
+  .sm > ul > li::before, .sm > ul > li::after { display: none; }
+  .sm ul ul::before { content: ""; position: absolute; top: 0; left: 50%; height: 30px; border-left: 3px solid var(--c); }
+  .sm .n { display: inline-block; white-space: nowrap; font-weight: 800; border-radius: 16px; padding: 8px 16px; position: relative; z-index: 1; }
+  .sm .root { font-size: 34px; background: #fff; color: var(--ink); padding: 8px 34px; border-radius: 999px; }
+  .sm .entry { font-size: 22px; background: rgba(255,255,255,.1); border: 2px dashed rgba(255,255,255,.4); color: #fff; }
+  .sm .entry i { font-style: normal; color: var(--accent); margin: 0 6px; }
+  .sm .role { font-size: 27px; color: #fff; padding: 10px 30px; }
+  .sm .r1 { background: var(--teal); } .sm .r2 { background: var(--accent); color: var(--ink); } .sm .r3 { background: #fff; color: var(--ink); }
+  .sm .tab { font-size: 20px; background: rgba(255,255,255,.1); color: #fff; border: 2px solid var(--teal2); padding: 6px 12px; min-width: 108px; text-align: center; }
+  .sm .g2 .tab { border-color: var(--accent); } .sm .g3 .tab { border-color: #fff; }
+  .sm .scr { margin-top: 10px; display: grid; gap: 6px; padding-inline-start: 12px; border-inline-start: 3px solid var(--c); }
+  .sm .scr span { font-size: 16.5px; font-weight: 600; color: rgba(255,255,255,.82); background: rgba(255,255,255,.06); border-radius: 10px; padding: 3px 10px; white-space: nowrap; text-align: start; }
+  .sm .lv { opacity: 0; transform: translateY(-14px); transition: opacity .6s, transform .6s; }
+  .on .sm .lv { opacity: 1; transform: none; transition-delay: calc(var(--d) * 1s); }
+  .legend { display: flex; gap: 26px; justify-content: center; margin-top: 22px; font-size: 20px; font-weight: 700; color: rgba(255,255,255,.7); }
+  .legend i { display: inline-block; width: 18px; height: 18px; border-radius: 6px; margin-inline-end: 8px; vertical-align: -2px; }
 
   /* 11 UI */
   .row { position: absolute; bottom: -40px; left: 0; right: 0; display: flex; justify-content: center; gap: 26px; }
@@ -360,7 +380,7 @@
       <div class="card a pop" style="--d:.7"><div class="ico">✅</div><h3>حرفيون معتمدون</h3><p>الإدارة تراجع الهوية قبل أي طلب، وتقييم بعد كل عمل.</p></div>
       <div class="card a pop" style="--d:.85"><div class="ico">💬</div><h3>السعر قبل الحجز</h3><p>عروض تُقارن، والمواد لا تتغير إلا بموافقة العميل.</p></div>
       <div class="card a pop" style="--d:1"><div class="ico">🔒</div><h3>خصوصية الرقم والعنوان</h3><p>لا يظهران للطرف الآخر إلا بعد تأكيد الحجز.</p></div>
-      <div class="card a pop" style="--d:1.15"><div class="ico">💰</div><h3>المبلغ كاملاً للحرفي</h3><p>بلا عمولة عند الإطلاق، والدفع بعد إنجاز العمل فقط.</p></div>
+      <div class="card a pop" style="--d:1.15"><div class="ico">🤝</div><h3>الدفع بعد الإنجاز</h3><p>لا يُدفع شيء قبل أن يتأكد العميل أن العمل سليم.</p></div>
     </div>
   </section>
 
@@ -384,25 +404,17 @@
 
   <!-- 10 · IA -->
   <section class="slide dark grid-bg" data-dark>
-    <div class="kick a">بنية المعلومات · IA</div>
-    <h2 class="a" style="--d:.15">خمسة أقسام لكل دور، <em>ولا شيء زائد.</em></h2>
-    <div class="ia">
-      <div class="col a" style="--d:.35"><b>العميل</b>
-        <div class="tab">استكشاف<span>البحث · التصنيفات · ملف الحرفي</span></div>
-        <div class="tab">طلباتي<span>العروض · المتابعة · الدفع · التقييم</span></div>
-        <div class="tab">الرسائل<span>المحادثات · ما ينتظر الإرسال</span></div>
-        <div class="tab">الإشعارات<span>كل التنبيهات</span></div>
-        <div class="tab">حسابي<span>العناوين · المفضلة · التبديل</span></div></div>
-      <div class="col a" style="--d:.55"><b>مقدّم الخدمة</b>
-        <div class="tab">الرئيسية<span>متاح · طلبات جديدة · ملخص اليوم</span></div>
-        <div class="tab">الجدول<span>الأعمال حسب المرحلة</span></div>
-        <div class="tab">الرسائل<span>المحادثات</span></div>
-        <div class="tab">الإشعارات<span>كل التنبيهات</span></div>
-        <div class="tab">حسابي<span>التخصص · المناطق · الأعمال</span></div></div>
-      <div class="col a" style="--d:.75"><b>الإدارة</b>
-        <div class="tab">الاعتماد<span>مراجعة الهوية · قبول أو رفض بسبب</span></div>
-        <div class="tab">البلاغات<span>مستلم ← قيد المراجعة ← تم الحل</span></div>
-        <div class="tab">المناطق<span>أين ينقص الحرفيون</span></div></div>
+    <div class="kick a">بنية المعلومات · Information Architecture</div>
+    <h2 class="a" style="--d:.15;font-size:70px">دخول واحد، <em>ثلاثة أدوار، خمسة أقسام كحد أقصى.</em></h2>
+    <div class="sm">
+      <ul><li><span class="n root lv" style="--d:.3">مهنتي</span>
+        <ul><li><span class="n entry lv" style="--d:.5">البداية<i>←</i>التعريف<i>←</i>الهاتف ورمز التحقق<i>←</i>اختيار الدور</span>
+          <ul>
+            <li class="g1"><span class="n role r1 lv" style="--d:0.8">العميل</span><ul><li><span class="n tab lv" style="--d:1.05">استكشاف</span><div class="scr lv" style="--d:1.4"><span>البحث بالمنطقة</span><span>التصنيفات</span><span>ملف الحرفي</span><span>طلب خدمة</span></div></li><li><span class="n tab lv" style="--d:1.1300000000000001">طلباتي</span><div class="scr lv" style="--d:1.48"><span>العروض</span><span>متابعة الطلب</span><span>الدفع بعد الإنجاز</span><span>التقييم</span><span>المسودات</span></div></li><li><span class="n tab lv" style="--d:1.21">الرسائل</span><div class="scr lv" style="--d:1.56"><span>المحادثات</span></div></li><li><span class="n tab lv" style="--d:1.29">الإشعارات</span><div class="scr lv" style="--d:1.6400000000000001"><span>كل التنبيهات</span></div></li><li><span class="n tab lv" style="--d:1.37">حسابي</span><div class="scr lv" style="--d:1.7200000000000002"><span>العناوين</span><span>المفضلة</span><span>البلاغات</span><span>التبديل لحرفي</span></div></li></ul></li>
+            <li class="g2"><span class="n role r2 lv" style="--d:1.3">مقدّم الخدمة</span><ul><li><span class="n tab lv" style="--d:1.55">الرئيسية</span><div class="scr lv" style="--d:1.9"><span>متاح للطلبات</span><span>طلبات جديدة</span><span>إرسال عرض</span></div></li><li><span class="n tab lv" style="--d:1.6300000000000001">الجدول</span><div class="scr lv" style="--d:1.98"><span>الأعمال حسب المرحلة</span><span>تفاصيل العمل</span></div></li><li><span class="n tab lv" style="--d:1.71">الرسائل</span><div class="scr lv" style="--d:2.06"><span>المحادثات</span></div></li><li><span class="n tab lv" style="--d:1.79">الإشعارات</span><div class="scr lv" style="--d:2.14"><span>كل التنبيهات</span></div></li><li><span class="n tab lv" style="--d:1.87">حسابي</span><div class="scr lv" style="--d:2.22"><span>التخصص</span><span>مناطق التغطية</span><span>صور الأعمال</span><span>حالة الاعتماد</span></div></li></ul></li>
+            <li class="g3"><span class="n role r3 lv" style="--d:1.8">الإدارة</span><ul><li><span class="n tab lv" style="--d:2.05">الاعتماد</span><div class="scr lv" style="--d:2.4"><span>مراجعة الهوية</span><span>قبول أو رفض</span></div></li><li><span class="n tab lv" style="--d:2.13">البلاغات</span><div class="scr lv" style="--d:2.48"><span>مستلم</span><span>قيد المراجعة</span><span>تم الحل</span></div></li><li><span class="n tab lv" style="--d:2.21">المناطق</span><div class="scr lv" style="--d:2.56"><span>تغطية الحرفيين</span></div></li></ul></li>
+          </ul></li></ul>
+      </li></ul>
     </div>
   </section>
 
@@ -448,32 +460,7 @@
     </div>
   </section>
 
-  <!-- 14 · Business model -->
-  <section class="slide dark grid-bg" data-dark>
-    <div class="kick a">نموذج العمل المقترح</div>
-    <h2 class="a" style="--d:.15">ننمو مع الحرفي، <em>لا على حسابه.</em></h2>
-    <div class="road">
-      <div class="bar"></div>
-      <div class="a" style="--d:.5"><div class="stage-n">1</div><div class="card"><h3>الإطلاق</h3><p>مجاني للجميع، وبلا عمولة. الهدف: حرفيون معتمدون في كل حي.</p></div></div>
-      <div class="a" style="--d:1.2"><div class="stage-n">2</div><div class="card"><h3>اشتراك الحرفي</h3><p>اشتراك شهري بسيط لمن يريد ظهوراً أعلى وطلبات أكثر.</p></div></div>
-      <div class="a" style="--d:1.9"><div class="stage-n">3</div><div class="card"><h3>عمولة صغيرة</h3><p>نسبة بسيطة على كل عمل منجز، حين يتوفر الدفع الإلكتروني.</p></div></div>
-    </div>
-  </section>
-
-  <!-- 15 · Ask -->
-  <section class="slide grid-bg">
-    <div class="kick a">ما نحتاجه لننطلق</div>
-    <h2 class="a" style="--d:.15">ادعموا الإطلاق، <span class="t">وغزة تبني نفسها بأيدي حرفييها.</span></h2>
-    <div class="uses">
-      <div class="card a pop" style="--d:.4"><div class="ico">🏙️</div><h3>تجربة ميدانية</h3><p>إطلاق أول في أحياء مدينة غزة.</p></div>
-      <div class="card a pop" style="--d:.55"><div class="ico">🪪</div><h3>تسجيل الحرفيين</h3><p>فريق يتحقق من الهويات ويعتمد الملفات.</p></div>
-      <div class="card a pop" style="--d:.7"><div class="ico">☁️</div><h3>خوادم وتشغيل</h3><p>رسائل SMS، وتخزين الصور، واستقرار الخدمة.</p></div>
-      <div class="card a pop" style="--d:.85"><div class="ico">📣</div><h3>الوصول للناس</h3><p>تعريف بالتطبيق في الأحياء والمجموعات.</p></div>
-    </div>
-    <div class="next a" style="--d:1.1"><b>الخطوة التالية:</b> اختبار مع نحو 5 مستخدمين من كل دور، ثم تعديل وإعادة اختبار قبل الإطلاق.</div>
-  </section>
-
-  <!-- 16 · Thanks -->
+  <!-- 14 · Thanks -->
   <section class="slide dark grid-bg" data-dark data-cover>
     <div class="thanks">
       <img class="a pop" src="logo.png" alt="" style="width:120px;border-radius:32px;background:#fff;padding:6px">
