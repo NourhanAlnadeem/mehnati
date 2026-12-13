@@ -113,6 +113,29 @@ class _Body extends StatelessWidget {
     _ => 0,
   };
 
+  /// What this status means for the reader, in one sentence.
+  String get _hint => _isCustomer
+      ? switch (request.status) {
+          RequestStatus.open => AppStrings.hintOpen,
+          RequestStatus.pending => AppStrings.hintPending,
+          RequestStatus.confirmed => AppStrings.hintConfirmed,
+          RequestStatus.onTheWay => AppStrings.hintOnTheWay,
+          RequestStatus.inProgress => AppStrings.hintInProgress,
+          RequestStatus.done => AppStrings.hintDone,
+          RequestStatus.completed => AppStrings.hintCompleted,
+          _ => '',
+        }
+      : switch (request.status) {
+          RequestStatus.open => AppStrings.hintOpenProvider,
+          RequestStatus.pending => AppStrings.hintPendingProvider,
+          RequestStatus.confirmed => AppStrings.hintConfirmedProvider,
+          RequestStatus.onTheWay => AppStrings.hintOnTheWayProvider,
+          RequestStatus.inProgress => AppStrings.hintInProgressProvider,
+          RequestStatus.done => AppStrings.hintDoneProvider,
+          RequestStatus.completed => AppStrings.hintCompletedProvider,
+          _ => '',
+        };
+
   @override
   Widget build(BuildContext context) {
     final r = request;
@@ -120,97 +143,90 @@ class _Body extends StatelessWidget {
     final governorate = GazaLocations.governorateById(r.governorateId)?.name ?? '';
     final area = GazaLocations.areaById(r.governorateId, r.areaId)?.name ?? '';
     final finished = r.status == RequestStatus.declined || r.status == RequestStatus.cancelled;
+    final primary = _primaryActions(context);
+    final more = _moreActions(context);
 
+    // Order of the screen: where the request stands → what to do now →
+    // who is on the other side → the essentials → the problem → other options.
     return ListView(
       padding: const EdgeInsets.all(AppSpacing.screenPadding),
       children: [
-        Row(
+        _StatusCard(
+          status: r.status,
+          forProvider: !_isCustomer,
+          specialization: specialization,
+          hint: _hint,
+          step: finished ? null : _timelineStep,
+        ),
+        if (r.hasPriceProposal) ...[
+          const SizedBox(height: AppSpacing.md),
+          _PriceProposalCard(request: r, isCustomer: _isCustomer, onAnswer: _answerProposal),
+        ],
+        if (primary.isNotEmpty) ...[const SizedBox(height: AppSpacing.lg), ...primary],
+        const SizedBox(height: AppSpacing.lg),
+        _PartyCard(
+          request: r,
+          isCustomer: _isCustomer,
+          requests: requests,
+          onChat: r.isBooked && (_isCustomer || _isChosenProvider)
+              ? () => Navigator.of(context).push(
+                  MaterialPageRoute(
+                    builder: (_) => ChatScreen(request: r, myUid: viewer.uid),
+                  ),
+                )
+              : null,
+        ),
+        const SizedBox(height: AppSpacing.md),
+        _Card(
           children: [
-            Expanded(child: Text(specialization, style: AppTextStyles.headline)),
-            StatusPill(r.status, forProvider: !_isCustomer),
+            _Line(Icons.place_outlined, '$area، $governorate'),
+            _Line(Icons.schedule, preferredTimeLabel(r)),
+            if (r.price != null)
+              _Line(
+                Icons.payments_outlined,
+                r.laborPrice == null
+                    ? '${r.price} ₪'
+                    : '${r.price} ₪  ·  ${AppStrings.labor} ${r.laborPrice} + ${AppStrings.materials} ${r.materialsPrice ?? 0}',
+                strong: true,
+              ),
           ],
         ),
         const SizedBox(height: AppSpacing.md),
-        if (_isCustomer)
-          _Info(
-            AppStrings.providerLabel,
-            r.providerName.isEmpty ? AppStrings.sentToSeveralShort : r.providerName,
-          )
-        else
-          _Info(AppStrings.customerLabel, r.customerName),
-        _Info(AppStrings.problemLabel, r.description),
-        StreamBuilder<List<StoredPhoto>>(
-          stream: AppServices.photos.watchRequestPhotos(r.id),
-          builder: (context, snap) {
-            final photos = snap.data ?? const <StoredPhoto>[];
-            if (photos.isEmpty) return const SizedBox.shrink();
-            return Padding(
-              padding: const EdgeInsets.only(bottom: AppSpacing.md),
-              child: Wrap(
-                spacing: AppSpacing.sm,
-                children: [for (final p in photos) PhotoThumb(bytes: p.bytes)],
-              ),
-            );
-          },
-        ),
-        _Info(AppStrings.requestLocationLabel, '$area، $governorate'),
-        _Info(AppStrings.preferredTimeLabel, preferredTimeLabel(r)),
-        if (r.price != null)
-          _Info(
-            AppStrings.agreedPrice,
-            r.laborPrice == null
-                ? '${r.price} ₪'
-                : '${r.price} ₪ (${AppStrings.labor} ${r.laborPrice} + ${AppStrings.materials} ${r.materialsPrice ?? 0})',
-          ),
-        if (r.hasPriceProposal)
-          _PriceProposalCard(request: r, isCustomer: _isCustomer, onAnswer: _answerProposal),
-
-        _ContactSection(request: r, isCustomer: _isCustomer, requests: requests),
-
-        // Chat with the other party, once booked (Figma «محادثة»).
-        if (r.isBooked && (_isCustomer || _isChosenProvider)) ...[
-          const SizedBox(height: AppSpacing.md),
-          AppButton(
-            label: AppStrings.chat,
-            variant: AppButtonVariant.secondary,
-            onPressed: () => Navigator.of(context).push(
-              MaterialPageRoute(
-                builder: (_) => ChatScreen(request: r, myUid: viewer.uid),
-              ),
+        _Card(
+          children: [
+            Text(AppStrings.problemLabel, style: AppTextStyles.caption),
+            const SizedBox(height: AppSpacing.xs),
+            Text(r.description, style: AppTextStyles.body),
+            StreamBuilder<List<StoredPhoto>>(
+              stream: AppServices.photos.watchRequestPhotos(r.id),
+              builder: (context, snap) {
+                final photos = snap.data ?? const <StoredPhoto>[];
+                if (photos.isEmpty) return const SizedBox.shrink();
+                return Padding(
+                  padding: const EdgeInsets.only(top: AppSpacing.sm),
+                  child: Wrap(
+                    spacing: AppSpacing.sm,
+                    runSpacing: AppSpacing.sm,
+                    children: [for (final p in photos) PhotoThumb(bytes: p.bytes, size: 72)],
+                  ),
+                );
+              },
             ),
-          ),
+          ],
+        ),
+        if (more.isNotEmpty) ...[
+          const SizedBox(height: AppSpacing.lg),
+          Text(AppStrings.moreOptions, style: AppTextStyles.caption),
+          const SizedBox(height: AppSpacing.xs),
+          Wrap(spacing: AppSpacing.xs, runSpacing: AppSpacing.xs, children: more),
         ],
-
-        if (!finished) ...[
-          const SizedBox(height: AppSpacing.xl),
-          StepsTimeline(
-            current: _timelineStep,
-            steps: _isCustomer
-                ? const [
-                    (AppStrings.offerStep3, AppStrings.offerStep2Sub),
-                    (AppStrings.bookingConfirmed, AppStrings.offerStep3Sub),
-                    (AppStrings.stageOnTheWay, AppStrings.stageOnTheWaySub),
-                    (AppStrings.stageInProgress, AppStrings.stageInProgressSub),
-                    (AppStrings.stageDone, AppStrings.stageDoneSub),
-                  ]
-                : const [
-                    (AppStrings.providerStepChosen, AppStrings.offerStep2Sub),
-                    (AppStrings.bookingConfirmed, AppStrings.providerStepConfirmedSub),
-                    (AppStrings.providerStepOnTheWay, AppStrings.providerStepOnTheWaySub),
-                    (AppStrings.providerStepWorking, AppStrings.providerStepWorkingSub),
-                    (AppStrings.providerStepDone, AppStrings.providerStepDoneSub),
-                  ],
-          ),
-        ],
-
-        const SizedBox(height: AppSpacing.lg),
-        ..._actions(context),
+        const SizedBox(height: AppSpacing.xl),
       ],
     );
   }
 
-  /// Buttons allowed for this viewer and status (the rules enforce the same).
-  List<Widget> _actions(BuildContext context) {
+  /// The one or two things to do now (the rules enforce the same).
+  List<Widget> _primaryActions(BuildContext context) {
     final r = request;
 
     // ----- Provider -----
@@ -218,18 +234,10 @@ class _Body extends StatelessWidget {
       if (r.isWaitingForOffers) {
         return [
           _OfferForm(request: r, viewer: viewer, requests: requests, notifications: notifications),
-          if (r.status == RequestStatus.pending && _isChosenProvider) ...[
-            const SizedBox(height: AppSpacing.sm),
-            AppButton(
-              label: AppStrings.decline,
-              variant: AppButtonVariant.danger,
-              onPressed: () => _move(RequestStatus.declined, AppStrings.notifDeclined),
-            ),
-          ],
         ];
       }
       if (!_isChosenProvider) return const [];
-      final stage = switch (r.status) {
+      return switch (r.status) {
         RequestStatus.confirmed => [
           AppButton(
             label: AppStrings.imOnTheWay,
@@ -256,7 +264,6 @@ class _Body extends StatelessWidget {
         ],
         _ => const <Widget>[],
       };
-      return [...stage, ..._providerJobActions(context)];
     }
 
     // ----- Customer -----
@@ -281,28 +288,6 @@ class _Body extends StatelessWidget {
             );
           },
         ),
-        const SizedBox(height: AppSpacing.sm),
-        AppButton(
-          label: AppStrings.cancelRequest,
-          variant: AppButtonVariant.danger,
-          onPressed: () => _move(RequestStatus.cancelled, AppStrings.notifCancelled),
-        ),
-      ];
-    }
-    if (r.status == RequestStatus.confirmed) {
-      return [
-        AppButton(
-          label: AppStrings.cancelBooking,
-          variant: AppButtonVariant.danger,
-          onPressed: () => _confirmCancel(context),
-        ),
-        const SizedBox(height: AppSpacing.sm),
-        AppButton(
-          label: AppStrings.changeTime,
-          variant: AppButtonVariant.secondary,
-          onPressed: () => _proposeTime(context),
-        ),
-        _reportButton(context),
       ];
     }
     if (r.status == RequestStatus.done && r.hasPriceProposal) {
@@ -316,8 +301,6 @@ class _Body extends StatelessWidget {
     }
     if (r.status == RequestStatus.done) {
       return [
-        Text(AppStrings.payCashNote, style: AppTextStyles.secondary, textAlign: TextAlign.center),
-        const SizedBox(height: AppSpacing.sm),
         AppButton(
           label: AppStrings.confirmCompletion,
           // Payment first (cash), then the request is completed.
@@ -331,25 +314,11 @@ class _Body extends StatelessWidget {
             ),
           ),
         ),
-        // Figma: «أو تبلّغ عن مشكلة قبل الدفع».
-        _reportButton(context),
       ];
     }
-    if (r.status == RequestStatus.onTheWay) {
-      return [
-        AppButton(
-          label: AppStrings.changeTime,
-          variant: AppButtonVariant.secondary,
-          onPressed: () => _proposeTime(context),
-        ),
-        _reportButton(context),
-      ];
-    }
-    if (r.isOngoing) return [_reportButton(context)];
     if (r.status == RequestStatus.completed) {
       // Rate once: the button disappears after the review exists.
       return [
-        _reportButton(context),
         StreamBuilder<bool>(
           stream: AppServices.reviews.watchExists(r.id),
           builder: (context, snap) {
@@ -368,37 +337,96 @@ class _Body extends StatelessWidget {
     }
     return const [];
   }
+
+  /// Less frequent options, as small buttons at the end of the screen.
+  List<Widget> _moreActions(BuildContext context) {
+    final r = request;
+    Widget chip(IconData icon, String label, VoidCallback onTap, {bool danger = false}) {
+      final color = danger ? AppColors.error : AppColors.primary;
+      return TextButton.icon(
+        onPressed: onTap,
+        style: TextButton.styleFrom(minimumSize: const Size(0, 44)),
+        icon: Icon(icon, size: 20, color: color),
+        label: Text(
+          label,
+          style: AppTextStyles.body.copyWith(color: color, fontWeight: FontWeight.w700),
+        ),
+      );
+    }
+
+    Widget report({String? reason}) => chip(
+      Icons.flag_outlined,
+      reason == null ? AppStrings.reportProblem : AppStrings.customerAbsent,
+      () => Navigator.of(context).push(
+        MaterialPageRoute(
+          builder: (_) => ReportFormScreen(
+            request: r,
+            viewer: viewer,
+            initialType: ReportType.dispute,
+            initialReason: reason,
+          ),
+        ),
+      ),
+      danger: reason == null,
+    );
+
+    // ----- Provider -----
+    if (!_isCustomer) {
+      if (r.isWaitingForOffers) {
+        return [
+          if (r.status == RequestStatus.pending && _isChosenProvider)
+            chip(
+              Icons.close,
+              AppStrings.decline,
+              () => _move(RequestStatus.declined, AppStrings.notifDeclined),
+              danger: true,
+            ),
+        ];
+      }
+      final working =
+          r.status == RequestStatus.confirmed ||
+          r.status == RequestStatus.onTheWay ||
+          r.status == RequestStatus.inProgress;
+      if (!_isChosenProvider || !working) return const [];
+      return [
+        if (r.canProposePrice)
+          chip(Icons.edit_outlined, AppStrings.changeMaterialsPrice, () => _proposePrice(context)),
+        chip(Icons.schedule, AppStrings.changeTime, () => _proposeTime(context)),
+        report(reason: AppStrings.reasonCustomerAbsent),
+        if (r.status != RequestStatus.inProgress)
+          chip(Icons.close, AppStrings.cancelBooking, () => _confirmCancel(context), danger: true),
+        report(),
+      ];
+    }
+
+    // ----- Customer -----
+    if (r.isWaitingForOffers) {
+      return [
+        chip(
+          Icons.close,
+          AppStrings.cancelRequest,
+          () => _move(RequestStatus.cancelled, AppStrings.notifCancelled),
+          danger: true,
+        ),
+      ];
+    }
+    return switch (r.status) {
+      RequestStatus.confirmed => [
+        chip(Icons.schedule, AppStrings.changeTime, () => _proposeTime(context)),
+        chip(Icons.close, AppStrings.cancelBooking, () => _confirmCancel(context), danger: true),
+        report(),
+      ],
+      RequestStatus.onTheWay => [
+        chip(Icons.schedule, AppStrings.changeTime, () => _proposeTime(context)),
+        report(),
+      ],
+      RequestStatus.inProgress || RequestStatus.done || RequestStatus.completed => [report()],
+      _ => const <Widget>[],
+    };
+  }
 }
 
 extension on _Body {
-  /// «إبلاغ عن مشكلة» → the report form for this request.
-  Widget _reportButton(
-    BuildContext context, {
-    ReportType type = ReportType.dispute,
-    String? reason,
-  }) {
-    return Padding(
-      padding: const EdgeInsets.only(top: AppSpacing.sm),
-      child: TextButton.icon(
-        onPressed: () => Navigator.of(context).push(
-          MaterialPageRoute(
-            builder: (_) => ReportFormScreen(
-              request: request,
-              viewer: viewer,
-              initialType: type,
-              initialReason: reason,
-            ),
-          ),
-        ),
-        icon: const Icon(Icons.flag_outlined, color: AppColors.error),
-        label: Text(
-          AppStrings.reportProblem,
-          style: AppTextStyles.body.copyWith(color: AppColors.error),
-        ),
-      ),
-    );
-  }
-
   /// Cancelling a booking cannot be undone, so we always ask first.
   Future<void> _confirmCancel(BuildContext context) async {
     final ok = await showDialog<bool>(
@@ -455,7 +483,7 @@ extension on _Body {
     );
   }
 
-  /// «تغيير الموعد»: the new time goes to the customer as a chat message.
+  /// «تغيير الموعد»: the new time goes to the other party as a chat message.
   Future<void> _proposeTime(BuildContext context) async {
     final controller = TextEditingController();
     final time = await showDialog<String>(
@@ -490,86 +518,106 @@ extension on _Body {
       );
     }
   }
+}
 
-  /// Figma «تفاصيل العمل»: تغيير الموعد · العميل غير موجود · إلغاء.
-  List<Widget> _providerJobActions(BuildContext context) {
-    final r = request;
-    if (!(r.status == RequestStatus.confirmed ||
-        r.status == RequestStatus.onTheWay ||
-        r.status == RequestStatus.inProgress)) {
-      return const [];
-    }
-    final canCancel = r.status != RequestStatus.inProgress;
-    return [
-      if (r.canProposePrice) ...[
-        const SizedBox(height: AppSpacing.sm),
-        AppButton(
-          label: AppStrings.changeMaterialsPrice,
-          variant: AppButtonVariant.secondary,
-          onPressed: () => _proposePrice(context),
-        ),
-      ],
-      const SizedBox(height: AppSpacing.sm),
-      Row(
+/// Top of the screen: the current stage, one sentence, and a 5-step bar.
+class _StatusCard extends StatelessWidget {
+  const _StatusCard({
+    required this.status,
+    required this.forProvider,
+    required this.specialization,
+    required this.hint,
+    required this.step,
+  });
+
+  final RequestStatus status;
+  final bool forProvider;
+  final String specialization;
+  final String hint;
+
+  /// 0–5, or null for a cancelled or declined request (no bar).
+  final int? step;
+
+  @override
+  Widget build(BuildContext context) {
+    final s = statusStyle(status, forProvider: forProvider);
+    return Container(
+      padding: const EdgeInsets.all(AppSpacing.cardPadding),
+      decoration: BoxDecoration(color: s.bg, borderRadius: BorderRadius.circular(AppRadius.lg)),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Expanded(
-            child: OutlinedButton(
-              onPressed: () => _proposeTime(context),
-              child: const Text(AppStrings.changeTime),
-            ),
-          ),
-          const SizedBox(width: AppSpacing.sm),
-          Expanded(
-            child: OutlinedButton(
-              onPressed: () => Navigator.of(context).push(
-                MaterialPageRoute(
-                  builder: (_) => ReportFormScreen(
-                    request: r,
-                    viewer: viewer,
-                    initialReason: AppStrings.reasonCustomerAbsent,
+          Text(specialization, style: AppTextStyles.caption.copyWith(color: s.fg)),
+          Text(s.label, style: AppTextStyles.headline.copyWith(color: s.fg)),
+          if (hint.isNotEmpty)
+            Text(hint, style: AppTextStyles.secondary.copyWith(color: AppColors.textPrimary)),
+          if (step != null) ...[
+            const SizedBox(height: AppSpacing.md),
+            Row(
+              children: [
+                for (var i = 0; i < 5; i++) ...[
+                  if (i > 0) const SizedBox(width: AppSpacing.xs),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Container(
+                          height: 6,
+                          decoration: BoxDecoration(
+                            color: i < step! || (i == step && step == 5)
+                                ? AppColors.primary
+                                : i == step
+                                ? AppColors.primary.withValues(alpha: 0.45)
+                                : AppColors.surface,
+                            borderRadius: BorderRadius.circular(AppRadius.pill),
+                          ),
+                        ),
+                        const SizedBox(height: AppSpacing.xs),
+                        Text(
+                          AppStrings.progressSteps[i],
+                          style: AppTextStyles.caption.copyWith(
+                            fontWeight: i == step ? FontWeight.w700 : FontWeight.w400,
+                            color: i <= step! ? AppColors.textPrimary : AppColors.textMuted,
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
-                ),
-              ),
-              child: const Text(AppStrings.customerAbsent),
-            ),
-          ),
-          if (canCancel) ...[
-            const SizedBox(width: AppSpacing.sm),
-            OutlinedButton(
-              onPressed: () => _confirmCancel(context),
-              // The theme asks for full width; inside a Row that breaks the
-              // layout (the whole row disappeared), so give a real width.
-              style: OutlinedButton.styleFrom(
-                foregroundColor: AppColors.error,
-                minimumSize: const Size(72, 48),
-              ),
-              child: const Text(AppStrings.cancelBooking),
+                ],
+              ],
             ),
           ],
         ],
       ),
-      _reportButton(context),
-    ];
+    );
   }
 }
 
-/// Phone (and, for the provider, the exact address) of the other party.
+/// The other party: name, phone (only after the booking), chat.
 ///
-/// Two locks: the server rules refuse it before the booking, AND the
-/// screen does not even ask for it before the booking. The second lock
-/// matters when two accounts use the same phone: Firestore's local cache
-/// may still hold data written by the other account.
-class _ContactSection extends StatelessWidget {
-  const _ContactSection({required this.request, required this.isCustomer, required this.requests});
+/// Two locks on the phone: the server rules refuse it before the booking,
+/// AND the screen does not even ask for it before the booking (Firestore's
+/// local cache may still hold data written by another account).
+class _PartyCard extends StatelessWidget {
+  const _PartyCard({
+    required this.request,
+    required this.isCustomer,
+    required this.requests,
+    required this.onChat,
+  });
 
   final ServiceRequest request;
   final bool isCustomer;
   final RequestRepository requests;
+  final VoidCallback? onChat;
 
   @override
   Widget build(BuildContext context) {
     final r = request;
     final otherUid = isCustomer ? r.providerId : r.customerId;
+    final name = isCustomer
+        ? (r.providerName.isEmpty ? AppStrings.sentToSeveralShort : r.providerName)
+        : r.customerName;
     return StreamBuilder<ContactInfo?>(
       stream: r.isBooked && otherUid.isNotEmpty
           ? requests.watchContact(r.id, otherUid)
@@ -579,20 +627,43 @@ class _ContactSection extends StatelessWidget {
         final address = c == null
             ? ''
             : [c.neighborhood, c.landmark].where((s) => (s ?? '').isNotEmpty).join(' · ');
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+        return _Card(
           children: [
-            if (!isCustomer)
-              _Info(
-                AppStrings.exactAddress,
-                c == null
-                    ? AppStrings.addressAfterBooking
-                    : (address.isEmpty ? AppStrings.noExactAddress : address),
-              ),
-            Text(AppStrings.contactPhone, style: AppTextStyles.caption),
+            Row(
+              children: [
+                CircleAvatar(
+                  radius: 22,
+                  backgroundColor: AppColors.surfaceMuted,
+                  child: Text(
+                    name.characters.first,
+                    style: AppTextStyles.title.copyWith(color: AppColors.primary),
+                  ),
+                ),
+                const SizedBox(width: AppSpacing.md),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        isCustomer ? AppStrings.providerLabel : AppStrings.customerLabel,
+                        style: AppTextStyles.caption,
+                      ),
+                      Text(name, style: AppTextStyles.title),
+                    ],
+                  ),
+                ),
+                if (onChat != null)
+                  IconButton.filledTonal(
+                    onPressed: onChat,
+                    tooltip: AppStrings.chat,
+                    icon: const Icon(Icons.chat_bubble_outline),
+                  ),
+              ],
+            ),
+            const Divider(height: AppSpacing.xl),
             if (c == null)
-              Text(AppStrings.addressAfterBooking, style: AppTextStyles.secondary)
-            else
+              _Line(Icons.lock_outline, AppStrings.phoneAfterBooking)
+            else ...[
               InkWell(
                 onTap: () {
                   Clipboard.setData(ClipboardData(text: c.phone));
@@ -601,21 +672,68 @@ class _ContactSection extends StatelessWidget {
                 },
                 child: Row(
                   children: [
+                    const Icon(Icons.phone_outlined, size: 20, color: AppColors.primary),
+                    const SizedBox(width: AppSpacing.sm),
                     Text(
                       PhoneNumber.format(c.phone),
                       style: AppTextStyles.title.copyWith(color: AppColors.primary),
                       textDirection: TextDirection.ltr,
                     ),
                     const SizedBox(width: AppSpacing.sm),
-                    const Icon(Icons.copy, size: 18, color: AppColors.primary),
+                    const Icon(Icons.copy, size: 16, color: AppColors.primary),
                   ],
                 ),
               ),
+              if (!isCustomer) ...[
+                const SizedBox(height: AppSpacing.sm),
+                _Line(Icons.home_outlined, address.isEmpty ? AppStrings.noExactAddress : address),
+              ],
+            ],
           ],
         );
       },
     );
   }
+}
+
+/// A white rounded card.
+class _Card extends StatelessWidget {
+  const _Card({required this.children});
+
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    width: double.infinity,
+    padding: const EdgeInsets.all(AppSpacing.cardPadding),
+    decoration: BoxDecoration(
+      color: AppColors.surface,
+      borderRadius: BorderRadius.circular(AppRadius.lg),
+      border: Border.all(color: AppColors.divider),
+    ),
+    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: children),
+  );
+}
+
+/// One line of the summary: an icon and a short text.
+class _Line extends StatelessWidget {
+  const _Line(this.icon, this.text, {this.strong = false});
+
+  final IconData icon;
+  final String text;
+  final bool strong;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
+    child: Row(
+      children: [
+        Icon(icon, size: 20, color: AppColors.textMuted),
+        const SizedBox(width: AppSpacing.sm),
+        Expanded(child: Text(text, style: strong ? AppTextStyles.title : AppTextStyles.body)),
+      ],
+    ),
+  );
 }
 
 /// Provider: send or update an offer (Figma «إرسال عرض»): labor + materials
@@ -866,25 +984,6 @@ class _OfferFormState extends State<_OfferForm> {
       },
     );
   }
-}
-
-class _Info extends StatelessWidget {
-  const _Info(this.label, this.value);
-
-  final String label;
-  final String value;
-
-  @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.only(bottom: AppSpacing.md),
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(label, style: AppTextStyles.caption),
-        Text(value, style: AppTextStyles.body),
-      ],
-    ),
-  );
 }
 
 /// The price change waiting for the customer's answer.

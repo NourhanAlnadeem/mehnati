@@ -481,4 +481,24 @@ abstract final class AppStrings {
   static const String providerStepWorkingSub = "يمكنك مراسلة العميل من هنا";
   static const String providerStepDone = "يؤكد العميل ويدفع";
   static const String providerStepDoneSub = "نقدًا بعد التأكد من إنجاز العمل";
+
+  // Request details (simplified layout): one hint per status, and the short
+  // names of the five steps in the progress bar.
+  static const String hintOpen = "تصلك عروض من حرفيي منطقتك، وتختار الأنسب.";
+  static const String hintPending = "بانتظار رد الحرفي على طلبك.";
+  static const String hintConfirmed = "الحجز مؤكد، والدفع نقدًا بعد إنجاز العمل.";
+  static const String hintOnTheWay = "الحرفي في طريقه إليك.";
+  static const String hintInProgress = "الحرفي ينفّذ العمل الآن.";
+  static const String hintDone = "تأكّد من العمل، ثم ادفع وأكّد الإنجاز.";
+  static const String hintCompleted = "تم العمل. شكرًا لاستخدامك مهنتي.";
+  static const String hintOpenProvider = "أرسل عرضك قبل غيرك.";
+  static const String hintPendingProvider = "العميل اختارك مباشرة: أرسل عرضك أو اعتذر.";
+  static const String hintConfirmedProvider = "اضغط «أنا في الطريق» عند الانطلاق.";
+  static const String hintOnTheWayProvider = "عند الوصول اضغط «بدأت العمل».";
+  static const String hintInProgressProvider = "عند الانتهاء اضغط «أنهيت العمل».";
+  static const String hintDoneProvider = "بانتظار تأكيد العميل والدفع نقدًا.";
+  static const String hintCompletedProvider = "تم العمل واستلمت المبلغ.";
+  static const List<String> progressSteps = ["العرض", "الحجز", "الطريق", "العمل", "الإنجاز"];
+  static const String moreOptions = "خيارات أخرى";
+  static const String phoneAfterBooking = "الرقم يظهر بعد تأكيد الحجز";
 }
