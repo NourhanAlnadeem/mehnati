@@ -150,6 +150,15 @@ class RequestRepository {
     });
   }
 
+  /// The provider confirms the cash received after completion (once).
+  void confirmReceipt(String requestId, int amount) {
+    _requests.doc(requestId).update({
+      'receivedAmount': amount,
+      'receivedAt': FieldValue.serverTimestamp(),
+      'updatedAt': FieldValue.serverTimestamp(),
+    });
+  }
+
   /// The customer accepts: the proposal becomes the agreed price.
   void acceptPrice(ServiceRequest r) {
     _requests.doc(r.id).update({

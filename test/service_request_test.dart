@@ -98,4 +98,13 @@ void main() {
     expect(at('confirmed', pending: true).canProposePrice, isFalse); // one at a time
     expect(at('confirmed', pending: true).hasPriceProposal, isTrue);
   });
+
+  test('receipt: pending after completion until the provider confirms', () {
+    ServiceRequest req(Map<String, dynamic> d) => ServiceRequest.fromFirestore('x', d);
+    expect(req({'status': 'completed', 'price': 120}).receiptPending, isTrue);
+    expect(req({'status': 'done', 'price': 120}).receiptPending, isFalse);
+    final r = req({'status': 'completed', 'price': 120, 'receivedAmount': 100});
+    expect(r.receiptPending, isFalse);
+    expect(r.receivedAmount, 100);
+  });
 }

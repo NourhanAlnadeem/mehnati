@@ -501,4 +501,17 @@ abstract final class AppStrings {
   static const List<String> progressSteps = ["العرض", "الحجز", "الطريق", "العمل", "الإنجاز"];
   static const String moreOptions = "خيارات أخرى";
   static const String phoneAfterBooking = "الرقم يظهر بعد تأكيد الحجز";
+
+  // Receipt confirmation (provider, after the customer pays cash).
+  static const String receiptQuestion = "هل استلمت المبلغ المتفق؟";
+  static const String receiptYes = "نعم، استلمت";
+  static const String receiptLess = "استلمت أقل";
+  static const String receiptAmountTitle = "كم استلمت؟";
+  static const String receiptAmountHint = "المبلغ بالشيكل";
+  static const String receiptDone = "استلمت المبلغ كاملًا";
+  static const String receiptShort = "استلمت أقل من المتفق · أُرسل بلاغ للإدارة";
+  static const String receiptConfirmedByProvider = "الحرفي أكّد استلام المبلغ";
+  static const String receiptReason = "مبلغ أقل من المتفق";
+  static const String notifReceiptShort = "الحرفي أبلغ أنه استلم مبلغًا أقل من المتفق";
+  static const String hintCompletedReceipt = "أكّد أنك استلمت المبلغ المتفق.";
 }

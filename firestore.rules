@@ -300,6 +300,16 @@ service cloud.firestore {
           && !('proposedPrice' in request.resource.data)
           && !('proposedMaterials' in request.resource.data)
           && !('proposedReason' in request.resource.data))
+        // The chosen provider confirms the cash received, once, after completion.
+        // An amount below the price goes with a report to the admin (app side).
+        || (request.auth.uid == resource.data.providerId
+          && resource.data.status == 'completed'
+          && !('receivedAmount' in resource.data)
+          && request.resource.data.diff(resource.data).affectedKeys()
+               .hasOnly(['receivedAmount', 'receivedAt', 'updatedAt'])
+          && request.resource.data.receivedAmount is int
+          && request.resource.data.receivedAmount >= 0
+          && request.resource.data.receivedAmount <= 100000)
         // Chat: either party stores the last message (for the messages list).
         || (isParty(resource.data) && booked(resource.data.status)
           && request.resource.data.diff(resource.data).affectedKeys()

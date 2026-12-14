@@ -59,6 +59,8 @@ class ServiceRequest {
     this.proposedMaterials,
     this.proposedPrice,
     this.proposedReason,
+    this.receivedAmount,
+    this.receivedAt,
     this.createdAt,
     this.updatedAt,
     this.lastMessage,
@@ -97,6 +99,14 @@ class ServiceRequest {
   final String? proposedReason;
 
   bool get hasPriceProposal => proposedPrice != null;
+
+  /// Cash the provider confirms receiving after completion (null = not yet).
+  /// Less than [price] opens a report to the admin.
+  final int? receivedAmount;
+  final DateTime? receivedAt;
+
+  /// Completed, and the provider has not confirmed the cash yet.
+  bool get receiptPending => status == RequestStatus.completed && receivedAmount == null;
 
   /// Only requests booked with a labor/materials split can be re-priced.
   bool get canProposePrice =>
@@ -156,6 +166,8 @@ class ServiceRequest {
       proposedMaterials: (d['proposedMaterials'] as num?)?.toInt(),
       proposedPrice: (d['proposedPrice'] as num?)?.toInt(),
       proposedReason: d['proposedReason'] as String?,
+      receivedAmount: (d['receivedAmount'] as num?)?.toInt(),
+      receivedAt: (d['receivedAt'] as Timestamp?)?.toDate(),
       // A just-created request has no server time yet (pending write).
       createdAt: (d['createdAt'] as Timestamp?)?.toDate(),
       updatedAt: (d['updatedAt'] as Timestamp?)?.toDate(),

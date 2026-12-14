@@ -132,7 +132,10 @@ class _Body extends StatelessWidget {
           RequestStatus.onTheWay => AppStrings.hintOnTheWayProvider,
           RequestStatus.inProgress => AppStrings.hintInProgressProvider,
           RequestStatus.done => AppStrings.hintDoneProvider,
-          RequestStatus.completed => AppStrings.hintCompletedProvider,
+          RequestStatus.completed =>
+            request.receiptPending
+                ? AppStrings.hintCompletedReceipt
+                : AppStrings.hintCompletedProvider,
           _ => '',
         };
 
@@ -189,6 +192,15 @@ class _Body extends StatelessWidget {
                     : '${r.price} ₪  ·  ${AppStrings.labor} ${r.laborPrice} + ${AppStrings.materials} ${r.materialsPrice ?? 0}',
                 strong: true,
               ),
+            if (r.receivedAmount != null)
+              _Line(
+                r.receivedAmount! >= (r.price ?? 0)
+                    ? Icons.verified_outlined
+                    : Icons.report_outlined,
+                r.receivedAmount! >= (r.price ?? 0)
+                    ? (_isCustomer ? AppStrings.receiptConfirmedByProvider : AppStrings.receiptDone)
+                    : AppStrings.receiptShort,
+              ),
           ],
         ),
         const SizedBox(height: AppSpacing.md),
@@ -237,6 +249,16 @@ class _Body extends StatelessWidget {
         ];
       }
       if (!_isChosenProvider) return const [];
+      if (r.receiptPending) {
+        return [
+          _ReceiptCard(
+            request: r,
+            viewer: viewer,
+            requests: requests,
+            notifications: notifications,
+          ),
+        ];
+      }
       return switch (r.status) {
         RequestStatus.confirmed => [
           AppButton(
@@ -692,6 +714,114 @@ class _PartyCard extends StatelessWidget {
           ],
         );
       },
+    );
+  }
+}
+
+/// Provider, after the customer paid: «هل استلمت المبلغ المتفق؟».
+/// Less than agreed records the amount and sends a report to the admin,
+/// with the agreed price (written at booking) as the reference.
+class _ReceiptCard extends StatelessWidget {
+  const _ReceiptCard({
+    required this.request,
+    required this.viewer,
+    required this.requests,
+    required this.notifications,
+  });
+
+  final ServiceRequest request;
+  final UserProfile viewer;
+  final RequestRepository requests;
+  final NotificationRepository notifications;
+
+  Future<void> _less(BuildContext context) async {
+    final r = request;
+    final controller = TextEditingController();
+    final amount = await showDialog<int>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text(AppStrings.receiptAmountTitle),
+        content: TextField(
+          controller: controller,
+          autofocus: true,
+          keyboardType: TextInputType.number,
+          inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+          decoration: const InputDecoration(
+            hintText: AppStrings.receiptAmountHint,
+            suffixText: '₪',
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(),
+            child: const Text(AppStrings.back),
+          ),
+          TextButton(
+            onPressed: () {
+              final v = int.tryParse(controller.text.trim());
+              if (v != null && v < (r.price ?? 0)) Navigator.of(context).pop(v);
+            },
+            child: const Text(AppStrings.receiptLess),
+          ),
+        ],
+      ),
+    );
+    controller.dispose();
+    if (amount == null) return;
+    requests.confirmReceipt(r.id, amount);
+    AppServices.reports.send(
+      Report(
+        id: '',
+        reporterId: viewer.uid,
+        reporterName: viewer.name,
+        requestId: r.id,
+        requestTitle: Specializations.byId(r.specializationId)?.name ?? '',
+        againstUid: r.customerId,
+        type: ReportType.dispute,
+        reason: AppStrings.receiptReason,
+        details: 'المتفق: ${r.price} ₪ · المستلم: $amount ₪',
+      ),
+    );
+    notifications.send(
+      toUid: r.customerId,
+      fromUid: viewer.uid,
+      title: AppStrings.notifReceiptShort,
+      body: '$amount / ${r.price} ₪',
+      requestId: r.id,
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final r = request;
+    return Container(
+      padding: const EdgeInsets.all(AppSpacing.cardPadding),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(AppRadius.lg),
+        border: Border.all(color: AppColors.primary, width: 1.5),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(AppStrings.receiptQuestion, style: AppTextStyles.title),
+          Text(
+            '${r.price ?? 0} ₪',
+            style: AppTextStyles.display.copyWith(color: AppColors.primary),
+          ),
+          const SizedBox(height: AppSpacing.md),
+          AppButton(
+            label: '${AppStrings.receiptYes} ${r.price ?? 0} ₪',
+            onPressed: () => requests.confirmReceipt(r.id, r.price ?? 0),
+          ),
+          const SizedBox(height: AppSpacing.sm),
+          AppButton(
+            label: AppStrings.receiptLess,
+            variant: AppButtonVariant.secondary,
+            onPressed: () => _less(context),
+          ),
+        ],
+      ),
     );
   }
 }
