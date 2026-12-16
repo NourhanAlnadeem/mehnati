@@ -33,7 +33,7 @@ class ProviderDetailsScreen extends StatelessWidget {
 
   /// Covered areas, short enough to read at a glance:
   /// a fully covered governorate is one phrase («محافظة غزة كاملة»),
-  /// and a long list shows 4 names + «و 3 مناطق أخرى».
+  /// and a long list shows 3 names + «و8 مناطق أخرى».
   String _coveredAreas() {
     final parts = <String>[];
     for (final g in GazaLocations.governorates) {
@@ -45,8 +45,16 @@ class ProviderDetailsScreen extends StatelessWidget {
         parts.addAll(covered.map((a) => a.name));
       }
     }
-    if (parts.length <= 5) return parts.join('، ');
-    return '${parts.take(4).join('، ')} و${parts.length - 4} مناطق أخرى';
+    if (parts.length <= 3) return parts.join('، ');
+    final rest = parts.length - 3;
+    final more = rest == 1
+        ? 'منطقة أخرى'
+        : rest == 2
+        ? 'منطقتين أخريين'
+        : rest <= 10
+        ? '$rest مناطق أخرى'
+        : '$rest منطقة أخرى';
+    return '${parts.take(3).join('، ')} و$more';
   }
 
   @override

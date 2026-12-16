@@ -24,15 +24,23 @@ class NotificationsScreen extends StatelessWidget {
   final NotificationRepository notifications;
   final RequestRepository requests;
 
-  /// "منذ 5 دقائق", "منذ ساعة", "أمس"...
+  /// "منذ 5 دقائق", "منذ ساعة", "أمس"... with Arabic number agreement.
   static String timeAgo(DateTime? time) {
     if (time == null) return 'الآن';
     final d = DateTime.now().difference(time);
     if (d.inMinutes < 1) return 'الآن';
-    if (d.inMinutes < 60) return 'منذ ${d.inMinutes} دقيقة';
-    if (d.inHours < 24) return 'منذ ${d.inHours} ساعة';
+    if (d.inMinutes < 60) return 'منذ ${_count(d.inMinutes, 'دقيقة', 'دقيقتين', 'دقائق')}';
+    if (d.inHours < 24) return 'منذ ${_count(d.inHours, 'ساعة', 'ساعتين', 'ساعات')}';
     if (d.inDays == 1) return 'أمس';
-    return 'منذ ${d.inDays} أيام';
+    return 'منذ ${_count(d.inDays, 'يوم', 'يومين', 'أيام')}';
+  }
+
+  /// 1 «ساعة»، 2 «ساعتين»، 3–10 «3 ساعات»، 11+ «11 ساعة».
+  static String _count(int n, String one, String two, String few) {
+    if (n == 1) return one;
+    if (n == 2) return two;
+    if (n % 100 >= 3 && n % 100 <= 10) return '$n $few';
+    return '$n $one';
   }
 
   @override
@@ -50,7 +58,7 @@ class NotificationsScreen extends StatelessWidget {
           return ListView.separated(
             padding: const EdgeInsets.all(AppSpacing.screenPadding),
             itemCount: list.length,
-            separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.betweenCards),
+            separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.sm),
             itemBuilder: (context, i) {
               final n = list[i];
               return Material(
@@ -74,7 +82,10 @@ class NotificationsScreen extends StatelessWidget {
                     );
                   },
                   child: Container(
-                    padding: const EdgeInsets.all(AppSpacing.cardPadding),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: AppSpacing.cardPadding,
+                      vertical: AppSpacing.md,
+                    ),
                     decoration: BoxDecoration(
                       borderRadius: BorderRadius.circular(AppRadius.lg),
                       border: Border.all(color: AppColors.divider),
@@ -85,15 +96,16 @@ class NotificationsScreen extends StatelessWidget {
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Text(n.title, style: AppTextStyles.title),
-                              if (n.body.isNotEmpty)
-                                Text(
-                                  n.body,
-                                  style: AppTextStyles.secondary,
-                                  maxLines: 2,
-                                  overflow: TextOverflow.ellipsis,
-                                ),
-                              Text(timeAgo(n.createdAt), style: AppTextStyles.caption),
+                              Text(
+                                n.title,
+                                style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w700),
+                              ),
+                              Text(
+                                [if (n.body.isNotEmpty) n.body, timeAgo(n.createdAt)].join(' · '),
+                                style: AppTextStyles.caption,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                              ),
                             ],
                           ),
                         ),

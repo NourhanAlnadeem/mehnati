@@ -16,8 +16,9 @@ abstract final class AppStrings {
   static const String onboarding2Title = 'اطلب أي خدمة بسهولة';
   static const String onboarding2Body =
       'صف مشكلتك وأرسل طلبك لحرفي يغطي منطقتك، وتابع حالته خطوة بخطوة.';
-  static const String onboarding3Title = 'يعمل مع ضعف الإنترنت';
-  static const String onboarding3Body = 'نحفظ بياناتك على جهازك ونرسلها تلقائيًا عند عودة الاتصال.';
+  static const String onboarding3Title = 'ادفع بعد الإنجاز';
+  static const String onboarding3Body =
+      'السعر متفق عليه قبل الحجز، ولا تدفع قبل أن تتأكد أن العمل سليم.';
 
   // Phone screen (Figma Common 3)
   static const String phoneTitle = 'أدخل رقم هاتفك';
@@ -156,7 +157,7 @@ abstract final class AppStrings {
   static const String timeScheduled = 'اختيار موعد';
   static const String scheduleHint = 'مثال: السبت بعد العصر';
   static const String sendRequest = 'إرسال الطلب';
-  static const String offlineSaveNote = 'يُحفظ على جهازك ويُرسل تلقائيًا عند عودة الاتصال';
+  static const String offlineSaveNote = 'يُحفظ على جهازك، ويمكنك إرساله لاحقًا';
 
   // Request sent (Figma Customer "تم إرسال الطلب")
   static const String requestSentTitle = 'تم إرسال طلبك';
@@ -322,9 +323,9 @@ abstract final class AppStrings {
   static const String scheduleAwaiting = "بانتظار تأكيد العميل";
   static const String scheduleDone = "منجزة مؤخرًا";
   static const String noSchedule = "لا أعمال محجوزة بعد. تظهر هنا بعد أن يختار العميل عرضك.";
-  static const String laborPrice = "أجرة العمل (₪)";
+  static const String laborPrice = "الأجرة (₪)";
   static const String materialsPrice = "المواد والرسوم (₪)";
-  static const String offerTotal = "سعر العرض للعميل";
+  static const String offerTotal = "سعر العرض · يصلك كاملًا";
   static const String offerTotalNote = "بدون عمولة · يصلك المبلغ كاملًا";
   static const String arrivalIn2h = "خلال ساعتين";
   static const String arrivalToday = "اليوم";
@@ -407,10 +408,9 @@ abstract final class AppStrings {
   static const String adminNoteLabel = "ملاحظة للمُبلِّغ (اختياري)";
   static const String markReviewing = "قيد المراجعة";
   static const String markResolved = "تم الحل";
-  static const String providersCount = "حرفي";
+  static const String providersCount = "حرفيين";
   static const String noProvidersArea = "لا حرفيين معتمدين";
-  static const String regionsNote =
-      "قائمة المناطق داخل التطبيق لتعمل بلا إنترنت. هنا ترى تغطية كل منطقة لتعرف أين ينقص الحرفيون.";
+  static const String regionsNote = "عدد الحرفيين المعتمدين في كل منطقة، لتعرف أين ينقصون.";
   static const String notifReportUpdate = "تحديث على بلاغك";
   static const String against = "ضد";
   static const String back = "تراجع";
@@ -452,8 +452,8 @@ abstract final class AppStrings {
   static const String neighborhoodRequired = "أضف الحي ليعرف الحرفي مكانك";
 
   // Price change after seeing the work
-  static const String materialsEstimate = "المواد والرسوم (تقديري) (₪)";
-  static const String materialsEstimateNote = "يمكنك تعديلها بعد المعاينة، بموافقة العميل.";
+  static const String materialsEstimate = "المواد · تقديري (₪)";
+  static const String materialsEstimateNote = "تتغير المواد بعد المعاينة بموافقة العميل فقط.";
   static const String estimated = "تقديري";
   static const String changeMaterialsPrice = "تعديل سعر المواد";
   static const String newMaterialsLabel = "سعر المواد الجديد (₪)";
@@ -514,4 +514,12 @@ abstract final class AppStrings {
   static const String receiptReason = "مبلغ أقل من المتفق";
   static const String notifReceiptShort = "الحرفي أبلغ أنه استلم مبلغًا أقل من المتفق";
   static const String hintCompletedReceipt = "أكّد أنك استلمت المبلغ المتفق.";
+
+  static const String arrivalOther = "موعد آخر";
+  static const String addNote = "إضافة ملاحظة";
+  static const String earningsMonthShort = "أرباح الشهر";
+  static const String coveredOf = "مغطاة من";
+  static const String noneShort = "لا يوجد";
+  static const String oneProvider = "حرفي واحد";
+  static const String twoProviders = "حرفيان";
 }

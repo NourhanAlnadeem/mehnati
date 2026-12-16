@@ -89,9 +89,6 @@ class ProviderHomeScreen extends StatelessWidget {
                       inPeriod(r.updatedAt!),
                 )
                 .fold(0, (sum, r) => sum + (r.price ?? 0));
-            final today = earned(
-              (d) => d.year == now.year && d.month == now.month && d.day == now.day,
-            );
             final month = earned((d) => d.year == now.year && d.month == now.month);
 
             return ListView(
@@ -120,20 +117,9 @@ class ProviderHomeScreen extends StatelessWidget {
                     ),
                     const SizedBox(width: AppSpacing.sm),
                     Expanded(
-                      child: _StatTile(value: '$today ₪', label: AppStrings.earningsToday),
+                      child: _StatTile(value: '$month ₪', label: AppStrings.earningsMonthShort),
                     ),
                   ],
-                ),
-                const SizedBox(height: AppSpacing.md),
-                _Card(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(AppStrings.earningsMonth, style: AppTextStyles.caption),
-                      Text('$month ₪', style: AppTextStyles.headline),
-                      Text(AppStrings.earningsCashNote, style: AppTextStyles.caption),
-                    ],
-                  ),
                 ),
                 const SizedBox(height: AppSpacing.xl),
                 Row(

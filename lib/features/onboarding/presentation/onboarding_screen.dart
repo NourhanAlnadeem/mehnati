@@ -38,10 +38,10 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
       Icons.water_drop_outlined,
       Icons.bolt_outlined,
     ]),
-    _Page(Icons.wifi_off_rounded, AppStrings.onboarding3Title, AppStrings.onboarding3Body, [
-      Icons.save_outlined,
-      Icons.sync,
-      Icons.check_circle_outline,
+    _Page(Icons.payments_outlined, AppStrings.onboarding3Title, AppStrings.onboarding3Body, [
+      Icons.receipt_long_outlined,
+      Icons.verified_outlined,
+      Icons.star_outline,
     ]),
   ];
 

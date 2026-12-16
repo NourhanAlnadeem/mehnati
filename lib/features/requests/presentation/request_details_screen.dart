@@ -886,6 +886,13 @@ class _OfferForm extends StatefulWidget {
 }
 
 class _OfferFormState extends State<_OfferForm> {
+  static const _arrivalChoices = [
+    AppStrings.arrivalIn2h,
+    AppStrings.arrivalToday,
+    AppStrings.arrivalTomorrow,
+  ];
+  bool _customArrival = false;
+  bool _showNote = false;
   final _labor = TextEditingController();
   final _materials = TextEditingController();
   final _arrival = TextEditingController();
@@ -972,6 +979,7 @@ class _OfferFormState extends State<_OfferForm> {
           _labor.text = '${offer.laborPrice ?? offer.price}';
           _materials.text = '${offer.materialsPrice ?? 0}';
           _arrival.text = offer.arrival;
+          _customArrival = !_arrivalChoices.contains(offer.arrival);
           _note.text = offer.note ?? '';
           _validHours = offer.validHours;
         }
@@ -1013,29 +1021,42 @@ class _OfferFormState extends State<_OfferForm> {
               style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w700),
             ),
             const SizedBox(height: AppSpacing.sm),
-            AppTextField(
-              label: AppStrings.laborPrice,
-              controller: _labor,
-              hint: AppStrings.priceHint,
-              errorText: _priceError,
-              keyboardType: TextInputType.number,
-              inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-              onChanged: (_) => setState(() {}),
+            // Labor and materials side by side; the total right under them.
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(
+                  child: AppTextField(
+                    label: AppStrings.laborPrice,
+                    controller: _labor,
+                    hint: AppStrings.priceHint,
+                    errorText: _priceError,
+                    keyboardType: TextInputType.number,
+                    inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                    onChanged: (_) => setState(() {}),
+                  ),
+                ),
+                const SizedBox(width: AppSpacing.md),
+                Expanded(
+                  child: AppTextField(
+                    label: AppStrings.materialsEstimate,
+                    controller: _materials,
+                    hint: '0',
+                    keyboardType: TextInputType.number,
+                    inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                    onChanged: (_) => setState(() {}),
+                  ),
+                ),
+              ],
             ),
-            const SizedBox(height: AppSpacing.md),
-            AppTextField(
-              label: AppStrings.materialsEstimate,
-              controller: _materials,
-              hint: '0',
-              keyboardType: TextInputType.number,
-              inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-              onChanged: (_) => setState(() {}),
-            ),
+            const SizedBox(height: AppSpacing.xs),
             Text(AppStrings.materialsEstimateNote, style: AppTextStyles.caption),
             const SizedBox(height: AppSpacing.md),
-            // Figma: the total the customer will see.
             Container(
-              padding: const EdgeInsets.all(AppSpacing.cardPadding),
+              padding: const EdgeInsets.symmetric(
+                horizontal: AppSpacing.cardPadding,
+                vertical: AppSpacing.md,
+              ),
               decoration: BoxDecoration(
                 color: AppColors.surfaceMuted,
                 borderRadius: BorderRadius.circular(AppRadius.lg),
@@ -1043,47 +1064,61 @@ class _OfferFormState extends State<_OfferForm> {
               child: Row(
                 children: [
                   Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          AppStrings.offerTotal,
-                          style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w700),
-                        ),
-                        Text(AppStrings.offerTotalNote, style: AppTextStyles.caption),
-                      ],
+                    child: Text(
+                      AppStrings.offerTotal,
+                      style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w700),
                     ),
                   ),
-                  Text('$_total ₪', style: AppTextStyles.title),
+                  Text(
+                    '$_total ₪',
+                    style: AppTextStyles.headline.copyWith(color: AppColors.primary),
+                  ),
                 ],
               ),
             ),
-            const SizedBox(height: AppSpacing.md),
-            AppTextField(
-              label: AppStrings.arrivalLabel,
-              controller: _arrival,
-              hint: AppStrings.arrivalHint,
-              errorText: _arrivalError,
+            const SizedBox(height: AppSpacing.lg),
+            Text(
+              AppStrings.arrivalLabel,
+              style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w700),
             ),
             const SizedBox(height: AppSpacing.sm),
-            // Quick choices fill the field (Figma chips); free text still works.
+            // Quick choices; «موعد آخر» opens a short text field.
             Wrap(
               spacing: AppSpacing.sm,
+              runSpacing: AppSpacing.sm,
               children: [
-                for (final a in const [
-                  AppStrings.arrivalIn2h,
-                  AppStrings.arrivalToday,
-                  AppStrings.arrivalTomorrow,
-                ])
+                for (final a in _arrivalChoices)
                   ChoiceChip(
                     label: Text(a),
-                    selected: _arrival.text == a,
+                    selected: !_customArrival && _arrival.text == a,
                     shape: const StadiumBorder(),
-                    onSelected: (_) => setState(() => _arrival.text = a),
+                    onSelected: (_) => setState(() {
+                      _customArrival = false;
+                      _arrival.text = a;
+                    }),
                   ),
+                ChoiceChip(
+                  label: const Text(AppStrings.arrivalOther),
+                  selected: _customArrival,
+                  shape: const StadiumBorder(),
+                  onSelected: (_) => setState(() {
+                    _customArrival = true;
+                    if (_arrivalChoices.contains(_arrival.text)) _arrival.clear();
+                  }),
+                ),
               ],
             ),
-            const SizedBox(height: AppSpacing.md),
+            if (_customArrival) ...[
+              const SizedBox(height: AppSpacing.sm),
+              AppTextField(
+                label: AppStrings.arrivalLabel,
+                controller: _arrival,
+                hint: AppStrings.arrivalHint,
+              ),
+            ],
+            if (_arrivalError != null)
+              Text(_arrivalError!, style: AppTextStyles.caption.copyWith(color: AppColors.error)),
+            const SizedBox(height: AppSpacing.lg),
             Text(
               AppStrings.offerValidity,
               style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w700),
@@ -1102,7 +1137,18 @@ class _OfferFormState extends State<_OfferForm> {
               ],
             ),
             const SizedBox(height: AppSpacing.md),
-            AppTextField(label: AppStrings.offerNoteLabel, controller: _note, maxLines: 2),
+            // The note is optional: a small link until the provider wants it.
+            if (_showNote || _note.text.isNotEmpty)
+              AppTextField(label: AppStrings.offerNoteLabel, controller: _note, maxLines: 2)
+            else
+              Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: TextButton.icon(
+                  onPressed: () => setState(() => _showNote = true),
+                  icon: const Icon(Icons.add, size: 20),
+                  label: const Text(AppStrings.addNote),
+                ),
+              ),
             const SizedBox(height: AppSpacing.md),
             AppButton(
               label: offer == null ? AppStrings.sendOffer : AppStrings.updateOffer,

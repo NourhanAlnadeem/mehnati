@@ -82,16 +82,8 @@ class ApprovalStatusView extends StatelessWidget {
                       ),
                     ),
                   ],
-                  const SizedBox(height: AppSpacing.xl),
-                  Text(AppStrings.availableWhileWaiting, style: AppTextStyles.title),
-                  const SizedBox(height: AppSpacing.sm),
-                  const _Allowed(AppStrings.waitBrowse, allowed: true),
-                  const _Allowed(AppStrings.waitEdit, allowed: true),
-                  const _Allowed(AppStrings.waitLocked, allowed: false),
                   if (!_rejected) ...[
                     const SizedBox(height: AppSpacing.xl),
-                    Text(AppStrings.reviewStages, style: AppTextStyles.title),
-                    const SizedBox(height: AppSpacing.md),
                     const StepsTimeline(
                       current: 1,
                       steps: [
@@ -137,38 +129,4 @@ class ApprovalStatusView extends StatelessWidget {
       ),
     );
   }
-}
-
-class _Allowed extends StatelessWidget {
-  const _Allowed(this.text, {required this.allowed});
-
-  final String text;
-  final bool allowed;
-
-  @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.only(bottom: AppSpacing.sm),
-    child: Row(
-      children: [
-        CircleAvatar(
-          radius: 14,
-          backgroundColor: allowed ? AppColors.successLight : AppColors.surfaceMuted,
-          child: Icon(
-            allowed ? Icons.check : Icons.lock_outline,
-            size: 16,
-            color: allowed ? AppColors.success : AppColors.textMuted,
-          ),
-        ),
-        const SizedBox(width: AppSpacing.md),
-        Expanded(
-          child: Text(
-            text,
-            style: AppTextStyles.body.copyWith(
-              color: allowed ? AppColors.textPrimary : AppColors.textMuted,
-            ),
-          ),
-        ),
-      ],
-    ),
-  );
 }

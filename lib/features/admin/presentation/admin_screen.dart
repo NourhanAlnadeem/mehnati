@@ -314,7 +314,20 @@ class _Regions extends StatelessWidget {
             Text(AppStrings.regionsNote, style: AppTextStyles.caption),
             const SizedBox(height: AppSpacing.md),
             for (final g in GazaLocations.governorates) ...[
-              Text(g.name, style: AppTextStyles.title),
+              // «شمال غزة · 2 من 5 مغطاة»: the gap is visible at a glance.
+              Text.rich(
+                TextSpan(
+                  text: g.name,
+                  style: AppTextStyles.title,
+                  children: [
+                    TextSpan(
+                      text:
+                          '  ·  ${g.areas.where((a) => (count[a.id] ?? 0) > 0).length} ${AppStrings.coveredOf} ${g.areas.length}',
+                      style: AppTextStyles.caption,
+                    ),
+                  ],
+                ),
+              ),
               const SizedBox(height: AppSpacing.xs),
               _Card(
                 padding: EdgeInsets.zero,
@@ -324,14 +337,7 @@ class _Regions extends StatelessWidget {
                       ListTile(
                         dense: true,
                         title: Text(a.name, style: AppTextStyles.body),
-                        trailing: Text(
-                          (count[a.id] ?? 0) == 0
-                              ? AppStrings.noProvidersArea
-                              : '${count[a.id]} ${AppStrings.providersCount}',
-                          style: AppTextStyles.caption.copyWith(
-                            color: (count[a.id] ?? 0) == 0 ? AppColors.error : AppColors.textMuted,
-                          ),
-                        ),
+                        trailing: _CoverageBadge(count[a.id] ?? 0),
                       ),
                   ],
                 ),
@@ -362,4 +368,37 @@ class _Card extends StatelessWidget {
     ),
     child: child,
   );
+}
+
+/// Number of approved providers in an area: red when there is none.
+class _CoverageBadge extends StatelessWidget {
+  const _CoverageBadge(this.n);
+
+  final int n;
+
+  @override
+  Widget build(BuildContext context) {
+    final empty = n == 0;
+    final label = empty
+        ? AppStrings.noneShort
+        : n == 1
+        ? AppStrings.oneProvider
+        : n == 2
+        ? AppStrings.twoProviders
+        : '$n ${AppStrings.providersCount}';
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: 2),
+      decoration: BoxDecoration(
+        color: empty ? AppColors.errorLight : AppColors.infoLight,
+        borderRadius: BorderRadius.circular(AppRadius.pill),
+      ),
+      child: Text(
+        label,
+        style: AppTextStyles.caption.copyWith(
+          color: empty ? AppColors.error : AppColors.info,
+          fontWeight: FontWeight.w700,
+        ),
+      ),
+    );
+  }
 }
