@@ -1,3 +1,6 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:flutter/foundation.dart';
+
 import '../features/admin/data/admin_repository.dart';
 import '../features/auth/data/auth_service.dart';
 import '../features/chat/data/chat_repository.dart';
@@ -18,14 +21,29 @@ import '../features/reviews/data/review_repository.dart';
 /// (Riverpod, get_it) for the same idea.
 abstract final class AppServices {
   static final auth = AuthService();
-  static final profiles = ProfileRepository();
-  static final providers = ProviderRepository();
-  static final requests = RequestRepository();
-  static final notifications = NotificationRepository();
-  static final reviews = ReviewRepository();
-  static final chat = ChatRepository();
+  static ProfileRepository profiles = ProfileRepository();
+  static ProviderRepository providers = ProviderRepository();
+  static RequestRepository requests = RequestRepository();
+  static NotificationRepository notifications = NotificationRepository();
+  static ReviewRepository reviews = ReviewRepository();
+  static ChatRepository chat = ChatRepository();
   static final chatSeen = ChatSeenStore();
-  static final reports = ReportRepository();
-  static final admin = AdminRepository();
-  static final photos = PhotoRepository();
+  static ReportRepository reports = ReportRepository();
+  static AdminRepository admin = AdminRepository();
+  static PhotoRepository photos = PhotoRepository();
+
+  /// Swaps every repository to [db]. Used by tests and by the screenshot
+  /// generator (test_screens/), which render screens with demo data.
+  @visibleForTesting
+  static void useFirestore(FirebaseFirestore db) {
+    profiles = ProfileRepository(firestore: db);
+    providers = ProviderRepository(firestore: db);
+    requests = RequestRepository(firestore: db);
+    notifications = NotificationRepository(firestore: db);
+    reviews = ReviewRepository(firestore: db);
+    chat = ChatRepository(firestore: db);
+    reports = ReportRepository(firestore: db);
+    admin = AdminRepository(firestore: db);
+    photos = PhotoRepository(firestore: db);
+  }
 }

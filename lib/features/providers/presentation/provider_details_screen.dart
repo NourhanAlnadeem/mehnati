@@ -118,7 +118,8 @@ class ProviderDetailsScreen extends StatelessWidget {
           const SizedBox(height: AppSpacing.xl),
           _Portfolio(
             providerUid: provider.uid,
-            isOwner: AppServices.auth.currentUser?.uid == provider.uid,
+            // Only the provider opens their own card without a customer.
+            isOwner: customer == null,
           ),
           const SizedBox(height: AppSpacing.xl),
           Text(AppStrings.latestReviews, style: AppTextStyles.title),
