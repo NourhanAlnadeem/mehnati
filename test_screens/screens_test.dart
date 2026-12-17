@@ -244,6 +244,13 @@ void main() {
     await shot(tester, '10-explore', HomeShell(profile: customer, providers: AppServices.providers, profiles: AppServices.profiles, authService: AppServices.auth));
     await shot(tester, '11-provider-profile', ProviderDetailsScreen(provider: p1!, customer: customer));
     await shot(tester, '12-request-form', RequestFormScreen(customer: customer, provider: p1, requests: AppServices.requests, notifications: AppServices.notifications));
+    // For the film: sent to several craftsmen, with the problem written.
+    await shot(tester, '12b-request-filled', RequestFormScreen(customer: customer, provider: p1, requests: AppServices.requests, notifications: AppServices.notifications), then: () async {
+      await tester.tap(find.text('عدة حرفيين'));
+      await tester.pump();
+      await tester.enterText(find.byType(TextField).first, 'تسريب مياه تحت مغسلة المطبخ، والأرض كلها مي');
+      FocusManager.instance.primaryFocus?.unfocus();
+    });
     final r2 = await tester.runAsync(() => loadRequest('r2'));
     await shot(tester, '13-offers', OffersScreen(request: r2!, viewer: customer, requests: AppServices.requests, notifications: AppServices.notifications));
     await shot(tester, '14-details-waiting', RequestDetailsScreen(requestId: 'r2', viewer: customer, requests: AppServices.requests, notifications: AppServices.notifications));
@@ -265,6 +272,13 @@ void main() {
     final p9 = await tester.runAsync(() => loadProvider('p9'));
     await shot(tester, '30-provider-home', HomeShell(profile: providerUser, provider: p1, providers: AppServices.providers, profiles: AppServices.profiles, authService: AppServices.auth));
     await shot(tester, '31-offer-form', RequestDetailsScreen(requestId: 'r5', viewer: providerUser, requests: AppServices.requests, notifications: AppServices.notifications));
+    // For the film: the offer filled in.
+    await shot(tester, '31b-offer-filled', RequestDetailsScreen(requestId: 'r5', viewer: providerUser, requests: AppServices.requests, notifications: AppServices.notifications), then: () async {
+      await tester.enterText(find.byType(TextField).at(0), '80');
+      await tester.enterText(find.byType(TextField).at(1), '40');
+      await tester.tap(find.textContaining('غد'));
+      FocusManager.instance.primaryFocus?.unfocus();
+    });
     await shot(tester, '32-job-on-the-way', RequestDetailsScreen(requestId: 'r1', viewer: providerUser, requests: AppServices.requests, notifications: AppServices.notifications));
     await shot(tester, '33-receipt', RequestDetailsScreen(requestId: 'r4', viewer: providerUser, requests: AppServices.requests, notifications: AppServices.notifications));
     await shot(tester, '34-approval', ApprovalStatusView(viewer: providerUser, provider: p9!));
